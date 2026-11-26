@@ -86,56 +86,6 @@ RotateZodiacs() {
 */
 ;@endregion
 
-;@region Functions to move to utility class
-; TO DO: Migrate this to a different module.
-ToggleFunc(function, name, timer:=1000) {
-    static statusMap := Map()
-    statusMap.Default := false
-
-    ; Flip Toggle Status
-    statusMap[name] := !statusMap[name]
-
-    if (statusMap[name]) {
-        SetTimer(function, timer) ; Set time to repeat execution of the function.
-        ToolTip("Running: " . name, 0, 0)
-        function() ; Execution function immediately or it will need to wait for the time to expire first.
-    } else {
-        ; Clear Timer and ToolTip.
-        SetTimer(function, 0)
-        ToolTip()
-    }
-}
-
-/**
- * Displays a countdown timer inside a ToolTip.
- * @param seconds - Total duration of the countdown in seconds.
- * @param message - Optional text to display alongside the timer.
- */
-TooltipCountdown(seconds, message := "Time remaining: {:d}s", callback := (*) => "") {
-    ; Create a static variable to keep track of the remaining time across function calls
-    static timeLeft := 0
-    timeLeft := seconds
-
-    ; Define the nested function that updates the tooltip every second
-    UpdateTooltip() {
-        if (timeLeft > 0) {
-            toolTipMessage := Format(message, timeLeft)
-            ToolTip(toolTipMessage, 0, 0)
-            timeLeft -= 1 ; hard coded for 1 second
-        } else {
-            ToolTip() ; Turn off the tooltip when finished
-            SetTimer(UpdateTooltip, 0) ; Turn off this timer
-            callback()
-        }
-    }
-
-    ; Run the first update immediately, then set a 1-second interval timer
-    UpdateTooltip()
-    SetTimer(UpdateTooltip, 1000) ; hard coded for 1 seconds (1000 milliseconds)
-}
-
-;@endregion
-
 ;@region Zodiac
 RefineZodiac() {
     wait := 100
