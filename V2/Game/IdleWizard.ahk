@@ -7,56 +7,111 @@
 #Include "Array.ahk"
 #Include "Time.ahk"
 
-SelectSet(key, delay:=50) {
-    Keyboard.SendWait('{q down}', delay)
-    Keyboard.SendWait(key, delay)
-    Keyboard.SendWait('{q up}', delay)
+GameData := {
+    Archon: {
+        Phases: Map(
+            "Exile", 0,
+            "Start", 1,
+            "Quick", 2,
+            "BuildUp", 3,
+            "PreBurst", 4,
+            "PetXp", 5,
+            "Burst", 6,
+            "Exile", 7
+        ),
+        Plans: Map(
+
+        )
+    }
 }
 
+;@region Phase Functions
+
+Exile(Delay := TimeSpan.FromMilliseconds(250)) {
+    Keyboard.SendWait("e", Delay)
+    Mouse.ClickWait(400, 900, 1, Delay) ; Click "Exile" button
+    ; Accept button can be in two different places depending on the game state
+    ; Work from the bottom up so we don't accidentally check one of the options available to reset stats
+    Mouse.ClickWait(985, 890, 1, Delay) ; Click "Accept" on bottom possible location
+    Mouse.ClickWait(985, 836, 1, Delay) ; Click "Accept" on top possible location
+}
+
+CharacterSelect(Delay := TimeSpan.FromMilliseconds(250)) {
+    ToolTipCountDown(Delay, "Time Until Character Select: {:d}s")
+    AutoBuyAndUpgrade(characterSelectDelay) ; Wait for character to level enough to select new class
+    Mouse.ClickWait(1275, 135, 1, delay, 'r')
+    Mouse.ClickWait(1400, 215, 1, delay)
+    Mouse.ClickWait(750, 1275, 1, delay)
+}
+
+/**
+ * Selects a set of equipment and spells by sending the appropriate key combination.
+ * @param {String} key
+ * The key corresponding to the set.
+ * @param {TimeSpan} wait
+ * The duration to wait between key presses.
+ */
+SelectSet(key, wait := TimeSpan.FromMilliseconds(50)) {
+    Keyboard.SendWait('{q down}', wait)
+    Keyboard.SendWait(key, wait)
+    Keyboard.SendWait('{q up}', wait)
+}
+
+/**
+ * Uses a set of equipment and spells for a specified duration.
+ * @param {(String)} key
+ * The key corresponding to the set.
+ * @param {(TimeSpan)} duration
+ * The duration to use the set.
+ * @param {(String)} message
+ * Optional message to display in the tooltip.
+ * Default is an empty string.
+ */
 UseSet(key, duration, message := "", RunUnattended := false) {
     messageA := Format("Set=[{}]", key)
-    messageB := "Time remaining: [{:d}s]"
+    messageB := "Time remaining: [{}]"
     messageArray := [messageA, messageB, message]
     message := messageArray.Join(', ')
 
     SelectSet(key)
-    TooltipCountdown(duration * 60, message)
+    TooltipCountdown(duration, message)
     AutoBuyAndUpgrade(duration, 250, RunUnattended)
+    TooltipCountdown(duration, message)
+    AutoBuyAndUpgrade(duration)
 }
 
-AutoBuyAndUpgrade(duration := 0, delay:=250, runUnattended:=false) {
-    endTime := A_TickCount + (duration * 60 * 1000)
+/**
+ * Automatically buys and upgrades items for a specified duration.
+ * @param {(TimeSpan)} Duration
+ * The duration to perform the actions.
+ * If set to 0 the actions will continue indefinitely until manually stopped.
+ * @param {(TimeSpan)} Wait
+ * The duration to wait between actions.
+ * The default is 250 milliseconds.
+ * @param {(Boolean)} RunUnattended
+ * Whether to run unattended (clears trial completion popups).
+ * The default is false.
+ */
+AutoBuyAndUpgrade(Duration := TimeSpan(0), Wait := TimeSpan.FromMilliseconds(250), RunUnattended := false) {
+    endTime := A_TickCount + (Duration.TotalMilliseconds)
 
-    while (duration = 0 or A_TickCount <= endTime) {
+    while ((Duration.TotalMilliseconds = 0) or (A_TickCount <= endTime)) {
         ControlSend("b", , "ahk_exe IdleWizard.exe")
-        Sleep(delay)
+        SleepTimeSpan(Wait)
         ControlSend("{Up}", , "ahk_exe IdleWizard.exe")
-        Sleep(delay)
+        SleepTimeSpan(Wait)
         ; Click is only required if the process is running unattended to clear trials completion popup.
-        if(WinActive("ahk_exe IdleWizard.exe") and runUnattended) {
-            Mouse.ClickWait("1875", "1275", 1, delay)
+        if(WinActive("ahk_exe IdleWizard.exe") and RunUnattended) {
+            Mouse.ClickWait("1875", "1275", 1, Wait)
         }
     }
 }
 
-AutoFarm(durationMult, mode, RunUnattended := false, onlyMode:=false) {
-    delay := 250
-    modes := Map(
-        "Full", 0,
-        "Start", 1,
-        "Quick", 2,
-        "BuildUp", 3,
-        "PreBurst", 4,
-        "PetXp", 5,
-        "Burst", 6,
-        "Exile", 7
-    )
+AutoFarm(Class, PlanName, DurationMult, RunUnattended := false) {
+    delay := TimeSpan.FromMilliseconds(250)
 
-    if (!modes.Has(mode)) {
-        throw "Invalid mode provided."
-    } else {
-        modeVal := modes[mode]
-    }
+    phases := GameData[Class].Phases
+    plan := GameData[Class].ExecutionPlans[PlanName]
 
     ; durationMult should increase as Mysteries go up. Modifies short phases by the
     ; Sqrt and long phases linearly.PS formula to calculate full run duration:
@@ -65,21 +120,10 @@ AutoFarm(durationMult, mode, RunUnattended := false, onlyMode:=false) {
     ; Section 1 (start)
     if (modeVal <= 1 or (onlyMode = true and modeVal = 1)) {
         ; Exile
-        Keyboard.SendWait("e", delay)
-        Mouse.ClickWait(400, 900, 1, delay) ; Click "Exile" button
-        ; Accept button can be in two different places depending on the game state
-        ; Work from the bottom up so we don't accidentally check one of the options available to reset stats
-        Mouse.ClickWait(985, 890, 1, delay) ; Click "Accept" on bottom possible location
-        Mouse.ClickWait(985, 836, 1, delay) ; Click "Accept" on top possible location
+
 
         ; Select Character
-        characterSelectDelay := .1
-        ToolTipCountDown(characterSelectDelay * 60, "Time Until Character Select: {:d}s")
-        AutoBuyAndUpgrade(characterSelectDelay) ; Wait for character to level enough to select new class
-        Mouse.ClickWait(1275, 135, 1, delay, 'r')
-        Mouse.ClickWait(1400, 215, 1, delay)
-        Mouse.ClickWait(750, 1275, 1, delay)
-    }
+
 
     ; Section 2 (Quick Rotation)
     if (modeVal <= 2 or (onlyMode = true and modeVal = 2)) {
@@ -123,54 +167,10 @@ AutoFarm(durationMult, mode, RunUnattended := false, onlyMode:=false) {
 }
 
 ;@region Functions to move to utility class
-/**
- * Displays a countdown timer inside a ToolTip.
- * @param seconds - Total duration of the countdown in seconds.
- * @param message - Optional text to display alongside the timer.
- */
-TooltipCountdown(seconds, message := "Time remaining: {:d}s", callback := (*) => "") {
-    ; Create a static variable to keep track of the remaining time across function calls
-    static timeLeft := 0
-    timeLeft := seconds
 
-    ; Define the nested function that updates the tooltip every second
-    UpdateTooltip() {
-        if (timeLeft > 0) {
-            toolTipMessage := Format(message, timeLeft)
-            ToolTip(toolTipMessage, 0, 0)
-            timeLeft -= 1 ; hard coded for 1 second
-        } else {
-            ToolTip() ; Turn off the tooltip when finished
-            SetTimer(UpdateTooltip, 0) ; Turn off this timer
-            callback()
-        }
-    }
-
-    ; Run the first update immediately, then set a 1-second interval timer
-    UpdateTooltip()
-    SetTimer(UpdateTooltip, 1000) ; hard coded for 1 seconds (1000 milliseconds)
-}
 
 ; TO DO: Migrate this to a different module.
-ToggleFunc(function, name, timer:=1000, priority:=0) {
-    static statusMap := Map()
-    statusMap.Default := false
 
-    ; Flip Toggle Status
-    statusMap[name] := !statusMap[name]
-
-    if (statusMap[name]) {
-        SetTimer(function, timer) ; Set time to repeat execution of the function.
-        ToolTip("Running: " . name, 0, 0)
-        if timer > 0 { ; Execution function immediately or it will need to wait for the time to expire first.
-            function()
-        }
-    } else {
-        ; Clear Timer and ToolTip.
-        SetTimer(function, 0)
-        ToolTip()
-    }
-}
 ;@endregion
 
 ; TODO: Document and clean up this file
