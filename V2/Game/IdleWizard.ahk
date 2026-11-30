@@ -6,12 +6,13 @@
 #Include "Mouse.ahk"
 #Include "Array.ahk"
 #Include "Time.ahk"
+#Include "Timers.ahk"
 
 GameData := {
     Archon: {
         Phases: Map(
-            "Exile", 0,
-            "Start", 1,
+            "Exile", Exile,
+            "CharacterSelect", () => CharacterSelect([{x: 1275, y: 135, option: "r"}, {x: 1400, y: 215}, {x: 750, y: 1275}]),
             "Quick", 2,
             "BuildUp", 3,
             "PreBurst", 4,
@@ -20,7 +21,7 @@ GameData := {
             "Exile", 7
         ),
         Plans: Map(
-
+            "Full", ["Exile", "CharacterSelect"]
         )
     }
 }
@@ -36,12 +37,16 @@ Exile(Delay := TimeSpan.FromMilliseconds(250)) {
     Mouse.ClickWait(985, 836, 1, Delay) ; Click "Accept" on top possible location
 }
 
-CharacterSelect(Delay := TimeSpan.FromMilliseconds(250)) {
-    ToolTipCountDown(Delay, "Time Until Character Select: {:d}s")
-    AutoBuyAndUpgrade(characterSelectDelay) ; Wait for character to level enough to select new class
-    Mouse.ClickWait(1275, 135, 1, delay, 'r')
-    Mouse.ClickWait(1400, 215, 1, delay)
-    Mouse.ClickWait(750, 1275, 1, delay)
+CharacterSelect(Sequence, Delay := TimeSpan.FromMilliseconds(250)) {
+    Timers.TooltipCountdown(Delay, "Time Until Character Select: {}")
+    AutoBuyAndUpgrade(Delay) ; Wait for character to level enough to select new class
+    for index, coords in Sequence {
+        if (coords.hasKey("option")) {
+            Mouse.ClickWait(coords.x, coords.y, 1, Delay, coords.option)
+        } else {
+            Mouse.ClickWait(coords.x, coords.y, 1, Delay)
+        }
+    }
 }
 
 /**
@@ -166,12 +171,7 @@ AutoFarm(Class, PlanName, DurationMult, RunUnattended := false) {
     }
 }
 
-;@region Functions to move to utility class
 
-
-; TO DO: Migrate this to a different module.
-
-;@endregion
 
 ; TODO: Document and clean up this file
 ;@region Hotkeys
