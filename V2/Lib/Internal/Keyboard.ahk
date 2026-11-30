@@ -2,6 +2,7 @@
 #Requires AutoHotkey v2.0
 
 ; Includes
+#Include "%A_LineFile%\..\"
 #Include "Time.ahk"
 
 class Keyboard {
