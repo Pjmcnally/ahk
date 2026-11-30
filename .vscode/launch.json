@@ -5,14 +5,15 @@
     "version": "0.2.0",
     "configurations": [
 
-        {
-            "name": "AhkV1 - CurrentFile",
-            "type": "autohotkey",
-            "request": "launch",
-            "program": "${file}",
-            "stopOnEntry": false,
-            "runtime": "C:\\Program Files\\AutoHotkey\\v1.1.37.02\\AutoHotkeyU64.exe"
-        },
+
+        // {
+        //     "name": "AhkV1 - CurrentFile",
+        //     "type": "autohotkey",
+        //     "request": "launch",
+        //     "program": "${file}",
+        //     "stopOnEntry": false,
+        //     "runtime": "C:\\Program Files\\AutoHotkey\\v1.1.37.02\\AutoHotkeyU64.exe"
+        // },
         {
             "name": "AhkV2 - Desktop",
             "type": "ahk2",
