@@ -27,7 +27,7 @@ class Keyboard {
             throw TypeError("Expected a TimeSpan for 'Wait'", -1, Wait)
         if (Wait.TotalMilliseconds < 25)
             throw ValueError("Expected 'Wait' to be at least 25ms", -1, Wait)
-        if !(Literal = true or Literal = false)
+        if !(Literal = true || Literal = false)
             throw TypeError("Expected a Boolean for 'Literal'", -1, Literal)
 
         if Literal {

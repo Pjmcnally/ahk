@@ -41,7 +41,7 @@ RunRockyIdle(taskList) {
     } catch Error as e {
         throw e
     } finally {
-        if(IsSet(rockyObj) and IsObject(rockyObj)) {
+        if(IsSet(rockyObj) && IsObject(rockyObj)) {
             rockyObj.Dispose()
         }
     }

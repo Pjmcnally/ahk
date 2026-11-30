@@ -108,7 +108,7 @@ class image {
             Sleep(250 * attemptCount) ; Wait before next attempt, increasing with each try to allow for any transient issues to resolve
         }
 
-        if (!success and mustFind) {
+        if (!success && mustFind) {
             GlobalLogger.WriteError("Image not found after [" . attemptCount . "] attempts. " . imagePath)
             throw Error("Image not found after [" . attemptCount . "] attempts. " . imagePath)
         }

@@ -59,10 +59,10 @@ class Mouse {
         continueClicking := WinActive(Window)
 
         ; If disableOnMove is enabled, check if the mouse is still within the allowed variance from the starting position.
-        if (continueClicking and DisableOnMove) {
+        if (continueClicking && DisableOnMove) {
             MouseGetPos(&currentX, &currentY)
             continueClicking := (
-                abs(currentX - StartX) < AllowedPositionVariance and
+                abs(currentX - StartX) < AllowedPositionVariance &&
                 abs(currentY - StartY) < AllowedPositionVariance
             )
         }
@@ -104,7 +104,7 @@ class Mouse {
             throw TypeError("Expected a TimeSpan for 'Wait'", -1, Wait)
         if (Wait.CompareTo(minClickDelay) < 0)
             throw ValueError("Expected 'Wait' to be at least " . minClickDelay.TotalMilliseconds . "ms", -1, Wait)
-        if !(DisableOnMove = false or DisableOnMove = true)
+        if !(DisableOnMove = false || DisableOnMove = true)
             throw TypeError("Expected a Boolean for 'DisableOnMove'", -1, DisableOnMove)
         if !(AllowedPositionVariance is Number)
             throw TypeError("Expected a Number for 'AllowedPositionVariance'", -1, AllowedPositionVariance)

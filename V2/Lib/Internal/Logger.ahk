@@ -153,7 +153,7 @@ class Logger {
      * If the logger is not enabled the call will be disregarded and nothing will be written to the log file.
      */
     static WriteLog(text, level) {
-        if (this.IsEnabled and (this.logLevels[level] >= this.logLevels[this.MinimumLogLevel])) {
+        if (this.IsEnabled && (this.logLevels[level] >= this.logLevels[this.MinimumLogLevel])) {
             this._RollLogFile()
             this._WriteLine(text, level)
         }
@@ -262,7 +262,7 @@ class Logger {
         if (e.Extra) {
             this._WriteLine("Extra " . e.Extra, "ERROR")
         }
-        if (e.File or e.Line) {
+        if (e.File  e.Line) {
             this._WriteLine(e.File . " " . e.Line, "ERROR")
         }
     }

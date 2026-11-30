@@ -210,8 +210,8 @@ Class WindowInterface {
     }
 
     setPos(wait) {
-        if (wait or WinExist(This.Window)) {
-            while (not This.CheckPos()) {
+        if (wait || WinExist(This.Window)) {
+            while (!This.CheckPos()) {
                 WinActivate(This.Window)
                 WinMove(This.x, This.y, This.Width, This.Height, This.Window)
                 Sleep(This.SmallWait)
@@ -238,9 +238,9 @@ Class WindowInterface {
     minMax() {
         /*  Maximize or minimize the active Pandora window
         */
-        if (WinExist(This.Window) and WinActive(This.Window)) {
+        if (WinExist(This.Window) && WinActive(This.Window)) {
             This.minimize()
-        } else if (WinExist(This.Window) and (!WinActive(This.Window))) {
+        } else if (WinExist(This.Window) && (!WinActive(This.Window))) {
             This.maximize()
         } else {
             This.runMin()

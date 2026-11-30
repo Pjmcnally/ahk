@@ -28,7 +28,7 @@ RunRockyIdle(taskList) {
     } catch Error as e {
         throw e
     } finally {
-        if(IsSet(rockyObj) and IsObject(rockyObj)) {
+        if(IsSet(rockyObj) && IsObject(rockyObj)) {
             rockyObj.Dispose()
         }
     }
@@ -125,9 +125,9 @@ class RockyIdle {
             Logger.WriteDebug("Type unknown. Finding active type.")
         }
 
-        if (type = "Bush" or this.FindImageByName(500, 150, 1430, 250, "bushPageActive.png").Success) {
+        if (type = "Bush" || this.FindImageByName(500, 150, 1430, 250, "bushPageActive.png").Success) {
             this.PlantBushes()
-        } else if (type = "Tree" or this.FindImageByName(500, 150, 1430, 250, "treePageActive.png").Success) {
+        } else if (type = "Tree" || this.FindImageByName(500, 150, 1430, 250, "treePageActive.png").Success) {
             this.PlantTrees()
         } else {
             Logger.WriteError("No type specified or found")
@@ -375,7 +375,7 @@ class RockyIdle {
             Sleep(250 * attemptCount) ; Wait before next attempt, increasing with each try to allow for any transient issues to resolve
         }
 
-        if (!success and mustFind) {
+        if (!success && mustFind) {
             Logger.WriteError("Image not found after [" . attemptCount . "] attempts. " . imagePath)
             throw Error("Image not found after [" . attemptCount . "] attempts. " . imagePath)
         }

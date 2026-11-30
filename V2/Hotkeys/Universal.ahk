@@ -111,7 +111,7 @@ MsgBox(Text, Title?, Options?) {
     MyCustomLogFunction("MsgBox was called with text: " Text)
 
     ; Redirect to the standard built-in MsgBox
-    if IsSet(Title) and IsSet(Options)
+    if IsSet(Title) && IsSet(Options)
         return MsgBox(Text, Title, Options)
     else if IsSet(Title)
         return MsgBox(Text, Title)
