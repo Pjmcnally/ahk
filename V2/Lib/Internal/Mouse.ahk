@@ -1,6 +1,9 @@
 ; Directives
 #Requires AutoHotkey v2.0
 
+; Includes
+#Include "Time.ahk"
+
 class Mouse {
     /**
      * @description `ClickWait()`
@@ -9,46 +12,56 @@ class Mouse {
      * The x-coordinate to move the mouse to.
      * @param {(Number)} Y
      * The y-coordinate to move the mouse to.
-     * @param {(Number)} Num
+     * @param {(Number)} ClickCount
      * The number of clicks to perform. 0 will move the mouse without clicking.
-     * @param {(Number)} Wait
-     * The time to wait after performing the clicks, in milliseconds.
-     * @returns {(String)}
-     * Empty string is always returned.
+     * @param {(TimeSpan)} Wait
+     * The time to wait after performing the clicks, as a TimeSpan object. Must be at least 25ms.
      */
-    static ClickWait(X, Y, Num, Wait, Options := "") {
-        Click(X, Y, Num, Options)
-        Sleep(Wait)
+    static ClickWait(X, Y, ClickCount, Wait, Options := "") {
+        ; Validate input types and values
+        if !(X is Number)
+            throw TypeError("Expected a Number for 'X'", -1, X)
+        if !(Y is Number)
+            throw TypeError("Expected a Number for 'Y'", -1, Y)
+        if !(ClickCount is Number)
+            throw TypeError("Expected a Number for 'ClickCount'", -1, ClickCount)
+        if !(Wait is TimeSpan)
+            throw TypeError("Expected a TimeSpan for 'Wait'", -1, Wait)
+        if (Wait.TotalMilliseconds < 25)
+            throw ValueError("Expected 'Wait' to be at least 25ms", -1, Wait)
+
+        Click(X, Y, ClickCount, Options)
+        SleepTimeSpan(Wait)
     }
 
     /**
      * @description `_FastClick()`
      * Internal method for performing fast clicks. Not intended to be called directly. Use `ToggleFastClick()` instead.
-     * @param {(String)} window
-     * The window to check before clicking. If window is not active, the process will be terminated.
-     * @param {(Boolean)} disableOnMove
+     * @param {(TimeSpan)} Wait
+     * The time to wait after performing the click, as a TimeSpan object. Must be at least 25ms. Default is 100ms.
+     * @param {(Boolean)} DisableOnMove
      * Whether to disable fast clicking when the mouse is moved.
-     * @param {(Number)} startX
+     * @param {(Number)} AllowedPositionVariance
+     * The allowed variance in position (by pixels) for the cursor before terminating the process. Only used when DisableOnMove is set to true.
+     * @param {(Number)} StartX
      * The initial x-coordinate of the mouse.
-     * @param {(Number)} startY
+     * @param {(Number)} StartY
      * The initial y-coordinate of the mouse.
-     * @param {(Number)} allowedPositionVariance
-     * The allowed variance in position (by pixels) for the cursor before terminating the process. Only used when disableOnMove is set to true.
-     * @param {(Number)} Wait
-     * The time to wait after performing the click in ms. Must be at least 25ms.
-     * @returns {(String)}
-     * Empty string is always returned.
+     * @param {(String)} Window
+     * The window to check before clicking. If window is not active, the process will be terminated.
      */
-    static _FastClick(window, disableOnMove, startX, startY, allowedPositionVariance) {
+    static _FastClick(Wait, DisableOnMove, AllowedPositionVariance, StartX, StartY, Window) {
+        ; Since this is a private function, we assume that the input parameters have already been validated by the public method that calls this function.
+
         ; Continue clicking only if the specified window is active
-        continueClicking := WinActive(window)
+        continueClicking := WinActive(Window)
 
         ; If disableOnMove is enabled, check if the mouse is still within the allowed variance from the starting position.
-        if (continueClicking and disableOnMove) {
+        if (continueClicking and DisableOnMove) {
             MouseGetPos(&currentX, &currentY)
             continueClicking := (
-                abs(currentX - startX) < allowedPositionVariance and
-                abs(currentY - startY) < allowedPositionVariance
+                abs(currentX - StartX) < AllowedPositionVariance and
+                abs(currentY - StartY) < AllowedPositionVariance
             )
         }
 
@@ -61,34 +74,38 @@ class Mouse {
             Sleep(10)
             Click("Up")
         } else {
-            this.ToggleFastClick()
+            this.ToggleFastClick(Wait, DisableOnMove, AllowedPositionVariance)
         }
     }
 
     /**
      * @description `ToggleFastClick()`
      * Toggles fast clicking on or off.
-     * @param {(Number)} clickDelay
-     * The delay between clicks, in milliseconds.
-     * Default is 100ms. Must be at least 25ms.
-     * @param {(Boolean)} disableOnMove
+     * @param {(TimeSpan)} Wait
+     * The delay between clicks, as a TimeSpan object.
+     * Default is 100ms (as a TimeSpan object). Must be at least 25ms.
+     * @param {(Boolean)} DisableOnMove
      * Whether to disable fast clicking when the mouse is moved.
      * Default is false.
-     * @param {(Number)} allowedPositionVariance
+     * @param {(Number)} AllowedPositionVariance
      * The allowed variance in position (by pixels) for the cursor before terminating the process. Only used when disableOnMove is set to true.
      * Default is 100 pixels.
-     * @returns {(String)}
-     * Empty string is always returned.
      */
-    static ToggleFastClick(clickDelay := 100, disableOnMove := false, allowedPositionVariance := 100) {
+    static ToggleFastClick(Wait := TimeSpan.FromMilliseconds(100), DisableOnMove := false, AllowedPositionVariance := 100) {
         ; Create static variables to track state and timer
         static active
         static FastClickTimer
-        static minClickDelay := 25
+        static minClickDelay := TimeSpan.FromMilliseconds(25)
 
-        if (clickDelay < minClickDelay) {
-            throw ValueError("clickDelay must be at least " . minClickDelay . "ms.")
-        }
+        ; Validate input types and values
+        if !(Wait is TimeSpan)
+            throw TypeError("Expected a TimeSpan for 'Wait'", -1, Wait)
+        if (Wait.CompareTo(minClickDelay) < 0)
+            throw ValueError("Expected 'Wait' to be at least " . minClickDelay.TotalMilliseconds . "ms", -1, Wait)
+        if !(DisableOnMove is false or DisableOnMove is true)
+            throw TypeError("Expected a Boolean for 'DisableOnMove'", -1, DisableOnMove)
+        if !(AllowedPositionVariance is Number)
+            throw TypeError("Expected a Number for 'AllowedPositionVariance'", -1, AllowedPositionVariance)
 
         ; Instantiate active only on first invocation of the method
         if (!IsSet(active)) {
@@ -102,8 +119,8 @@ class Mouse {
         if (active) {
             Click() ; Click immediately on activation to avoid initial delay
             MouseGetPos(&startX, &startY, &window)
-            fastClickTimer := ObjBindMethod(this, "_FastClick", window, disableOnMove, startX, startY, allowedPositionVariance)
-            SetTimer(fastClickTimer, clickDelay)
+            fastClickTimer := ObjBindMethod(this, "_FastClick", Wait, DisableOnMove, AllowedPositionVariance, startX, startY, window)
+            SetTimer(fastClickTimer, Wait.TotalMilliseconds)
         } else {
             SetTimer(fastClickTimer, 0)
             ToolTip()
