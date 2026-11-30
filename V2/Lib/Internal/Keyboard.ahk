@@ -4,6 +4,7 @@
 ; Includes
 #Include "%A_LineFile%\..\"
 #Include "Time.ahk"
+#Include "Timers.ahk"
 
 class Keyboard {
     /**
@@ -19,14 +20,14 @@ class Keyboard {
      * If `false`, the keystrokes will be sent as normal. Some symbols have special meanings in normal mode and will be interpreted as such.
      * For example, `!` will be interpreted as the Alt key, `^` will be interpreted as the Control key, and `+` will be interpreted as the Shift key.
      */
-    static SendWait(Keys, Wait, Literal:=false) {
+    static SendWait(Keys, Wait, Literal := false) {
         if !(Keys is String)
             throw TypeError("Expected a String for 'Keys'", -1, Keys)
         if !(Wait is TimeSpan)
             throw TypeError("Expected a TimeSpan for 'Wait'", -1, Wait)
         if (Wait.TotalMilliseconds < 25)
             throw ValueError("Expected 'Wait' to be at least 25ms", -1, Wait)
-        if !(Literal is true or Literal is false)
+        if !(Literal = true or Literal = false)
             throw TypeError("Expected a Boolean for 'Literal'", -1, Literal)
 
         if Literal {
@@ -35,6 +36,6 @@ class Keyboard {
             Send(Keys)
         }
 
-        SleepTimeSpan(Wait)
+        Timers.SleepTimeSpan(Wait)
     }
 }

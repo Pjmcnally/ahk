@@ -4,6 +4,7 @@
 ; Includes
 #Include "%A_LineFile%\..\"
 #Include "Time.ahk"
+#include "Timers.ahk"
 
 class Mouse {
     /**
@@ -32,7 +33,7 @@ class Mouse {
             throw ValueError("Expected 'Wait' to be at least 25ms", -1, Wait)
 
         Click(X, Y, ClickCount, Options)
-        SleepTimeSpan(Wait)
+        Timers.SleepTimeSpan(Wait)
     }
 
     /**
@@ -72,7 +73,7 @@ class Mouse {
 
             ; Do 3 part click (Down, Sleep, Up) to ensure the click registers. A single Click command may not register in some applications.
             Click("Down")
-            Sleep(10)
+            Timers.SleepTimeSpan(TimeSpan.FromMilliseconds(10))
             Click("Up")
         } else {
             this.ToggleFastClick(Wait, DisableOnMove, AllowedPositionVariance)
@@ -103,7 +104,7 @@ class Mouse {
             throw TypeError("Expected a TimeSpan for 'Wait'", -1, Wait)
         if (Wait.CompareTo(minClickDelay) < 0)
             throw ValueError("Expected 'Wait' to be at least " . minClickDelay.TotalMilliseconds . "ms", -1, Wait)
-        if !(DisableOnMove is false or DisableOnMove is true)
+        if !(DisableOnMove = false or DisableOnMove = true)
             throw TypeError("Expected a Boolean for 'DisableOnMove'", -1, DisableOnMove)
         if !(AllowedPositionVariance is Number)
             throw TypeError("Expected a Number for 'AllowedPositionVariance'", -1, AllowedPositionVariance)
@@ -121,9 +122,9 @@ class Mouse {
             Click() ; Click immediately on activation to avoid initial delay
             MouseGetPos(&startX, &startY, &window)
             fastClickTimer := ObjBindMethod(this, "_FastClick", Wait, DisableOnMove, AllowedPositionVariance, startX, startY, window)
-            SetTimer(fastClickTimer, Wait.TotalMilliseconds)
+            Timers.SetTimer(fastClickTimer, Wait.TotalMilliseconds)
         } else {
-            SetTimer(fastClickTimer, 0)
+            Timers.SetTimer(fastClickTimer, 0)
             ToolTip()
         }
     }

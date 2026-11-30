@@ -18,7 +18,7 @@ class TimeSpan {
          * Gets or sets the value of the current TimeSpan expressed in whole and fractional milliseconds.
          * @type {(Number)}
          */
-        this.TotalMilliseconds := ms
+        this.TotalMilliseconds := Integer(ms)
     }
 
     /**
@@ -29,10 +29,10 @@ class TimeSpan {
 
     /**
      * Returns a TimeSpan that represents a specified number of milliseconds.
-     * @param {(Number)} Ms
+     * @param {(Number)} ms
      * @returns {(TimeSpan)}
      */
-    static FromMilliseconds(Ms) => TimeSpan(Ms)
+    static FromMilliseconds(ms) => TimeSpan(ms)
 
     /**
      * Returns a TimeSpan that represents a specified number of seconds.

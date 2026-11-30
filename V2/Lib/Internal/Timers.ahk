@@ -101,11 +101,13 @@ class Timers {
             return
         }
 
+        ; SetTimer with a positive duration will repeat the function at the specified interval (ms).
         if (Timer.TotalMilliseconds > 0) {
             this.ActiveTimers[Name] := Function
             SetTimer(Function, Timer.TotalMilliseconds, priority)
             this._UpdateStatusTooltip()
-            Function() ; Run immediately on start
+            SetTimer(() => Function(), -1, priority) ; Distinct object -> runs once immediately without overwriting the repeating timer
+        ; SetTimer with a negative duration will run the function once after the specified interval (ms).
         } else if (Timer.TotalMilliseconds < 0) {
             SetTimer(Function, Timer.TotalMilliseconds, priority)
             ToolTip("Ran once: " . Name, this.StatusTooltipX, this.StatusTooltipY, this.StatusTooltipSlot)
