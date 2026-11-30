@@ -13,7 +13,7 @@ SelectSet(key, delay:=50) {
     Keyboard.SendWait('{q up}', delay)
 }
 
-UseSet(key, duration, message := "") {
+UseSet(key, duration, message := "", RunUnattended := false) {
     messageA := Format("Set=[{}]", key)
     messageB := "Time remaining: [{:d}s]"
     messageArray := [messageA, messageB, message]
@@ -21,7 +21,7 @@ UseSet(key, duration, message := "") {
 
     SelectSet(key)
     TooltipCountdown(duration * 60, message)
-    AutoBuyAndUpgrade(duration)
+    AutoBuyAndUpgrade(duration, 250, RunUnattended)
 }
 
 AutoBuyAndUpgrade(duration := 0, delay:=250, runUnattended:=false) {
@@ -39,7 +39,7 @@ AutoBuyAndUpgrade(duration := 0, delay:=250, runUnattended:=false) {
     }
 }
 
-AutoFarm(durationMult, mode, onlyMode:=false) {
+AutoFarm(durationMult, mode, RunUnattended := false, onlyMode:=false) {
     delay := 250
     modes := Map(
         "Full", 0,
@@ -66,8 +66,11 @@ AutoFarm(durationMult, mode, onlyMode:=false) {
     if (modeVal <= 1 or (onlyMode = true and modeVal = 1)) {
         ; Exile
         Keyboard.SendWait("e", delay)
-        Mouse.ClickWait(400, 900, 1, delay)
-        Mouse.ClickWait(985, 890, 1, delay)
+        Mouse.ClickWait(400, 900, 1, delay) ; Click "Exile" button
+        ; Accept button can be in two different places depending on the game state
+        ; Work from the bottom up so we don't accidentally check one of the options available to reset stats
+        Mouse.ClickWait(985, 890, 1, delay) ; Click "Accept" on bottom possible location
+        Mouse.ClickWait(985, 836, 1, delay) ; Click "Accept" on top possible location
 
         ; Select Character
         characterSelectDelay := .1
@@ -82,40 +85,40 @@ AutoFarm(durationMult, mode, onlyMode:=false) {
     if (modeVal <= 2 or (onlyMode = true and modeVal = 2)) {
         quickDuration := 0.1666 ; ~10s seconds
         loop 8 {
-            UseSet(A_Index, quickDuration, "Quick first rotation")
+            UseSet(A_Index, quickDuration, "Quick first rotation", RunUnattended)
         }
     }
 
     ; Section 3 (Build up)
     if (modeVal <= 3 or (onlyMode = true and modeVal = 3)) {
-        UseSet(1, .5 * Sqrt(durationMult), 'Short "Startup" phase')
-        UseSet(2, .5 * Sqrt(durationMult), 'Short "Counterspell" phase')
-        UseSet(3, 1 * durationMult, 'Long "BuildUp" phase w/SoulStealer')
-        UseSet(4, 4 * durationMult, 'Long "BuildUp" phase w/Debilitate')
+        UseSet(1, Integer(.5 * Sqrt(durationMult)), 'Short "Startup" phase', RunUnattended)
+        UseSet(2, Integer(.5 * Sqrt(durationMult)), 'Short "Counterspell" phase', RunUnattended)
+        UseSet(3, 1 * durationMult, 'Long "BuildUp" phase w/SoulStealer', RunUnattended)
+        UseSet(4, 4 * durationMult, 'Long "BuildUp" phase w/Debilitate', RunUnattended)
     }
 
     ; Section 4 (PreBurst)
     if (modeVal <= 4 or (onlyMode = true and modeVal = 4)) {
-        UseSet(6, .1666, "Pre-burst 'Charge Weapon'")
-        UseSet(7, .1666, "Pre-burst 'Void Mana'")
-        UseSet(8, .1666, "Pre-burst 'Burst'")
+        UseSet(6, .1666, "Pre-burst 'Charge Weapon'", RunUnattended)
+        UseSet(7, .1666, "Pre-burst 'Void Mana'", RunUnattended)
+        UseSet(8, .1666, "Pre-burst 'Burst'", RunUnattended)
     }
 
     ; Section 5 (PetXp)
     if (modeVal <= 5 or (onlyMode = true and modeVal = 5)) {
-        UseSet(5, Sqrt(durationMult), "Pre-burst 'Pet Leveling'")
+        UseSet(5, Sqrt(durationMult), "Pre-burst 'Pet Leveling'", RunUnattended)
     }
 
     ; Section 6 (Burst)
     if (modeVal <= 6 or (onlyMode = true and modeVal = 6)) {
-        UseSet(6, .1666, "Burst 'Charge Weapon'")
-        UseSet(7, .5, "Burst 'Void Mana'")
-        UseSet(8, .5, "Burst 'Burst'")
+        UseSet(6, .1666, "Burst 'Charge Weapon'", RunUnattended)
+        UseSet(7, .5, "Burst 'Void Mana'", RunUnattended)
+        UseSet(8, .5, "Burst 'Burst'", RunUnattended)
     }
 
     ; Section 7 (Exile)
     if (modeVal <= 7 or (onlyMode = true and modeVal = 7)) {
-        SetTimer(AutoFarm, 1000)
+        SetTimer(() => AutoFarm(durationMult, "Full", RunUnattended), 1000)
     }
 }
 
@@ -176,8 +179,8 @@ ToggleFunc(function, name, timer:=1000, priority:=0) {
 
 `::ToggleFunc(AutoBuyAndUpgrade, 'AutoBuyAndUpgrade', 100, 1)
 !`::ToggleFunc(() => AutoBuyAndUpgrade(0, 250, true), 'AutoBuyAndUpgrade', 100, 1)
-F11::AutoFarm(15, "Full")
-F12::AutoFarm(15, "Quick")
+F11::AutoFarm(5, "Full", true)
+F12::AutoFarm(5, "BuildUp", false)
 
 F1::SelectSet('1')
 F2::SelectSet('2')
