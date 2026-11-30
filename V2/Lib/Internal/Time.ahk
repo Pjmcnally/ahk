@@ -152,7 +152,16 @@ class TimeSpan {
      * Converts the value of the current TimeSpan object to its equivalent string representation (`0d 00:00:00.000`).
      * @returns {(String)}
      */
-    ToString() => Format("{:d}d {:02d}:{:02d}:{:02d}.{:03d}", this.Days, this.Hours, this.Minutes, this.Seconds, this.Milliseconds)
+    ToString() { ; Returns the string representation of the TimeSpan object
+        if (this.Days > 0 and this.Milliseconds > 0)
+            return Format("{:d}d {:02d}:{:02d}:{:02d}.{:03d}", this.Days, this.Hours, this.Minutes, this.Seconds, this.Milliseconds)
+        else if (this.Days > 0)
+            return Format("{:d}d {:02d}:{:02d}:{:02d}", this.Days, this.Hours, this.Minutes, this.Seconds)
+        else if (this.Milliseconds > 0)
+            return Format("{:02d}:{:02d}:{:02d}.{:03d}", this.Hours, this.Minutes, this.Seconds, this.Milliseconds)
+        else
+            return Format("{:02d}:{:02d}:{:02d}", this.Hours, this.Minutes, this.Seconds)
+    }
 }
 
 /**
