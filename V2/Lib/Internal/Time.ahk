@@ -149,7 +149,13 @@ class TimeSpan {
     Subtract(OtherSpan) => TimeSpan(this.TotalMilliseconds - OtherSpan.TotalMilliseconds)
 
     /**
-     * Converts the value of the current TimeSpan object to its equivalent string representation (`0d 00:00:00.000`).
+     * Converts the value of the current TimeSpan object to its equivalent string representation.
+     * The format will vary depending on the components of the TimeSpan (days, hours, minutes, seconds, milliseconds).
+     * If it has days & also milliseconds, the format will be `Xd HH:MM:SS.mmm`.
+     * If it has days but no milliseconds, the format will be `Xd HH:MM:SS`.
+     * If it has milliseconds but no days, the format will be `HH:MM:SS.mmm`.
+
+     * Otherwise, the format will be `HH:MM:SS`.
      * @returns {(String)}
      */
     ToString() { ; Returns the string representation of the TimeSpan object
