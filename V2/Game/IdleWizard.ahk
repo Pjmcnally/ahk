@@ -24,7 +24,7 @@ class IdleWizard {
             Phases: {
                 Exile: (Config) => this.Exile(Config),
                 SelectCharacter: (Config) => this.SelectCharacter([
-                    { X: 1275, Y: 135, Option: "Right" }, 
+                    { X: 1275, Y: 135, Option: "Right" },
                     { X: 1400, Y: 215 },
                     { X: 750, Y: 1275 }
                 ], Config),
@@ -116,6 +116,29 @@ class IdleWizard {
 
     ;@region HelperFunctions
     /**
+     * Toggles pausing the current script thread and updates the tooltip.
+     */
+    static TogglePause() {
+        Pause -1 ; Toggles pause state of the underlying thread
+        if (A_IsPaused) {
+            ToolTip("IdleWizard: PAUSED (Press Ctrl+Pause to resume)")
+        } else {
+            ToolTip() ; Clears the pause tooltip; countdown will overwrite it on next tick
+        }
+    }
+
+    /**
+     * Signals the running plan to abort immediately.
+     */
+    static StopPlan() {
+        if (!this.IsRunning)
+            return
+        this.IsCancelled := true
+        if (A_IsPaused)
+            Pause false ; Unpause so the thread can wake up and exit cleanly
+    }
+
+    /**
      * Helper to build a sequential list of UseSetInfo objects for sets 1..Count.
      * @param {Integer} Count Number of sets to include (1-based).
      * @param {TimeSpan} Duration Duration for each set.
@@ -155,22 +178,23 @@ class IdleWizard {
             , , false
         )
         autoBuyFunc()
-        Timers.TooltipCountdown(Duration, Message, , true, autoBuyFunc)
+        Timers.TooltipCountdown(Duration, Message, , true, autoBuyFunc, , , , () => this.IsCancelled)
     }
     ;@endregion HelperFunctions
 
     ;@region GameFunctions
     /**
-     * Alternates sending 'b' and '{Up}' while Idle Wizard is focused.
+     * Alternates sending 'b' and '{Up}' while Idle Wizard is focused and unpaused.
      * @param {Boolean} [RunUnattended] Whether to run unattended (clicks to clear trial completion popups). Default is false.
      */
     static AutoBuyAndUpgrade(RunUnattended := false) {
         static step := 0
         Validate.RequireBoolean(RunUnattended, "RunUnattended")
 
-        ; Pause sending if you Alt-Tab away from Idle Wizard
-        if !WinActive(this.WindowTitle)
+        ; Pause sending if you Alt-Tab away from Idle Wizard or pause the script
+        if (!WinActive(this.WindowTitle) || A_IsPaused)
             return
+
         step := Mod(step + 1, 2)
         if (step = 0) {
             SendEvent("b")
@@ -321,9 +345,31 @@ class IdleWizard {
             else
                 throw TargetError("Idle Wizard window not found.")
         }
+        if (this.IsRunning) {
+            ToolTip("A plan is already running!")
+            SetTimer(() => ToolTip(), -2000)
+            return
+        }
         planConfig := IdleWizard.PlanConfig(DurationMult, RunUnattended)
-        for _, step in this.GameData.%Class%.Plans.%PlanName% {
-            this.GameData.%Class%.Phases.%step%.Call(planConfig)
+        this.IsRunning := true
+        this.IsCancelled := false
+        try {
+            while (LoopPlan && !this.IsCancelled) {
+                for _, step in this.GameData.%Class%.Plans.%PlanName% {
+                    if (this.IsCancelled)
+                        break 2
+                    this.GameData.%Class%.Phases.%step%.Call(planConfig)
+                }
+            }
+        } catch Error as err {
+            if (err.Message != "CountdownCancelled")
+                throw err ; Re-throw real errors so you still see bugs
+        } finally {
+            this.IsRunning := false
+            this.IsCancelled := false
+            Timers.StopAll() ; Cleanly stops "AutoBuyAndUpgrade" via Timers' internal map
+            ToolTip("IdleWizard: Plan stopped.")
+            SetTimer(() => ToolTip(), -2000)
         }
     }
     ;@endregion GameFunctions
@@ -333,6 +379,7 @@ class IdleWizard {
 ; Global hotkeys (work even if you Alt-Tab away from Idle Wizard)
 ^Pause:: IdleWizard.TogglePause()  ; Ctrl+Pause to pause/resume
 ^Escape:: IdleWizard.StopPlan()    ; Ctrl+Esc to break out of the current plan
+
 #HotIf WinActive(IdleWizard.WindowTitle)
 `:: Timers.ToggleFunc(() => IdleWizard.AutoBuyAndUpgrade(), "AutoBuyAndUpgrade", TimeSpan.FromMilliseconds(100))
 F11:: IdleWizard.ExecutePlan("Archon", "Full", 10, true)

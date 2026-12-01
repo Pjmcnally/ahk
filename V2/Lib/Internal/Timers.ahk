@@ -50,7 +50,8 @@ class Timers {
             Callback := (*) => "",
             ToolTip_x := 0,
             ToolTip_y := 0,
-            WhichToolTip := 1
+            WhichToolTip := 1,
+            CancelCheck := () => false
     ) {
         Validate.RequireType(Duration, TimeSpan, "Duration")
         Validate.RequireType(Message, String, "Message")
@@ -60,17 +61,39 @@ class Timers {
         Validate.RequireType(ToolTip_x, Integer, "ToolTip_x")
         Validate.RequireType(ToolTip_y, Integer, "ToolTip_y")
         Validate.RequireType(WhichToolTip, Integer, "WhichToolTip")
+        Validate.RequireCallable(CancelCheck, "CancelCheck")
         if (UpdateFrequency.TotalMilliseconds < 25)
             throw ValueError("Expected 'UpdateFrequency' to be at least 25ms", -1, UpdateFrequency)
         if (WhichToolTip < 1 || WhichToolTip > 20)
             throw ValueError("Expected 'WhichToolTip' to be between 1 and 20", -1, WhichToolTip)
 
-        ; Calculate the exact target timestamp once
         endTime := A_TickCount + Duration.TotalMilliseconds
+        lastTick := A_TickCount
         finished := false
+        wasCancelled := false
 
         UpdateTooltip() {
-            remainingMs := endTime - A_TickCount
+            now := A_TickCount
+            elapsedSinceLastTick := now - lastTick
+            lastTick := now
+
+            ; Check for cancellation first
+            if (CancelCheck()) {
+                wasCancelled := true
+                ToolTip(, , , WhichToolTip)
+                SetTimer(UpdateTooltip, 0)
+                try Callback()
+                finally finished := true
+                return
+            }
+
+            ; If paused, push endTime forward by the elapsed time so the countdown freezes
+            if (A_IsPaused) {
+                endTime += elapsedSinceLastTick
+                return
+            }
+
+            remainingMs := endTime - now
 
             if (remainingMs > 0) {
                 remainingSpan := TimeSpan.FromMilliseconds(remainingMs)
@@ -89,8 +112,11 @@ class Timers {
         if Wait {
             while !finished
                 Sleep(10)
+            if (wasCancelled)
+                throw Error("CountdownCancelled")
         }
     }
+
 
     /**
      * Toggles a repeating timer on or off by name, or runs a one-shot timer if RepeatInterval is negative.
