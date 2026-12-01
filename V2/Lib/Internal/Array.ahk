@@ -1,16 +1,19 @@
 ; Directives
 #Requires AutoHotkey v2.0
 
+; Includes
+#Include "%A_LineFile%\..\"
+#Include "Validate.ahk"
+
 ; Array.ahk - Extension methods for Array objects
 
 /**
  * Joins the elements of an array into a string, separated by a specified delimiter.
- * @param {String} Delimiter
- * The string to use as a separator.
- * @returns {String}
- * The joined string.
+ * @param {String} Delimiter The string to use as a separator.
+ * @returns {String} The joined string.
  */
 Array_Join(this, Delimiter := ",") {
+    Validate.RequireString(Delimiter, "Delimiter")
     str := ""
     for index, value in this {
         str .= (index = 1 ? "" : Delimiter) . value
@@ -20,10 +23,8 @@ Array_Join(this, Delimiter := ",") {
 
 /**
  * Checks if a value exists in an array.
- * @param {String} Value
- * The value to search for.
- * @returns {Boolean}
- * True if the value exists in the array, false otherwise.
+ * @param {Any} Value The value to search for.
+ * @returns {Boolean} True if the value exists in the array, false otherwise.
  */
 Array_Includes(this, Value) {
     for index, element in this {
@@ -36,8 +37,7 @@ Array_Includes(this, Value) {
 
 /**
  * Returns a random item from the array.
- * @returns {Any}
- * A random item from the array.
+ * @returns {Any} A random item from the array.
  */
 Array_GetRandomItem(this) {
     if (this.Length() = 0) {
@@ -51,23 +51,22 @@ Array_GetRandomItem(this) {
 /**
  * Returns an array containing a randomly selected subset of the original array.
  * Order of the returned elements most likely will not match the original order.
- * @param {Number} Count
- * The number of items to select. If `Count` is greater than the length of the array, all items in the array will be returned.
- * @returns {Array}
- * An array containing a randomly selected subset of the original array.
+ * @param {Integer} Count The number of items to select. If `Count` is greater than the length of the array, all items in the array will be returned.
+ * @returns {Array} An array containing a randomly selected subset of the original array.
  */
-Array_GetRandomSample(this, count) {
+Array_GetRandomSample(this, Count) {
+    Validate.RequireInteger(Count, "Count")
     tempArray := this.clone() ; Create a temporary array so we don't modify the original
     tempArray.Shuffle() ; Randomize the order of the elements in the temporary array
 
     ; If we are going to return the entire array we can save some steps and just return it. No need to loop.
-    if (tempArray.Length() >= count) {
+    if (tempArray.Length() >= Count) {
         resultArray := tempArray
     } else { ; Otherwise we need to loop through the array until we have enough items.
         resultArray := []
-        while (count > 0 and tempArray.Length() > 0) {
+        while (Count > 0 and tempArray.Length() > 0) {
             resultArray.Push(tempArray.Pop())
-            count -= 1
+            Count -= 1
         }
     }
 
@@ -76,8 +75,7 @@ Array_GetRandomSample(this, count) {
 
 /**
  * Shuffles an array in place using the Fischer-Yates algorithm
- * @returns {String}
- * Always returns an empty string
+ * @returns {String} Always returns an empty string
  */
 Array_Shuffle(this) {
     ; Loop backwards from the last element down to the second element
@@ -96,32 +94,27 @@ Array_Shuffle(this) {
 
 /**
  * Swaps the specified elements of an array in place.
- * @param {Number} i
- * The index of the first element to swap
- * @param {Number} j
- * The index of the second element to swap
- * @returns {String}
- * Always returns an empty string
+ * @param {Integer} i The index of the first element to swap
+ * @param {Integer} j The index of the second element to swap
  */
 Array_Swap(this, i, j) {
-        temp := this[i]
-        this[i] := this[j]
-        this[j] := temp
+    Validate.RequireInteger(i, "i")
+    Validate.RequireInteger(j, "j")
+    temp := this[i]
+    this[i] := this[j]
+    this[j] := temp
 }
 
 /**
  * Sorts an array of objects or maps using the Insertion Sort algorithm.
- * @param {Array} this
- * The array to sort (modified in place).
- * @param {String} prop
- * The property name (for objects) or key name (for Maps).
- * @param {Boolean} ascending
- * True for A-Z/0-9, False for Z-A/9-0.
- * @returns {String}
- * Always returns an empty string
+ * @param {Array} this The array to sort (modified in place).
+ * @param {String} Prop The property name (for objects) or key name (for Maps).
+ * @param {Boolean} Ascending True for A-Z/0-9, False for Z-A/9-0.
  */
 ; TO DO: Generalize this so it can sort objects as well as simple ints and strings.
-Array_SortObjects(this, prop, ascending := true) {
+Array_SortObjects(this, Prop, Ascending := true) {
+    Validate.RequireString(Prop, "Prop")
+    Validate.RequireBoolean(Ascending, "Ascending")
     if (this.Length <= 1)
         return
 
@@ -130,15 +123,15 @@ Array_SortObjects(this, prop, ascending := true) {
         currentElement := this[i]
 
         ; Extract the comparison value for the current element
-        currentVal := HasMethod(currentElement, "Has") && currentElement.Has(prop) ? currentElement[prop] : (HasProp(currentElement, prop) ? currentElement.%prop% : "")
+        currentVal := HasMethod(currentElement, "Has") && currentElement.Has(Prop) ? currentElement[Prop] : (HasProp(currentElement, Prop) ? currentElement.%Prop% : "")
 
         j := i - 1
         while (j >= 1) {
             ; Extract the comparison value for the element being shifted
-            compareVal := HasMethod(this[j], "Has") && this[j].Has(prop) ? this[j][prop] : (HasProp(this[j], prop) ? this[j].%prop% : "")
+            compareVal := HasMethod(this[j], "Has") && this[j].Has(Prop) ? this[j][Prop] : (HasProp(this[j], Prop) ? this[j].%Prop% : "")
 
             ; Determine if we should shift based on direction
-            shouldShift := ascending ? (compareVal > currentVal) : (compareVal < currentVal)
+            shouldShift := Ascending ? (compareVal > currentVal) : (compareVal < currentVal)
 
             if !shouldShift
                 break
@@ -149,7 +142,6 @@ Array_SortObjects(this, prop, ascending := true) {
         this[j + 1] := currentElement
     }
 }
-
 
 ; Inject the methods into the Array prototype so they can be called on any array instance
 Array.Prototype.DefineProp("Join", {Call: Array_Join})

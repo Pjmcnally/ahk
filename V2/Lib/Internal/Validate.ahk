@@ -50,9 +50,56 @@ class Validate {
             throw TypeError("Expected " . article . " " . TypeName . " or a callable object for '" . Name . "'", -1, Value)
         }
     }
+
+    /**
+     * Requires a TimeSpan object.
+     * @param {Any} Value The value to validate.
+     * @param {String} Name The name of the value.
+     */
+    static RequireTimeSpan(Value, Name) {
+        this.RequireType(Value, TimeSpan, Name)
+    }
     ;@endregion TypeValidation
 
+    ;@region StringValidation
+    /**
+     * Requires a string.
+     * @param {Any} Value The value to validate.
+     * @param {String} Name The name of the value.
+     */
+    static RequireString(Value, Name) {
+        this.RequireType(Value, String, Name)
+    }
+    ;@endregion StringValidation
+
     ;@region NumberValidation
+    /**
+     * Requires a number.
+     * @param {Any} Value The value to validate.
+     * @param {String} Name The name of the value.
+     */
+    static RequireNumber(Value, Name) {
+        this.RequireType(Value, Number, Name)
+    }
+
+    /**
+     * Requires an integer.
+     * @param {Any} Value The value to validate.
+     * @param {String} Name The name of the value.
+     */
+    static RequireInteger(Value, Name) {
+        this.RequireType(Value, Integer, Name)
+    }
+
+    /**
+     * Requires a float.
+     * @param {Any} Value The value to validate.
+     * @param {String} Name The name of the value.
+     */
+    static RequireFloat(Value, Name) {
+        this.RequireType(Value, Float, Name)
+    }
+
     /**
      * Requires a negative number.
      * @param {Any} Value The value to validate.
@@ -96,8 +143,8 @@ class Validate {
      * @param {String} Name The name of the value.
      */
     static RequireNumberNotEqual(Value, Target, Name) {
-        this.RequireType(Value, Number, Name)
-        this.RequireType(Target, Number, "Target")
+        this.RequireNumber(Value, Name)
+        this.RequireNumber(Target, "Target")
         if (Value = Target)
             throw ValueError(Name . " must not be equal to " . Target . ".", -1, Value)
     }
@@ -109,8 +156,8 @@ class Validate {
      * @param {String} Name The name of the value.
      */
     static RequireNumberGreaterThan(Value, Min, Name) {
-        this.RequireType(Value, Number, Name)
-        this.RequireType(Min, Number, "Min")
+        this.RequireNumber(Value, Name)
+        this.RequireNumber(Min, "Min")
         if (Value <= Min)
             throw ValueError(Name . " must be greater than " . Min . ".", -1, Value)
     }
@@ -122,8 +169,8 @@ class Validate {
      * @param {String} Name The name of the value.
      */
     static RequireNumberGreaterOrEqual(Value, Min, Name) {
-        this.RequireType(Value, Number, Name)
-        this.RequireType(Min, Number, "Min")
+        this.RequireNumber(Value, Name)
+        this.RequireNumber(Min, "Min")
         if (Value < Min)
             throw ValueError(Name . " must be greater than or equal to " . Min . ".", -1, Value)
     }
@@ -135,8 +182,8 @@ class Validate {
      * @param {String} Name The name of the value.
      */
     static RequireNumberLessThan(Value, Max, Name) {
-        this.RequireType(Value, Number, Name)
-        this.RequireType(Max, Number, "Max")
+        this.RequireNumber(Value, Name)
+        this.RequireNumber(Max, "Max")
         if (Value >= Max)
             throw ValueError(Name . " must be less than " . Max . ".", -1, Value)
     }
@@ -148,8 +195,8 @@ class Validate {
      * @param {String} Name The name of the value.
      */
     static RequireNumberLessOrEqual(Value, Max, Name) {
-        this.RequireType(Value, Number, Name)
-        this.RequireType(Max, Number, "Max")
+        this.RequireNumber(Value, Name)
+        this.RequireNumber(Max, "Max")
         if (Value > Max)
             throw ValueError(Name . " must be less than or equal to " . Max . ".", -1, Value)
     }
@@ -162,9 +209,9 @@ class Validate {
      * @param {String} Name The name of the value.
      */
     static RequireNumberRange(Value, Min, Max, Name) {
-        this.RequireType(Value, Number, Name)
-        this.RequireType(Min, Number, "Min")
-        this.RequireType(Max, Number, "Max")
+        this.RequireNumber(Value, Name)
+        this.RequireNumber(Min, "Min")
+        this.RequireNumber(Max, "Max")
         if (Value < Min || Value > Max)
             throw ValueError(Name . " must be between " . Min . " and " . Max . ".", -1, Value)
     }
@@ -178,7 +225,7 @@ class Validate {
      * @param {String} [Name] The name of the value. Default is "Path".
      */
     static RequireValidPath(Path, Name := "Path") {
-        this.RequireType(Path, String, Name)
+        this.RequireString(Path, Name)
 
         trimmed := Trim(Path)
         if (trimmed = "")
@@ -221,7 +268,7 @@ class Validate {
      */
     static RequireExistingPath(Path, Name := "Path", ExpectedType := "") {
         this.RequireValidPath(Path, Name)
-        this.RequireType(ExpectedType, String, "ExpectedType")
+        this.RequireString(ExpectedType, "ExpectedType")
 
         attrs := FileExist(Path)
         if (attrs = "")

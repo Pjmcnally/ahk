@@ -10,18 +10,19 @@
  * @property {Integer} TotalMilliseconds Duration in milliseconds, initialized as an integer.
  */
 class TimeSpan {
+    ;@region ConstructorMethods
     /**
      * Initializes a new instance of the TimeSpan class.
-     * @param {Number|String} [Milliseconds] Duration in milliseconds; numeric strings are accepted. Default is 0.
+     * @param {Number} [Milliseconds] Duration in milliseconds Default is 0.
      */
     __New(Milliseconds := 0) {
-        Validate.RequireNumeric(Milliseconds, "Milliseconds")
+        Validate.RequireNumber(Milliseconds, "Milliseconds")
 
         /**
          * Gets or sets the duration in milliseconds.
          * @type {Number}
          */
-        this.TotalMilliseconds := Integer(Milliseconds)
+        this.TotalMilliseconds := Integer(Round(Milliseconds))
     }
 
     /**
@@ -29,57 +30,117 @@ class TimeSpan {
      * @type {TimeSpan}
      */
     static Zero => TimeSpan(0)
+    ;@endregion ConstructorMethods
+
+    ;@region Properties
+    /**
+     * Gets the value of the current TimeSpan expressed in whole and fractional seconds.
+     * @type {Float}
+     */
+    TotalSeconds => this.TotalMilliseconds / 1000
 
     /**
+     * Gets the value of the current TimeSpan expressed in whole and fractional minutes.
+     * @type {Float}
+     */
+    TotalMinutes => this.TotalMilliseconds / 60000
+
+    /**
+     * Gets the value of the current TimeSpan expressed in whole and fractional hours.
+     * @type {Float}
+     */
+    TotalHours => this.TotalMilliseconds / 3600000
+
+    /**
+     * Gets the value of the current TimeSpan expressed in whole and fractional days.
+     * @type {Float}
+     */
+    TotalDays => this.TotalMilliseconds / 86400000
+
+    /**
+     * Gets the days component of the time interval (truncates toward zero).
+     * @type {Integer}
+     */
+    Days => Integer(this.TotalMilliseconds / 86400000)
+
+    /**
+     * Gets the hours component (-23 to 23) of the time interval.
+     * @type {Integer}
+     */
+    Hours => Mod(Integer(this.TotalMilliseconds / 3600000), 24)
+
+    /**
+     * Gets the minutes component (-59 to 59) of the time interval.
+     * @type {Integer}
+     */
+    Minutes => Mod(Integer(this.TotalMilliseconds / 60000), 60)
+
+    /**
+     * Gets the seconds component (-59 to 59) of the time interval.
+     * @type {Integer}
+     */
+    Seconds => Mod(Integer(this.TotalMilliseconds / 1000), 60)
+
+    /**
+     * Gets the milliseconds component (-999 to 999) of the time interval.
+     * @type {Integer}
+     */
+    Milliseconds => Mod(Integer(this.TotalMilliseconds), 1000)
+    ;@endregion Properties
+
+    ;@region FactoryMethods
+    /**
      * Returns a TimeSpan that represents a specified number of milliseconds.
-     * @param {Number|String} Milliseconds Duration in milliseconds; numeric strings are accepted.
+     * @param {Number} Milliseconds Duration in milliseconds
      * @returns {TimeSpan} The resulting duration.
      */
     static FromMilliseconds(Milliseconds) {
-        Validate.RequireNumeric(Milliseconds, "Milliseconds")
+        Validate.RequireNumber(Milliseconds, "Milliseconds")
         return TimeSpan(Milliseconds)
     }
 
     /**
      * Returns a TimeSpan that represents a specified number of seconds.
-     * @param {Number|String} Seconds Duration in seconds; numeric strings are accepted.
+     * @param {Number} Seconds Duration in seconds
      * @returns {TimeSpan} The resulting duration.
      */
     static FromSeconds(Seconds) {
-        Validate.RequireNumeric(Seconds, "Seconds")
+        Validate.RequireNumber(Seconds, "Seconds")
         return TimeSpan(Seconds * 1000)
     }
 
     /**
      * Returns a TimeSpan that represents a specified number of minutes.
-     * @param {Number|String} Minutes Duration in minutes; numeric strings are accepted.
+     * @param {Number} Minutes Duration in minutes
      * @returns {TimeSpan} The resulting duration.
      */
     static FromMinutes(Minutes) {
-        Validate.RequireNumeric(Minutes, "Minutes")
+        Validate.RequireNumber(Minutes, "Minutes")
         return TimeSpan(Minutes * 60000)
     }
 
     /**
      * Returns a TimeSpan that represents a specified number of hours.
-     * @param {Number|String} Hours Duration in hours; numeric strings are accepted.
+     * @param {Number} Hours Duration in hours
      * @returns {TimeSpan} The resulting duration.
      */
     static FromHours(Hours) {
-        Validate.RequireNumeric(Hours, "Hours")
+        Validate.RequireNumber(Hours, "Hours")
         return TimeSpan(Hours * 3600000)
     }
 
     /**
      * Returns a TimeSpan that represents a specified number of days.
-     * @param {Number|String} Days Duration in days; numeric strings are accepted.
+     * @param {Number} Days Duration in days
      * @returns {TimeSpan} The resulting duration.
      */
     static FromDays(Days) {
-        Validate.RequireNumeric(Days, "Days")
+        Validate.RequireNumber(Days, "Days")
         return TimeSpan(Days * 86400000)
     }
+    ;@endregion FactoryMethods
 
+    ;@region UtilityMethods
     /**
      * Calculates the duration between two YYYYMMDDHH24MISS timestamps (Date2 - Date1).
      * @param {String} Date1 Start timestamp in YYYYMMDDHH24MISS format.
@@ -87,8 +148,8 @@ class TimeSpan {
      * @returns {TimeSpan} The difference between the timestamps.
      */
     static Between(Date1, Date2) {
-        Validate.RequireType(Date1, String, "Date1")
-        Validate.RequireType(Date2, String, "Date2")
+        Validate.RequireString(Date1, "Date1")
+        Validate.RequireString(Date2, "Date2")
 
         try {
             return TimeSpan(DateDiff(Date2, Date1, "Seconds") * 1000)
@@ -104,7 +165,7 @@ class TimeSpan {
      * @returns {TimeSpan} The parsed duration.
      */
     static Parse(IntervalString) {
-        Validate.RequireType(IntervalString, String, "IntervalString")
+        Validate.RequireString(IntervalString, "IntervalString")
 
         trimmed := Trim(IntervalString)
         if (trimmed = "")
@@ -169,7 +230,7 @@ class TimeSpan {
      * @returns {Integer} -1 if this < Other, 0 if equal, or 1 if this > Other.
      */
     CompareTo(Other) {
-        Validate.RequireType(Other, TimeSpan, "Other")
+        Validate.RequireTimeSpan(Other, "Other")
 
         if (this.TotalMilliseconds < Other.TotalMilliseconds)
             return -1
@@ -177,68 +238,16 @@ class TimeSpan {
             return 1
         return 0
     }
+    ;@endregion UtilityMethods
 
-    /**
-     * Gets the value of the current TimeSpan expressed in whole and fractional seconds.
-     * @type {Float}
-     */
-    TotalSeconds => this.TotalMilliseconds / 1000
-
-    /**
-     * Gets the value of the current TimeSpan expressed in whole and fractional minutes.
-     * @type {Float}
-     */
-    TotalMinutes => this.TotalMilliseconds / 60000
-
-    /**
-     * Gets the value of the current TimeSpan expressed in whole and fractional hours.
-     * @type {Float}
-     */
-    TotalHours => this.TotalMilliseconds / 3600000
-
-    /**
-     * Gets the value of the current TimeSpan expressed in whole and fractional days.
-     * @type {Float}
-     */
-    TotalDays => this.TotalMilliseconds / 86400000
-
-    /**
-     * Gets the days component of the time interval (truncates toward zero).
-     * @type {Integer}
-     */
-    Days => Integer(this.TotalMilliseconds / 86400000)
-
-    /**
-     * Gets the hours component (-23 to 23) of the time interval.
-     * @type {Integer}
-     */
-    Hours => Mod(Integer(this.TotalMilliseconds / 3600000), 24)
-
-    /**
-     * Gets the minutes component (-59 to 59) of the time interval.
-     * @type {Integer}
-     */
-    Minutes => Mod(Integer(this.TotalMilliseconds / 60000), 60)
-
-    /**
-     * Gets the seconds component (-59 to 59) of the time interval.
-     * @type {Integer}
-     */
-    Seconds => Mod(Integer(this.TotalMilliseconds / 1000), 60)
-
-    /**
-     * Gets the milliseconds component (-999 to 999) of the time interval.
-     * @type {Integer}
-     */
-    Milliseconds => Mod(Integer(this.TotalMilliseconds), 1000)
-
+    ;@region ArithmeticMethods
     /**
      * Returns a new TimeSpan whose value is the sum of this instance and OtherSpan.
      * @param {TimeSpan} OtherSpan Duration to add, with a TotalMilliseconds property.
      * @returns {TimeSpan} The sum.
      */
     Add(OtherSpan) {
-        Validate.RequireType(OtherSpan, TimeSpan, "OtherSpan")
+        Validate.RequireTimeSpan(OtherSpan, "OtherSpan")
         return TimeSpan(this.TotalMilliseconds + OtherSpan.TotalMilliseconds)
     }
 
@@ -248,33 +257,32 @@ class TimeSpan {
      * @returns {TimeSpan} The difference.
      */
     Subtract(OtherSpan) {
-        Validate.RequireType(OtherSpan, TimeSpan, "OtherSpan")
+        Validate.RequireTimeSpan(OtherSpan, "OtherSpan")
         return TimeSpan(this.TotalMilliseconds - OtherSpan.TotalMilliseconds)
     }
 
     /**
      * Returns a new TimeSpan whose value is multiplied by the specified factor.
-     * @param {Number|String} Factor Multiplier; numeric strings are accepted.
+     * @param {Number} Factor Multiplier
      * @returns {TimeSpan} The scaled duration.
      */
     Multiply(Factor) {
-        ; Preserve support for numeric strings.
-        Validate.RequireNumeric(Factor, "Factor")
+        Validate.RequireNumber(Factor, "Factor")
         return TimeSpan(this.TotalMilliseconds * Factor)
     }
 
     /**
      * Returns a new TimeSpan whose value is divided by the specified factor.
-     * @param {Number|String} Factor Divisor; numeric strings are accepted.
+     * @param {Number} Factor Divisor
      * @returns {TimeSpan} The scaled duration.
      */
     Divide(Factor) {
-        ; Preserve support for numeric strings.
-        Validate.RequireNumeric(Factor, "Factor")
-        Validate.RequireNonZero(Factor, "Factor")
+        Validate.RequireNumberNonZero(Factor, "Factor")
         return TimeSpan(this.TotalMilliseconds / Factor)
     }
+    ;@endregion ArithmeticMethods
 
+    ;@region UnaryMethods
     /**
      * Returns a new TimeSpan whose value is the negated value of this instance.
      * @returns {TimeSpan} The negated duration.
@@ -286,7 +294,9 @@ class TimeSpan {
      * @returns {TimeSpan} The absolute duration.
      */
     Duration() => TimeSpan(Abs(this.TotalMilliseconds))
+    ;@endregion UnaryMethods
 
+    ;@region StringMethods
     /**
      * Converts the current TimeSpan to a string.
      * Defaults to "{:d}d {:02d}:{:02d}:{:02d}.{:03d}" when FormatStr is omitted.
@@ -295,7 +305,7 @@ class TimeSpan {
      * @returns {String} The formatted duration, including a leading minus sign when negative.
      */
     ToString(FormatStr := "") {
-        Validate.RequireType(FormatStr, String, "FormatStr")
+        Validate.RequireString(FormatStr, "FormatStr")
 
         prefix := this.TotalMilliseconds < 0 ? "-" : ""
         d := Abs(this.Days)
@@ -351,4 +361,5 @@ class TimeSpan {
         }
         return out
     }
+    ;@endregion StringMethods
 }

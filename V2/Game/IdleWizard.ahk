@@ -33,8 +33,7 @@ class IdleWizard {
                     { X: 750, Y: 1275 }
                 ]),
                 QuickRotation: () => this.CycleSets(
-                    this.BuildQuickRotation(8, TimeSpan.FromSeconds(10), (_) => 1, "Phase = [Quick cycle]"),
-
+                    this.BuildQuickRotation(8, TimeSpan.FromSeconds(10), (_) => 1, "Phase = [Quick cycle]")
                 ),
                 BuildUp: () => this.CycleSets([
                     IdleWizard.UseSetInfo("1", TimeSpan.FromMinutes(1), Sqrt, 'Phase = [Startup]'),
@@ -85,10 +84,10 @@ class IdleWizard {
          * @param {String} [MessagePrefix] Message prefix to store. Default is "".
          */
         __New(Set, Duration, ScalingFunc, MessagePrefix := "") {
-            Validate.RequireType(Set, String, "Set")
-            Validate.RequireType(Duration, TimeSpan, "Duration")
+            Validate.RequireString(Set, "Set")
+            Validate.RequireTimeSpan(Duration, "Duration")
             Validate.RequireCallable(ScalingFunc, "ScalingFunc")
-            Validate.RequireType(MessagePrefix, String, "MessagePrefix")
+            Validate.RequireString(MessagePrefix, "MessagePrefix")
 
             this.Set := Set
             this.Duration := Duration
@@ -108,7 +107,7 @@ class IdleWizard {
 
         this.IsPaused := !this.IsPaused
         if (this.IsPaused) {
-            ToolTip("IdleWizard: PAUSED (Press Ctrl+p to resume)", 0, 0, 1)
+            ToolTip("IdleWizard: PAUSED (Press Ctrl+Alt+p to resume)", 0, 0, 1)
         } else {
             ToolTip(, , , 1) ; Next countdown tick will immediately restore the countdown text
         }
@@ -153,11 +152,11 @@ class IdleWizard {
      * @returns {IdleWizard.UseSetInfo[]}
      */
     static BuildQuickRotation(Count, Duration, ScalingFunc, MessagePrefix := "") {
-        Validate.RequireType(Count, Integer, "Count")
+        Validate.RequireInteger(Count, "Count")
         Validate.RequireNumberNonNegative(Count, "Count")
-        Validate.RequireType(Duration, TimeSpan, "Duration")
+        Validate.RequireTimeSpan(Duration, "Duration")
         Validate.RequireCallable(ScalingFunc, "ScalingFunc")
-        Validate.RequireType(MessagePrefix, String, "MessagePrefix")
+        Validate.RequireString(MessagePrefix, "MessagePrefix")
 
         sets := []
         Loop Count {
@@ -172,8 +171,8 @@ class IdleWizard {
      * @param {String} Message Tooltip message template containing {} for the remaining time.
      */
 static RunWithAutoBuy(Duration, Message) {
-        Validate.RequireType(Duration, TimeSpan, "Duration")
-        Validate.RequireType(Message, String, "Message")
+        Validate.RequireTimeSpan(Duration, "Duration")
+        Validate.RequireString(Message, "Message")
 
         autoBuyFunc := () => Timers.ToggleFunc(
             () => this.AutoBuyAndUpgrade(),
@@ -228,7 +227,7 @@ static RunWithAutoBuy(Duration, Message) {
      * @param {TimeSpan} [Delay] The delay between actions. Default is 250ms.
      */
     static Exile(Delay := TimeSpan.FromMilliseconds(250)) {
-        Validate.RequireType(Delay, TimeSpan, "Delay")
+        Validate.RequireTimeSpan(Delay, "Delay")
 
         Keyboard.SendWait("e", Delay) ; Bring up "Exile" Screen
         Mouse.ClickWait(400, 900, 1, Delay) ; Click "Exile" button
@@ -244,16 +243,16 @@ static RunWithAutoBuy(Duration, Message) {
      */
     static SelectCharacter(Sequence, SelectDelay := TimeSpan.FromSeconds(10), ClickDelay := TimeSpan.FromMilliseconds(250)) {
         Validate.RequireType(Sequence, Array, "Sequence")
-        Validate.RequireType(SelectDelay, TimeSpan, "SelectDelay")
-        Validate.RequireType(ClickDelay, TimeSpan, "ClickDelay")
+        Validate.RequireTimeSpan(SelectDelay, "SelectDelay")
+        Validate.RequireTimeSpan(ClickDelay, "ClickDelay")
 
         this.RunWithAutoBuy(SelectDelay, "Phase = [Select Character], Time remaining: [{}]")
 
         for _, coords in Sequence {
             if !(coords.HasProp("X") && coords.HasProp("Y"))
                 throw ValueError("Each sequence object must have 'X' and 'Y' properties.")
-            Validate.RequireType(coords.X, Integer, "coords.X")
-            Validate.RequireType(coords.Y, Integer, "coords.Y")
+            Validate.RequireInteger(coords.X, "coords.X")
+            Validate.RequireInteger(coords.Y, "coords.Y")
 
             if (coords.HasProp("Option")) {
                 Mouse.ClickWait(coords.X, coords.Y, 1, ClickDelay, coords.Option)
@@ -290,8 +289,8 @@ static RunWithAutoBuy(Duration, Message) {
      * @param {TimeSpan} [Wait] Delay between key presses as a TimeSpan. Default is 50ms.
      */
     static SelectSet(Key, Wait := TimeSpan.FromMilliseconds(50)) {
-        Validate.RequireType(Key, String, "Key")
-        Validate.RequireType(Wait, TimeSpan, "Wait")
+        Validate.RequireString(Key, "Key")
+        Validate.RequireTimeSpan(Wait, "Wait")
         Validate.RequireNumberNonNegative(Wait.TotalMilliseconds, "Wait")
 
         Keyboard.SendWait('{q down}', Wait)
@@ -306,9 +305,9 @@ static RunWithAutoBuy(Duration, Message) {
      * @param {String} [MessagePrefix] Message prefix to display while using the set. Default is "".
      */
     static UseSet(Key, Duration, MessagePrefix := "") {
-        Validate.RequireType(Key, String, "Key")
-        Validate.RequireType(Duration, TimeSpan, "Duration")
-        Validate.RequireType(MessagePrefix, String, "MessagePrefix")
+        Validate.RequireString(Key, "Key")
+        Validate.RequireTimeSpan(Duration, "Duration")
+        Validate.RequireString(MessagePrefix, "MessagePrefix")
         Validate.RequireNumberNonNegative(Duration.TotalMilliseconds, "Duration")
 
         parts := []
@@ -332,8 +331,8 @@ static RunWithAutoBuy(Duration, Message) {
      * @param {Boolean} [LoopPlan] Whether to loop the plan. Default is true.
      */
     static ExecutePlan(Class, PlanName, DurationMult, RunUnattended, LoopPlan := true) {
-        Validate.RequireType(Class, String, "Class")
-        Validate.RequireType(PlanName, String, "PlanName")
+        Validate.RequireString(Class, "Class")
+        Validate.RequireString(PlanName, "PlanName")
         Validate.RequireNumberNonNegative(DurationMult, "DurationMult")
         Validate.RequireBoolean(RunUnattended, "RunUnattended")
         Validate.RequireBoolean(LoopPlan, "LoopPlan")

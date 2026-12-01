@@ -26,7 +26,7 @@ class Timers {
      * @param {TimeSpan} Duration The duration to sleep, with a TotalMilliseconds property.
      */
     static SleepTimeSpan(Duration) {
-        Validate.RequireType(Duration, TimeSpan, "Duration")
+        Validate.RequireTimeSpan(Duration, "Duration")
 
         Sleep(Duration.TotalMilliseconds)
     }
@@ -56,18 +56,18 @@ class Timers {
             CancelCheck := (*) => false,
             PauseCheck := (*) => false
     ) {
-        Validate.RequireType(Duration, TimeSpan, "Duration")
+        Validate.RequireTimeSpan(Duration, "Duration")
         Validate.RequireTypeOrCallable(Message, String, "Message")
-        Validate.RequireType(UpdateFrequency, TimeSpan, "UpdateFrequency")
-        Validate.RequireNumberGreaterThan(UpdateFrequency.TotalMilliseconds, 25, "UpdateFrequency")
+        Validate.RequireTimeSpan(UpdateFrequency, "UpdateFrequency")
+        Validate.RequireNumberGreaterOrEqual(UpdateFrequency.TotalMilliseconds, 25, "UpdateFrequency")
         Validate.RequireBoolean(Wait, "Wait")
         Validate.RequireCallable(Callback, "Callback")
-        Validate.RequireType(ToolTip_x, Integer, "ToolTip_x")
-        Validate.RequireType(ToolTip_y, Integer, "ToolTip_y")
-        Validate.RequireType(WhichToolTip, Integer, "WhichToolTip")
+        Validate.RequireInteger(ToolTip_x, "ToolTip_x")
+        Validate.RequireInteger(ToolTip_y, "ToolTip_y")
+        Validate.RequireInteger(WhichToolTip, "WhichToolTip")
+        Validate.RequireNumberRange(WhichToolTip, 1, 20, "WhichToolTip")
         Validate.RequireCallable(CancelCheck, "CancelCheck")
         Validate.RequireCallable(PauseCheck, "PauseCheck")
-        Validate.RequireNumberRange(WhichToolTip, 1, 20, "WhichToolTip")
 
         endTime := A_TickCount + Duration.TotalMilliseconds
         lastTick := A_TickCount
@@ -101,6 +101,8 @@ class Timers {
                 remainingSpan := TimeSpan.FromMilliseconds(remainingMs)
                 ; Evaluate dynamically if Message is a function, otherwise use the string
                 currentTemplate := HasMethod(Message, "Call") ? Message() : Message
+                ; Message could be either a string or a callable, and we need to ensure the evaluated result is a string before formatting.
+                Validate.RequireString(currentTemplate, "Message()")
                 ToolTip(Format(currentTemplate, remainingSpan.ToString()), ToolTip_x, ToolTip_y, WhichToolTip)
             } else {
                 ToolTip(, , , WhichToolTip)
@@ -133,10 +135,10 @@ class Timers {
      */
     static ToggleFunc(Function, Name, RepeatInterval, Duration := TimeSpan.FromMilliseconds(0), Wait := false, ShowTooltip := true) {
         Validate.RequireCallable(Function, "Function")
-        Validate.RequireType(Name, String, "Name")
-        Validate.RequireType(RepeatInterval, TimeSpan, "RepeatInterval")
+        Validate.RequireString(Name, "Name")
+        Validate.RequireTimeSpan(RepeatInterval, "RepeatInterval")
         Validate.RequireNumberNonZero(RepeatInterval.TotalMilliseconds, "RepeatInterval")
-        Validate.RequireType(Duration, TimeSpan, "Duration")
+        Validate.RequireTimeSpan(Duration, "Duration")
         Validate.RequireNumberNonNegative(Duration.TotalMilliseconds, "Duration")
         Validate.RequireBoolean(Wait, "Wait")
         Validate.RequireBoolean(ShowTooltip, "ShowTooltip")

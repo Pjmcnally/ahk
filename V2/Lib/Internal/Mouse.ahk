@@ -9,24 +9,20 @@
 class Mouse {
     /**
      * Moves the mouse, clicks x times and waits for the specified amount of time.
-     * @param {Number} X
-     * The x-coordinate to move the mouse to.
-     * @param {Number} Y
-     * The y-coordinate to move the mouse to.
-     * @param {Number} ClickCount
-     * The number of clicks to perform. 0 will move the mouse without clicking.
-     * @param {TimeSpan} Wait
-     * The time to wait after performing the clicks, as a TimeSpan object. Must be at least 25ms.
+     * @param {Number} X The x-coordinate to move the mouse to.
+     * @param {Number} Y The y-coordinate to move the mouse to.
+     * @param {Number} ClickCount The number of clicks to perform. 0 will move the mouse without clicking.
+     * @param {TimeSpan} Wait The time to wait after performing the clicks, as a TimeSpan object. Must be at least 25ms.
      */
     static ClickWait(X, Y, ClickCount, Wait, Options := "") {
         ; Validate input types and values
-        Validate.RequireType(X, Integer, "X")
-        Validate.RequireType(Y, Integer, "Y")
-        Validate.RequireType(ClickCount, Integer, "ClickCount")
-        Validate.RequireNonNegativeNumber(ClickCount, "ClickCount")
-        Validate.RequireType(Wait, TimeSpan, "Wait")
-        Validate.RequireNonNegativeNumber(Wait.TotalMilliseconds, "Wait")
-        Validate.RequireType(Options, String, "Options")
+        Validate.RequireInteger(X, "X")
+        Validate.RequireInteger(Y, "Y")
+        Validate.RequireInteger(ClickCount, "ClickCount")
+        Validate.RequireNumberNonNegative(ClickCount, "ClickCount")
+        Validate.RequireTimeSpan(Wait, "Wait")
+        Validate.RequireNumberNonNegative(Wait.TotalMilliseconds, "Wait")
+        Validate.RequireString(Options, "Options")
         if (Wait.TotalMilliseconds < 25)
             throw ValueError("Expected 'Wait' to be at least 25ms", -1, Wait)
 
@@ -36,18 +32,12 @@ class Mouse {
 
     /**
      * Internal method for performing fast clicks. Not intended to be called directly. Use `ToggleFastClick()` instead.
-     * @param {TimeSpan} Wait
-     * The time to wait after performing the click, as a TimeSpan object. Must be at least 25ms. Default is 100ms.
-     * @param {Boolean} DisableOnMove
-     * Whether to disable fast clicking when the mouse is moved.
-     * @param {Number} AllowedPositionVariance
-     * The allowed variance in position (by pixels) for the cursor before terminating the process. Only used when DisableOnMove is set to true.
-     * @param {Number} StartX
-     * The initial x-coordinate of the mouse.
-     * @param {Number} StartY
-     * The initial y-coordinate of the mouse.
-     * @param {String} Window
-     * The window to check before clicking. If window is not active, the process will be terminated.
+     * @param {TimeSpan} Wait The time to wait after performing the click, as a TimeSpan object. Must be at least 25ms.
+     * @param {Boolean} DisableOnMove Whether to disable fast clicking when the mouse is moved.
+     * @param {Number} AllowedPositionVariance The allowed variance in position (by pixels) for the cursor before terminating the process. Only used when DisableOnMove is set to true.
+     * @param {Number} StartX The initial x-coordinate of the mouse.
+     * @param {Number} StartY The initial y-coordinate of the mouse.
+     * @param {String} Window The window to check before clicking. If window is not active, the process will be terminated.
      */
     static _FastClick(Wait, DisableOnMove, AllowedPositionVariance, StartX, StartY, Window) {
         ; Since this is a private function, we assume that the input parameters have already been validated by the public method that calls this function.
@@ -79,15 +69,9 @@ class Mouse {
 
     /**
      * Toggles fast clicking on or off.
-     * @param {TimeSpan} Wait
-     * The delay between clicks, as a TimeSpan object.
-     * Default is 100ms (as a TimeSpan object). Must be at least 25ms.
-     * @param {Boolean} DisableOnMove
-     * Whether to disable fast clicking when the mouse is moved.
-     * Default is false.
-     * @param {Number} AllowedPositionVariance
-     * The allowed variance in position (by pixels) for the cursor before terminating the process. Only used when disableOnMove is set to true.
-     * Default is 100 pixels.
+     * @param {TimeSpan} [Wait] The delay between clicks, as a TimeSpan object. Default is 100ms (as a TimeSpan object). Must be at least 25ms.
+     * @param {Boolean} [DisableOnMove] Whether to disable fast clicking when the mouse is moved. Default is false.
+     * @param {Number} [AllowedPositionVariance] The allowed variance in position (by pixels) for the cursor before terminating the process. Only used when disableOnMove is set to true. Default is 100 pixels.
      */
     static ToggleFastClick(Wait := TimeSpan.FromMilliseconds(100), DisableOnMove := false, AllowedPositionVariance := 100) {
         ; Create static variables to track state and timer
