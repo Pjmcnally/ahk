@@ -17,14 +17,15 @@ class ExtensionBase {
             throw PropertyError("Extension class '" this.Prototype.__Class "' must define 'static Target'.", -1)
 
         targetClass := this.Target
+        defineProp := Object.Prototype.DefineProp
 
         ; 1. Bind instance methods to Target.Prototype
         for propName in this.OwnProps() {
-            if (propName = "__Init" || propName = "__New" || propName = "Prototype" || propName = "Static" || propName = "Target")
+            if (propName = "__Init" || propName = "__New" || propName = "Prototype" || propName = "StaticMethods" || propName = "Target")
                 continue
 
             if HasMethod(this, propName) {
-                targetClass.Prototype.DefineProp(propName, {Call: this.%propName%})
+                defineProp(targetClass.Prototype, propName, {Call: this.%propName%})
             }
         }
 
@@ -36,7 +37,7 @@ class ExtensionBase {
                     continue
 
                 if HasMethod(this.StaticMethods, propName) {
-                    targetClass.DefineProp(propName, {Call: this.StaticMethods.%propName%})
+                    defineProp(targetClass, propName, {Call: this.StaticMethods.%propName%})
                 }
             }
         }
