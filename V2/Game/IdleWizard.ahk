@@ -94,10 +94,10 @@ class IdleWizard {
          * @param {String} [MessagePrefix] Message prefix to store. Default is "".
          */
         __New(Set, Duration, ScalingFunc := (mult) => mult, MessagePrefix := "") {
-            Validate.RequireType(Set, String, "Set", "String")
-            Validate.RequireType(Duration, TimeSpan, "Duration", "TimeSpan")
+            Validate.RequireType(Set, String, "Set")
+            Validate.RequireType(Duration, TimeSpan, "Duration")
             Validate.RequireCallable(ScalingFunc, "ScalingFunc")
-            Validate.RequireType(MessagePrefix, String, "MessagePrefix", "String")
+            Validate.RequireType(MessagePrefix, String, "MessagePrefix")
 
             this.Set := Set
             this.Duration := Duration
@@ -116,10 +116,10 @@ class IdleWizard {
      * @returns {IdleWizard.UseSetInfo[]}
      */
     static BuildQuickRotation(Count, Duration, MessagePrefix := "") {
-        Validate.RequireType(Count, Integer, "Count", "Integer")
+        Validate.RequireType(Count, Integer, "Count")
         Validate.RequireNonNegativeNumber(Count, "Count")
-        Validate.RequireType(Duration, TimeSpan, "Duration", "TimeSpan")
-        Validate.RequireType(MessagePrefix, String, "MessagePrefix", "String")
+        Validate.RequireType(Duration, TimeSpan, "Duration")
+        Validate.RequireType(MessagePrefix, String, "MessagePrefix")
 
         sets := []
         Loop Count {
@@ -135,8 +135,8 @@ class IdleWizard {
      * @param {Boolean} [RunUnattended] Whether to click to clear trial popups. Default is false.
      */
     static RunWithAutoBuy(Duration, Message, RunUnattended := false) {
-        Validate.RequireType(Duration, TimeSpan, "Duration", "TimeSpan")
-        Validate.RequireType(Message, String, "Message", "String")
+        Validate.RequireType(Duration, TimeSpan, "Duration")
+        Validate.RequireType(Message, String, "Message")
         Validate.RequireBoolean(RunUnattended, "RunUnattended")
 
         autoBuyFunc := () => Timers.ToggleFunc(
@@ -181,8 +181,8 @@ class IdleWizard {
      * @param {TimeSpan} [Delay] The delay between actions. Default is 250ms.
      */
     static Exile(Config, Delay := TimeSpan.FromMilliseconds(250)) {
-        Validate.RequireType(Config, IdleWizard.PlanConfig, "Config", "IdleWizard.PlanConfig")
-        Validate.RequireType(Delay, TimeSpan, "Delay", "TimeSpan")
+        Validate.RequireType(Config, IdleWizard.PlanConfig, "Config")
+        Validate.RequireType(Delay, TimeSpan, "Delay")
 
         Keyboard.SendWait("e", Delay) ; Bring up "Exile" Screen
         Mouse.ClickWait(400, 900, 1, Delay) ; Click "Exile" button
@@ -200,20 +200,20 @@ class IdleWizard {
      * @param {TimeSpan} [ClickDelay] The delay between clicks. Default is 250ms.
      */
     static SelectCharacter(Sequence, Config, SelectDelay := TimeSpan.FromSeconds(10), ClickDelay := TimeSpan.FromMilliseconds(250)) {
-        Validate.RequireType(Sequence, Array, "Sequence", "Array")
-        Validate.RequireType(Config, IdleWizard.PlanConfig, "Config", "IdleWizard.PlanConfig")
-        Validate.RequireType(SelectDelay, TimeSpan, "SelectDelay", "TimeSpan")
-        Validate.RequireType(ClickDelay, TimeSpan, "ClickDelay", "TimeSpan")
+        Validate.RequireType(Sequence, Array, "Sequence")
+        Validate.RequireType(Config, IdleWizard.PlanConfig, "Config")
+        Validate.RequireType(SelectDelay, TimeSpan, "SelectDelay")
+        Validate.RequireType(ClickDelay, TimeSpan, "ClickDelay")
 
         this.RunWithAutoBuy(SelectDelay, "Waiting for character to level. Time remaining: [{}]", Config.RunUnattended)
 
         for _, coords in Sequence {
-            if !(coords.HasOwnProp("X") && coords.HasOwnProp("Y"))
+            if !(coords.HasProp("X") && coords.HasProp("Y"))
                 throw ValueError("Each sequence object must have 'X' and 'Y' properties.")
             if !(coords.X is Number && coords.Y is Number)
                 throw TypeError("The 'X' and 'Y' properties must be numbers.")
 
-            if (coords.HasOwnProp("Option")) {
+            if (coords.HasProp("Option")) {
                 Mouse.ClickWait(coords.X, coords.Y, 1, ClickDelay, coords.Option)
             } else {
                 Mouse.ClickWait(coords.X, coords.Y, 1, ClickDelay)
@@ -233,8 +233,8 @@ class IdleWizard {
      * - `RunUnattended` (`Boolean`): Required flag indicating if the plan should run unattended.
      */
     static CycleSets(Sequence, Config) {
-        Validate.RequireType(Sequence, Array, "Sequence", "Array")
-        Validate.RequireType(Config, IdleWizard.PlanConfig, "Config", "IdleWizard.PlanConfig")
+        Validate.RequireType(Sequence, Array, "Sequence")
+        Validate.RequireType(Config, IdleWizard.PlanConfig, "Config")
 
         for _, setInfo in Sequence {
             if !(setInfo is IdleWizard.UseSetInfo)
@@ -252,8 +252,8 @@ class IdleWizard {
      * @param {TimeSpan} [Wait] Delay between key presses as a TimeSpan. Default is 50ms.
      */
     static SelectSet(Key, Wait := TimeSpan.FromMilliseconds(50)) {
-        Validate.RequireType(Key, String, "Key", "String")
-        Validate.RequireType(Wait, TimeSpan, "Wait", "TimeSpan")
+        Validate.RequireType(Key, String, "Key")
+        Validate.RequireType(Wait, TimeSpan, "Wait")
         Validate.RequireNonNegativeNumber(Wait.TotalMilliseconds, "Wait")
 
         Keyboard.SendWait('{q down}', Wait)
@@ -269,9 +269,9 @@ class IdleWizard {
      * @param {Boolean} [RunUnattended] Whether to run unattended. Default is false.
      */
     static UseSet(Key, Duration, MessagePrefix := "", RunUnattended := false) {
-        Validate.RequireType(Key, String, "Key", "String")
-        Validate.RequireType(Duration, TimeSpan, "Duration", "TimeSpan")
-        Validate.RequireType(MessagePrefix, String, "MessagePrefix", "String")
+        Validate.RequireType(Key, String, "Key")
+        Validate.RequireType(Duration, TimeSpan, "Duration")
+        Validate.RequireType(MessagePrefix, String, "MessagePrefix")
         Validate.RequireBoolean(RunUnattended, "RunUnattended")
         Validate.RequireNonNegativeNumber(Duration.TotalMilliseconds, "Duration")
 
@@ -295,11 +295,11 @@ class IdleWizard {
      * @param {Boolean} RunUnattended Whether to run unattended.
      */
     static ExecutePlan(Class, PlanName, DurationMult, RunUnattended) {
-        Validate.RequireType(Class, String, "Class", "String")
-        Validate.RequireType(PlanName, String, "PlanName", "String")
-        if !(this.GameData.HasOwnProp(Class))
+        Validate.RequireType(Class, String, "Class")
+        Validate.RequireType(PlanName, String, "PlanName")
+        if !(this.GameData.HasProp(Class))
             throw ValueError("Invalid Class specified.", -1, Class)
-        if !(this.GameData.%Class%.Plans.HasOwnProp(PlanName))
+        if !(this.GameData.%Class%.Plans.HasProp(PlanName))
             throw ValueError("Invalid PlanName specified.", -1, PlanName)
         if !WinActive(this.WindowTitle) {
             if WinExist(this.WindowTitle)
