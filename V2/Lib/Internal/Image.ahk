@@ -6,6 +6,7 @@
 #Include "Mouse.ahk"
 #Include "Keyboard.ahk"
 
+; TODO: Polish and add validation for input parameters using Validate class
 /**
  * A class for searching for images on the screen.
  * This class is static and should not be instantiated. All methods and properties are static and can be accessed directly from the class.

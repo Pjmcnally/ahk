@@ -1,6 +1,7 @@
 ﻿; Directives
 #Requires AutoHotkey v2.0
 
+; TODO: Polish and add validation for input parameters using Validate class
 ; TODO: Review this for any ideas to implement: https://www.autohotkey.com/boards/viewtopic.php?t=59127
 
 /**

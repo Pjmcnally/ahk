@@ -1,4 +1,5 @@
-﻿/**
+﻿; TODO: Polish and add validation for input parameters using Validate class
+/**
  * @class Diablo
  * This class is responsible for auto-casting skills in the Diablo series of games.
  * @param {String} window
