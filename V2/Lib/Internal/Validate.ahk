@@ -57,4 +57,13 @@ class Validate {
         if (Value = 0)
             throw ValueError(Name " must be non-zero.", -1, Value)
     }
+    /**
+     * Requires a numeric value. Handles both numbers and numeric strings.
+     * @param {Any} Value The value to validate.
+     * @param {String} Name The name of the value.
+     */
+    static RequireNumeric(Value, Name) {
+        if !IsNumber(Value)
+            throw TypeError("Expected a numeric value for '" Name "'", -1, Value)
+    }
 }

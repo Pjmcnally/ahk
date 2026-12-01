@@ -1,24 +1,27 @@
 #Requires AutoHotkey v2.0
 
+; Includes
+#Include "%A_LineFile%\..\"
+#Include "Validate.ahk"
+
 /**
  * Represents a time interval (duration) with utilities for unit conversion,
  * arithmetic, string parsing, and custom string formatting.
+ * @property {Integer} TotalMilliseconds Duration in milliseconds, initialized as an integer.
  */
 class TimeSpan {
     /**
      * Initializes a new instance of the TimeSpan class.
-     * @param {Number} ms
-     * The duration in milliseconds. Defaults to 0.
+     * @param {Number|String} [Milliseconds] Duration in milliseconds; numeric strings are accepted. Default is 0.
      */
-    __New(ms := 0) {
-        if !IsNumber(ms)
-            throw TypeError("Expected a Number for 'ms'", -1, ms)
+    __New(Milliseconds := 0) {
+        Validate.RequireNumeric(Milliseconds, "Milliseconds")
 
         /**
-         * Gets or sets the value of the current TimeSpan expressed in whole and fractional milliseconds.
+         * Gets or sets the duration in milliseconds.
          * @type {Number}
          */
-        this.TotalMilliseconds := Integer(ms)
+        this.TotalMilliseconds := Integer(Milliseconds)
     }
 
     /**
@@ -29,46 +32,44 @@ class TimeSpan {
 
     /**
      * Returns a TimeSpan that represents a specified number of milliseconds.
-     * @param {Number} ms
-     * @returns {TimeSpan}
+     * @param {Number|String} Milliseconds Duration in milliseconds; numeric strings are accepted.
+     * @returns {TimeSpan} The resulting duration.
      */
-    static FromMilliseconds(ms) => TimeSpan(ms)
+    static FromMilliseconds(Milliseconds) => TimeSpan(Milliseconds)
 
     /**
      * Returns a TimeSpan that represents a specified number of seconds.
-     * @param {Number} Sec
-     * @returns {TimeSpan}
+     * @param {Number|String} Seconds Duration in seconds; numeric strings are accepted.
+     * @returns {TimeSpan} The resulting duration.
      */
-    static FromSeconds(Sec) => TimeSpan(Sec * 1000)
+    static FromSeconds(Seconds) => TimeSpan(Seconds * 1000)
 
     /**
      * Returns a TimeSpan that represents a specified number of minutes.
-     * @param {Number} Min
-     * @returns {TimeSpan}
+     * @param {Number|String} Minutes Duration in minutes; numeric strings are accepted.
+     * @returns {TimeSpan} The resulting duration.
      */
-    static FromMinutes(Min) => TimeSpan(Min * 60000)
+    static FromMinutes(Minutes) => TimeSpan(Minutes * 60000)
 
     /**
      * Returns a TimeSpan that represents a specified number of hours.
-     * @param {Number} Hr
-     * @returns {TimeSpan}
+     * @param {Number|String} Hours Duration in hours; numeric strings are accepted.
+     * @returns {TimeSpan} The resulting duration.
      */
-    static FromHours(Hr) => TimeSpan(Hr * 3600000)
+    static FromHours(Hours) => TimeSpan(Hours * 3600000)
 
     /**
      * Returns a TimeSpan that represents a specified number of days.
-     * @param {Number} Days
-     * @returns {TimeSpan}
+     * @param {Number|String} Days Duration in days; numeric strings are accepted.
+     * @returns {TimeSpan} The resulting duration.
      */
     static FromDays(Days) => TimeSpan(Days * 86400000)
 
     /**
      * Calculates the duration between two YYYYMMDDHH24MISS timestamps (Date2 - Date1).
-     * @param {String} Date1
-     * The start timestamp in YYYYMMDDHH24MISS format.
-     * @param {String} Date2
-     * The end timestamp in YYYYMMDDHH24MISS format.
-     * @returns {TimeSpan}
+     * @param {String} Date1 Start timestamp in YYYYMMDDHH24MISS format.
+     * @param {String} Date2 End timestamp in YYYYMMDDHH24MISS format.
+     * @returns {TimeSpan} The difference between the timestamps.
      */
     static Between(Date1, Date2) {
         return TimeSpan(DateDiff(Date2, Date1, "Seconds") * 1000)
@@ -77,22 +78,20 @@ class TimeSpan {
     /**
      * Parses a duration string into a TimeSpan instance.
      * Supported formats: "[-][d.|d ]hh:mm:ss[.fff]", "[-]mm:ss[.fff]", or "[-]ss[.fff]".
-     * @param {String} Str
-     * The string representation of the time interval.
-     * @returns {TimeSpan}
+     * @param {String} IntervalString String representation of the time interval.
+     * @returns {TimeSpan} The parsed duration.
      */
-    static Parse(Str) {
-        if !(Str is String)
-            throw TypeError("Expected a String for 'Str'", -1, Str)
+    static Parse(IntervalString) {
+        Validate.RequireType(IntervalString, String, "IntervalString")
 
-        trimmed := Trim(Str)
+        trimmed := Trim(IntervalString)
         if (trimmed = "")
-            throw ValueError("Input string cannot be empty.", -1, Str)
+            throw ValueError("Input string cannot be empty.", -1, IntervalString)
 
         ; Match optional sign, optional days (with '.' or 'd '/whitespace), and time parts
         pattern := "^([+-])?(?:(\d+)(?:d\s*|\.(?=\d+:\d+)))?(?:(?:(\d+):)?(\d+):)?(\d+)(?:\.(\d+))?$"
         if !RegExMatch(trimmed, pattern, &m)
-            throw ValueError("Invalid TimeSpan format: '" . Str . "'", -1, Str)
+            throw ValueError("Invalid TimeSpan format: '" . IntervalString . "'", -1, IntervalString)
 
         sign := (m[1] = "-") ? -1 : 1
         days := (m[2] != "") ? Integer(m[2]) : 0
@@ -103,19 +102,19 @@ class TimeSpan {
             minutes := Integer(m[4])
         } else if (m[4] != "") {
             if (days > 0)
-                throw ValueError("Ambiguous days with mm:ss format: '" . Str . "'", -1, Str)
+                throw ValueError("Ambiguous days with mm:ss format: '" . IntervalString . "'", -1, IntervalString)
             hours := 0
             minutes := Integer(m[4])
         } else {
             if (days > 0)
-                throw ValueError("Ambiguous days with seconds-only format: '" . Str . "'", -1, Str)
+                throw ValueError("Ambiguous days with seconds-only format: '" . IntervalString . "'", -1, IntervalString)
             hours := 0
             minutes := 0
         }
 
         seconds := Integer(m[5])
 
-        ; Convert fractional seconds (up to nanosecond precision) to milliseconds
+        ; Truncate fractional seconds to milliseconds
         ms := 0
         if (m[6] != "") {
             fracStr := SubStr(m[6] . "000", 1, 3)
@@ -128,10 +127,8 @@ class TimeSpan {
 
     /**
      * Attempts to parse a duration string without throwing an error.
-     * @param {String} Str
-     * The string to parse.
-     * @param {VarRef} Result
-     * Receives the parsed TimeSpan if successful, or "" on failure.
+     * @param {String} IntervalString The string to parse.
+     * @param {VarRef} Result Receives the parsed TimeSpan if successful, or "" on failure.
      * @returns {Boolean} True if parsing succeeded; otherwise, false.
      */
     static TryParse(Str, &Result) {
@@ -146,12 +143,11 @@ class TimeSpan {
 
     /**
      * Compares the current TimeSpan with another TimeSpan.
-     * @param {TimeSpan} Other
-     * @returns {Number} -1 if this < Other, 0 if equal, 1 if this > Other
+     * @param {TimeSpan} Other Duration to compare, with a TotalMilliseconds property.
+     * @returns {Integer} -1 if this < Other, 0 if equal, or 1 if this > Other.
      */
     CompareTo(Other) {
-        if !(Other is TimeSpan)
-            throw TypeError("Expected a TimeSpan instance.", -1, Other)
+        Validate.RequireType(Other, TimeSpan, "Other")
 
         if (this.TotalMilliseconds < Other.TotalMilliseconds)
             return -1
@@ -216,32 +212,31 @@ class TimeSpan {
 
     /**
      * Returns a new TimeSpan whose value is the sum of this instance and OtherSpan.
-     * @param {TimeSpan} OtherSpan
-     * @returns {TimeSpan}
+     * @param {TimeSpan} OtherSpan Duration to add, with a TotalMilliseconds property.
+     * @returns {TimeSpan} The sum.
      */
     Add(OtherSpan) {
-        if !(OtherSpan is TimeSpan)
-            throw TypeError("Expected a TimeSpan instance.", -1, OtherSpan)
+        Validate.RequireType(OtherSpan, TimeSpan, "OtherSpan")
         return TimeSpan(this.TotalMilliseconds + OtherSpan.TotalMilliseconds)
     }
 
     /**
      * Returns a new TimeSpan whose value is the difference between this instance and OtherSpan.
-     * @param {TimeSpan} OtherSpan
-     * @returns {TimeSpan}
+     * @param {TimeSpan} OtherSpan Duration to subtract, with a TotalMilliseconds property.
+     * @returns {TimeSpan} The difference.
      */
     Subtract(OtherSpan) {
-        if !(OtherSpan is TimeSpan)
-            throw TypeError("Expected a TimeSpan instance.", -1, OtherSpan)
+        Validate.RequireType(OtherSpan, TimeSpan, "OtherSpan")
         return TimeSpan(this.TotalMilliseconds - OtherSpan.TotalMilliseconds)
     }
 
     /**
      * Returns a new TimeSpan whose value is multiplied by the specified factor.
-     * @param {Number} Factor
-     * @returns {TimeSpan}
+     * @param {Number|String} Factor Multiplier; numeric strings are accepted.
+     * @returns {TimeSpan} The scaled duration.
      */
     Multiply(Factor) {
+        ; Preserve support for numeric strings.
         if !IsNumber(Factor)
             throw TypeError("Expected a Number for 'Factor'", -1, Factor)
         return TimeSpan(this.TotalMilliseconds * Factor)
@@ -249,13 +244,13 @@ class TimeSpan {
 
     /**
      * Returns a new TimeSpan whose value is the negated value of this instance.
-     * @returns {TimeSpan}
+     * @returns {TimeSpan} The negated duration.
      */
     Negate() => TimeSpan(-this.TotalMilliseconds)
 
     /**
      * Returns a new TimeSpan whose value is the absolute value of this instance.
-     * @returns {TimeSpan}
+     * @returns {TimeSpan} The absolute duration.
      */
     Duration() => TimeSpan(Abs(this.TotalMilliseconds))
 
@@ -264,8 +259,8 @@ class TimeSpan {
      * Defaults to "{:d}d {:02d}:{:02d}:{:02d}.{:03d}" when FormatStr is omitted.
      * Supports custom format tokens: d, hh/h, mm/MM/m/M, ss/s, fff/ff/f, and 'literal' text.
      * @param {String} FormatStr
-     * Optional format specifier (e.g., "hh:MM:ss.fff" or "d'd' hh:mm:ss").
-     * @returns {String}
+     * @param {String} [FormatStr] Custom format such as "hh:mm:ss.fff"; "" uses the default format. Default is "".
+     * @returns {String} The formatted duration, including a leading minus sign when negative.
      */
     ToString(FormatStr := "") {
         prefix := this.TotalMilliseconds < 0 ? "-" : ""
