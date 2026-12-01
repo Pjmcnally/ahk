@@ -46,4 +46,15 @@ class Validate {
         if (Value < 0)
             throw ValueError(Name " must be >= 0.", -1, Value)
     }
+
+    /**
+     * Requires a non-zero number.
+     * @param {Any} Value The value to validate.
+     * @param {String} Name The name of the value.
+     */
+    static RequireNonZero(Value, Name) {
+        this.RequireType(Value, Number, Name)
+        if (Value = 0)
+            throw ValueError(Name " must be non-zero.", -1, Value)
+    }
 }
