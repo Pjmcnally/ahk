@@ -13,6 +13,8 @@ class IdleWizard {
     static WindowTitle := "ahk_exe IdleWizard.exe"
     static IsRunning := false
     static IsCancelled := false
+    static IsPaused := false
+
 
     ;@region GameData
     /**
@@ -115,15 +117,18 @@ class IdleWizard {
     ;@endregion InternalClasses
 
     ;@region HelperFunctions
-    /**
-     * Toggles pausing the current script thread and updates the tooltip.
+        /**
+     * Toggles pausing the running plan and updates the tooltip.
      */
     static TogglePause() {
-        Pause -1 ; Toggles pause state of the underlying thread
-        if (A_IsPaused) {
-            ToolTip("IdleWizard: PAUSED (Press Ctrl+Pause to resume)")
+        if (!this.IsRunning)
+            return
+
+        this.IsPaused := !this.IsPaused
+        if (this.IsPaused) {
+            ToolTip("IdleWizard: PAUSED (Press Ctrl+p to resume)", 0, 0, 1)
         } else {
-            ToolTip() ; Clears the pause tooltip; countdown will overwrite it on next tick
+            ToolTip(, , , 1) ; Next countdown tick will immediately restore the countdown text
         }
     }
 
@@ -134,15 +139,15 @@ class IdleWizard {
         if (!this.IsRunning)
             return
         this.IsCancelled := true
-        if (A_IsPaused)
-            Pause false ; Unpause so the thread can wake up and exit cleanly
+        this.IsPaused := false
     }
+
 
     /**
      * Helper to build a sequential list of UseSetInfo objects for sets 1..Count.
      * @param {Integer} Count Number of sets to include (1-based).
      * @param {TimeSpan} Duration Duration for each set.
-     * @param {Function} ScalingFunc Optional scaling function.
+     * @param {Function} ScalingFunc Scaling function. Modifies scaling of duration multiplier.
      * @param {String} [MessagePrefix] Optional message prefix. Default is "".
      * @returns {IdleWizard.UseSetInfo[]}
      */
@@ -178,7 +183,18 @@ class IdleWizard {
             , , false
         )
         autoBuyFunc()
-        Timers.TooltipCountdown(Duration, Message, , true, autoBuyFunc, , , , () => this.IsCancelled)
+        Timers.TooltipCountdown(
+            Duration,
+            Message,
+            ,
+            true,
+            autoBuyFunc,
+            ,
+            ,
+            ,
+            () => this.IsCancelled,
+            () => this.IsPaused
+        )
     }
     ;@endregion HelperFunctions
 
@@ -192,7 +208,7 @@ class IdleWizard {
         Validate.RequireBoolean(RunUnattended, "RunUnattended")
 
         ; Pause sending if you Alt-Tab away from Idle Wizard or pause the script
-        if (!WinActive(this.WindowTitle) || A_IsPaused)
+        if (!WinActive(this.WindowTitle) || this.IsPaused)
             return
 
         step := Mod(step + 1, 2)
@@ -353,6 +369,7 @@ class IdleWizard {
         planConfig := IdleWizard.PlanConfig(DurationMult, RunUnattended)
         this.IsRunning := true
         this.IsCancelled := false
+        this.IsPaused := false
         try {
             while (LoopPlan && !this.IsCancelled) {
                 for _, step in this.GameData.%Class%.Plans.%PlanName% {
@@ -367,7 +384,8 @@ class IdleWizard {
         } finally {
             this.IsRunning := false
             this.IsCancelled := false
-            Timers.StopAll() ; Cleanly stops "AutoBuyAndUpgrade" via Timers' internal map
+            this.IsPaused := false
+            Timers.StopAll()
             ToolTip("IdleWizard: Plan stopped.")
             SetTimer(() => ToolTip(), -2000)
         }
@@ -376,8 +394,10 @@ class IdleWizard {
 }
 
 ;@region Hotkeys
-; Global hotkeys (work even if you Alt-Tab away from Idle Wizard)
-^Pause:: IdleWizard.TogglePause()  ; Ctrl+Pause to pause/resume
+
+#HotIf WinExist(IdleWizard.WindowTitle) && IdleWizard.IsRunning
+; Global hotkeys (work even if you Alt-Tab away from Idle Wizard) but only when the window exists
+^p:: IdleWizard.TogglePause()  ; Ctrl+p to pause/resume
 ^Escape:: IdleWizard.StopPlan()    ; Ctrl+Esc to break out of the current plan
 
 #HotIf WinActive(IdleWizard.WindowTitle)

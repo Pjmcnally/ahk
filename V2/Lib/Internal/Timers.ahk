@@ -41,8 +41,10 @@ class Timers {
      * @param {Number} [ToolTip_x] Tooltip X-coordinate. Default is 0.
      * @param {Number} [ToolTip_y] Tooltip Y-coordinate. Default is 0.
      * @param {Number} [WhichToolTip] Tooltip slot from 1 to 20; use distinct slots for simultaneous tooltips. Default is 1.
+     * @param {Function} [CancelCheck] Callable that returns true if the countdown should be cancelled. Default is (*) => false.
+     * @param {Function} [PauseCheck] Callable that returns true if the countdown should be paused. Default is (*) => false.
      */
-    static TooltipCountdown(
+        static TooltipCountdown(
             Duration,
             Message := "Time remaining: {}",
             UpdateFrequency := TimeSpan.FromMilliseconds(100),
@@ -51,7 +53,8 @@ class Timers {
             ToolTip_x := 0,
             ToolTip_y := 0,
             WhichToolTip := 1,
-            CancelCheck := () => false
+            CancelCheck := (*) => false,
+            PauseCheck := (*) => false
     ) {
         Validate.RequireType(Duration, TimeSpan, "Duration")
         Validate.RequireType(Message, String, "Message")
@@ -62,6 +65,7 @@ class Timers {
         Validate.RequireType(ToolTip_y, Integer, "ToolTip_y")
         Validate.RequireType(WhichToolTip, Integer, "WhichToolTip")
         Validate.RequireCallable(CancelCheck, "CancelCheck")
+        Validate.RequireCallable(PauseCheck, "PauseCheck")
         if (UpdateFrequency.TotalMilliseconds < 25)
             throw ValueError("Expected 'UpdateFrequency' to be at least 25ms", -1, UpdateFrequency)
         if (WhichToolTip < 1 || WhichToolTip > 20)
@@ -88,7 +92,7 @@ class Timers {
             }
 
             ; If paused, push endTime forward by the elapsed time so the countdown freezes
-            if (A_IsPaused) {
+            if (PauseCheck()) {
                 endTime += elapsedSinceLastTick
                 return
             }
@@ -116,7 +120,6 @@ class Timers {
                 throw Error("CountdownCancelled")
         }
     }
-
 
     /**
      * Toggles a repeating timer on or off by name, or runs a one-shot timer if RepeatInterval is negative.
@@ -150,7 +153,7 @@ class Timers {
             if ShowTooltip
                 this.StatusTooltipTimers[Name] := true
             SetTimer(Function, RepeatInterval.TotalMilliseconds)
-            SetTimer(() => Function(), -1) ; Run once immediately as a lambda function to prevent overriding the main timer
+            Function() ; Run once immediately
 
             ; Schedule automatic toggle if a positive Duration was provided
             if (Duration.TotalMilliseconds > 0) {
