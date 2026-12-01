@@ -66,4 +66,69 @@ class Validate {
         if !IsNumber(Value)
             throw TypeError("Expected a numeric value for '" Name "'", -1, Value)
     }
+
+        /**
+     * Requires a string to be a syntactically valid Windows file or directory path
+     * (the path does not need to exist yet).
+     * @param {Any} Path The path to validate.
+     * @param {String} [Name] The name of the value. Default is "Path".
+     */
+    static RequireValidPath(Path, Name := "Path") {
+        this.RequireType(Path, String, Name)
+
+        trimmed := Trim(Path)
+        if (trimmed = "")
+            throw ValueError(Name . " cannot be empty.", -1, Path)
+
+        ; Strip optional extended-length prefix (\\?\) before checking illegal characters
+        checkPath := RegExReplace(trimmed, "^\\\\\?\\")
+
+        ; Reject Windows-illegal filename characters (< > " | ? *) and ASCII control chars (0x00–0x1F)
+        if RegExMatch(checkPath, '[<>"|?*\x00-\x1F]')
+            throw ValueError(Name . " contains illegal path characters.", -1, Path)
+
+        ; Reject colons anywhere except drive-letter position (e.g., "C:\...")
+        colonPos := InStr(checkPath, ":")
+        if (colonPos > 0) {
+            if (colonPos != 2 || !RegExMatch(checkPath, "^[A-Za-z]:"))
+                throw ValueError(Name . " contains an invalid colon placement.", -1, Path)
+            ; Ensure no second colon appears later in the path (e.g., NTFS alternate data streams)
+            if InStr(checkPath, ":", , 3)
+                throw ValueError(Name . " contains an invalid colon placement.", -1, Path)
+        }
+
+        ; Validate each path segment for reserved Windows device names (CON, PRN, AUX, NUL, COM1-9, LPT1-9)
+        ; and trailing spaces/dots (which Windows silently strips or rejects)
+        for _, segment in StrSplit(checkPath, ["\", "/"]) {
+            if (segment = "" || segment = "." || segment = "..")
+                continue
+            if RegExMatch(segment, "i)^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(\..*)?$")
+                throw ValueError(Name . " contains a reserved Windows device name: '" . segment . "'", -1, Path)
+            if RegExMatch(segment, "[ .]$")
+                throw ValueError(Name . " contains a segment ending with a space or period: '" . segment . "'", -1, Path)
+        }
+    }
+
+    /**
+     * Requires a path to be valid and exist on disk.
+     * @param {Any} Path The path to validate.
+     * @param {String} [Name] The name of the value. Default is "Path".
+     * @param {String} [ExpectedType] Optional constraint: "File", "Dir", or "" for either. Default is "".
+     */
+    static RequireExistingPath(Path, Name := "Path", ExpectedType := "") {
+        this.RequireValidPath(Path, Name)
+        this.RequireType(ExpectedType, String, "ExpectedType")
+
+        attrs := FileExist(Path)
+        if (attrs = "")
+            throw ValueError(Name . " does not exist: '" . Path . "'", -1, Path)
+
+        if (ExpectedType = "File" && InStr(attrs, "D"))
+            throw ValueError(Name . " must be a file, not a directory: '" . Path . "'", -1, Path)
+        if (ExpectedType = "Dir" && !InStr(attrs, "D"))
+            throw ValueError(Name . " must be a directory, not a file: '" . Path . "'", -1, Path)
+        if (ExpectedType != "" && ExpectedType != "File" && ExpectedType != "Dir")
+            throw ValueError("ExpectedType must be 'File', 'Dir', or ''.", -1, ExpectedType)
+    }
+
 }
