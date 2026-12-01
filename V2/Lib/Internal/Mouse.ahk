@@ -20,14 +20,13 @@ class Mouse {
      */
     static ClickWait(X, Y, ClickCount, Wait, Options := "") {
         ; Validate input types and values
-        if !(X is Number)
-            throw TypeError("Expected a Number for 'X'", -1, X)
-        if !(Y is Number)
-            throw TypeError("Expected a Number for 'Y'", -1, Y)
-        if !(ClickCount is Number)
-            throw TypeError("Expected a Number for 'ClickCount'", -1, ClickCount)
-        if !(Wait is TimeSpan)
-            throw TypeError("Expected a TimeSpan for 'Wait'", -1, Wait)
+        Validate.RequireType(X, Integer, "X")
+        Validate.RequireType(Y, Integer, "Y")
+        Validate.RequireType(ClickCount, Integer, "ClickCount")
+        Validate.RequireNonNegativeNumber(ClickCount, "ClickCount")
+        Validate.RequireType(Wait, TimeSpan, "Wait")
+        Validate.RequireNonNegativeNumber(Wait.TotalMilliseconds, "Wait")
+        Validate.RequireType(Options, String, "Options")
         if (Wait.TotalMilliseconds < 25)
             throw ValueError("Expected 'Wait' to be at least 25ms", -1, Wait)
 
