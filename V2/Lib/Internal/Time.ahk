@@ -35,35 +35,50 @@ class TimeSpan {
      * @param {Number|String} Milliseconds Duration in milliseconds; numeric strings are accepted.
      * @returns {TimeSpan} The resulting duration.
      */
-    static FromMilliseconds(Milliseconds) => TimeSpan(Milliseconds)
+    static FromMilliseconds(Milliseconds) {
+        Validate.RequireNumeric(Milliseconds, "Milliseconds")
+        return TimeSpan(Milliseconds)
+    }
 
     /**
      * Returns a TimeSpan that represents a specified number of seconds.
      * @param {Number|String} Seconds Duration in seconds; numeric strings are accepted.
      * @returns {TimeSpan} The resulting duration.
      */
-    static FromSeconds(Seconds) => TimeSpan(Seconds * 1000)
+    static FromSeconds(Seconds) {
+        Validate.RequireNumeric(Seconds, "Seconds")
+        return TimeSpan(Seconds * 1000)
+    }
 
     /**
      * Returns a TimeSpan that represents a specified number of minutes.
      * @param {Number|String} Minutes Duration in minutes; numeric strings are accepted.
      * @returns {TimeSpan} The resulting duration.
      */
-    static FromMinutes(Minutes) => TimeSpan(Minutes * 60000)
+    static FromMinutes(Minutes) {
+        Validate.RequireNumeric(Minutes, "Minutes")
+        return TimeSpan(Minutes * 60000)
+    }
 
     /**
      * Returns a TimeSpan that represents a specified number of hours.
      * @param {Number|String} Hours Duration in hours; numeric strings are accepted.
      * @returns {TimeSpan} The resulting duration.
      */
-    static FromHours(Hours) => TimeSpan(Hours * 3600000)
+    static FromHours(Hours) {
+        Validate.RequireNumeric(Hours, "Hours")
+        return TimeSpan(Hours * 3600000)
+    }
 
     /**
      * Returns a TimeSpan that represents a specified number of days.
      * @param {Number|String} Days Duration in days; numeric strings are accepted.
      * @returns {TimeSpan} The resulting duration.
      */
-    static FromDays(Days) => TimeSpan(Days * 86400000)
+    static FromDays(Days) {
+        Validate.RequireNumeric(Days, "Days")
+        return TimeSpan(Days * 86400000)
+    }
 
     /**
      * Calculates the duration between two YYYYMMDDHH24MISS timestamps (Date2 - Date1).
@@ -72,7 +87,14 @@ class TimeSpan {
      * @returns {TimeSpan} The difference between the timestamps.
      */
     static Between(Date1, Date2) {
-        return TimeSpan(DateDiff(Date2, Date1, "Seconds") * 1000)
+        Validate.RequireType(Date1, String, "Date1")
+        Validate.RequireType(Date2, String, "Date2")
+
+        try {
+            return TimeSpan(DateDiff(Date2, Date1, "Seconds") * 1000)
+        } catch as err {
+            throw ValueError("Invalid date format: '" . Date1 . "' or '" . Date2 . "'", -1, Date1 . " " . Date2)
+        }
     }
 
     /**
@@ -127,7 +149,7 @@ class TimeSpan {
 
     /**
      * Attempts to parse a duration string without throwing an error.
-     * @param {String} IntervalString The string to parse.
+     * @param {String} Str The string to parse.
      * @param {VarRef} Result Receives the parsed TimeSpan if successful, or "" on failure.
      * @returns {Boolean} True if parsing succeeded; otherwise, false.
      */
@@ -237,9 +259,20 @@ class TimeSpan {
      */
     Multiply(Factor) {
         ; Preserve support for numeric strings.
-        if !IsNumber(Factor)
-            throw TypeError("Expected a Number for 'Factor'", -1, Factor)
+        Validate.RequireNumeric(Factor, "Factor")
         return TimeSpan(this.TotalMilliseconds * Factor)
+    }
+
+    /**
+     * Returns a new TimeSpan whose value is divided by the specified factor.
+     * @param {Number|String} Factor Divisor; numeric strings are accepted.
+     * @returns {TimeSpan} The scaled duration.
+     */
+    Divide(Factor) {
+        ; Preserve support for numeric strings.
+        Validate.RequireNumeric(Factor, "Factor")
+        Validate.RequireNonZero(Factor, "Factor")
+        return TimeSpan(this.TotalMilliseconds / Factor)
     }
 
     /**
@@ -257,12 +290,13 @@ class TimeSpan {
     /**
      * Converts the current TimeSpan to a string.
      * Defaults to "{:d}d {:02d}:{:02d}:{:02d}.{:03d}" when FormatStr is omitted.
-     * Supports custom format tokens: d, hh/h, mm/MM/m/M, ss/s, fff/ff/f, and 'literal' text.
-     * @param {String} FormatStr
+     * Supports custom format tokens: d, hh/h, mm, ss, fff/ff/f, and 'literal' text.
      * @param {String} [FormatStr] Custom format such as "hh:mm:ss.fff"; "" uses the default format. Default is "".
      * @returns {String} The formatted duration, including a leading minus sign when negative.
      */
     ToString(FormatStr := "") {
+        Validate.RequireType(FormatStr, String, "FormatStr")
+
         prefix := this.TotalMilliseconds < 0 ? "-" : ""
         d := Abs(this.Days)
         h := Abs(this.Hours)
@@ -279,7 +313,7 @@ class TimeSpan {
         len := StrLen(FormatStr)
 
         while (pos <= len) {
-            if RegExMatch(FormatStr, "'([^']*)'|d+|h+|m+|s+|f+", &tok, pos) {
+            if RegExMatch(FormatStr, "'([^']*)'|d+|h+|mm|ss|f+", &tok, pos) {
                 ; Append any unmatched literal characters before the token
                 if (tok.Pos > pos)
                     out .= SubStr(FormatStr, pos, tok.Pos - pos)
@@ -293,6 +327,8 @@ class TimeSpan {
                             out .= Format("{:d}", d)
                         case "hh":
                             out .= Format("{:02d}", h)
+                        case "h":
+                            out .= Format("{:d}", h)
                         case "mm":
                             out .= Format("{:02d}", m)
                         case "ss":
