@@ -129,7 +129,7 @@ class IdleWizard {
      */
     static UpdateDurationMult(DurationMult) {
         Validate.RequireType(DurationMult, Number, "DurationMult")
-        Validate.RequirePositiveNumber(DurationMult, "DurationMult")
+        Validate.RequireNumberPositive(DurationMult, "DurationMult")
 
         this.DurationMult := DurationMult
     }
@@ -155,7 +155,7 @@ class IdleWizard {
      */
     static BuildQuickRotation(Count, Duration, ScalingFunc, MessagePrefix := "") {
         Validate.RequireType(Count, Integer, "Count")
-        Validate.RequireNonNegativeNumber(Count, "Count")
+        Validate.RequireNumberNonNegative(Count, "Count")
         Validate.RequireType(Duration, TimeSpan, "Duration")
         Validate.RequireCallable(ScalingFunc, "ScalingFunc")
         Validate.RequireType(MessagePrefix, String, "MessagePrefix")
@@ -293,7 +293,7 @@ static RunWithAutoBuy(Duration, Message) {
     static SelectSet(Key, Wait := TimeSpan.FromMilliseconds(50)) {
         Validate.RequireType(Key, String, "Key")
         Validate.RequireType(Wait, TimeSpan, "Wait")
-        Validate.RequireNonNegativeNumber(Wait.TotalMilliseconds, "Wait")
+        Validate.RequireNumberNonNegative(Wait.TotalMilliseconds, "Wait")
 
         Keyboard.SendWait('{q down}', Wait)
         Keyboard.SendWait(Key, Wait)
@@ -310,7 +310,7 @@ static RunWithAutoBuy(Duration, Message) {
         Validate.RequireType(Key, String, "Key")
         Validate.RequireType(Duration, TimeSpan, "Duration")
         Validate.RequireType(MessagePrefix, String, "MessagePrefix")
-        Validate.RequireNonNegativeNumber(Duration.TotalMilliseconds, "Duration")
+        Validate.RequireNumberNonNegative(Duration.TotalMilliseconds, "Duration")
 
         parts := []
         if (MessagePrefix != "") {
@@ -335,8 +335,8 @@ static RunWithAutoBuy(Duration, Message) {
     static ExecutePlan(Class, PlanName, DurationMult, RunUnattended, LoopPlan := true) {
         Validate.RequireType(Class, String, "Class")
         Validate.RequireType(PlanName, String, "PlanName")
-        Validate.RequireNumeric(DurationMult, "DurationMult")
-        Validate.RequireNonNegativeNumber(DurationMult, "DurationMult")
+        Validate.RequireType(DurationMult, Number, "DurationMult")
+        Validate.RequireNumberNonNegative(DurationMult, "DurationMult")
         Validate.RequireBoolean(RunUnattended, "RunUnattended")
         Validate.RequireBoolean(LoopPlan, "LoopPlan")
         if !(this.GameData.HasProp(Class))

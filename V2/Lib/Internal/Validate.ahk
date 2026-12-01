@@ -58,7 +58,7 @@ class Validate {
      * @param {Any} Value The value to validate.
      * @param {String} Name The name of the value.
      */
-    static RequireNegativeNumber(Value, Name) {
+    static RequireNumberNegative(Value, Name) {
         this.RequireNumberLessThan(Value, 0, Name)
     }
 
@@ -67,7 +67,7 @@ class Validate {
      * @param {Any} Value The value to validate.
      * @param {String} Name The name of the value.
      */
-    static RequireNonNegativeNumber(Value, Name) {
+    static RequireNumberNonNegative(Value, Name) {
         this.RequireNumberGreaterOrEqual(Value, 0, Name)
     }
 
@@ -76,7 +76,7 @@ class Validate {
      * @param {Any} Value The value to validate.
      * @param {String} Name The name of the value.
      */
-    static RequirePositiveNumber(Value, Name) {
+    static RequireNumberPositive(Value, Name) {
         this.RequireNumberGreaterThan(Value, 0, Name)
     }
 
@@ -85,7 +85,7 @@ class Validate {
      * @param {Any} Value The value to validate.
      * @param {String} Name The name of the value.
      */
-    static RequireNonZero(Value, Name) {
+    static RequireNumberNonZero(Value, Name) {
         this.RequireNumberNotEqual(Value, 0, Name)
     }
 
