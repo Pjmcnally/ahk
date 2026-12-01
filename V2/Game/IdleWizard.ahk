@@ -2,196 +2,333 @@
 
 ; Includes
 #Include "%A_LineFile%\..\..\Lib\Internal"
+#Include "Array.ahk"
 #Include "Keyboard.ahk"
 #Include "Mouse.ahk"
-#Include "Array.ahk"
 #Include "Time.ahk"
 #Include "Timers.ahk"
+#Include "Validate.ahk"
 
-GameData := {
-    Archon: {
-        Phases: Map(
-            "Exile", Exile,
-            "CharacterSelect", () => CharacterSelect([{x: 1275, y: 135, option: "r"}, {x: 1400, y: 215}, {x: 750, y: 1275}]),
-            "Quick", 2,
-            "BuildUp", 3,
-            "PreBurst", 4,
-            "PetXp", 5,
-            "Burst", 6,
-            "Exile", 7
-        ),
-        Plans: Map(
-            "Full", ["Exile", "CharacterSelect"]
+class IdleWizard {
+    static WindowTitle := "ahk_exe IdleWizard.exe"
+
+    ;@region GameData
+    /**
+     * Game data organized by class. Phases map names to action functions;
+     * Plans map names to ordered arrays of phase names.
+     */
+    static GameData := {
+        Archon: {
+            Phases: {
+                Exile: (Config) => this.Exile(Config),
+                SelectCharacter: (Config) => this.SelectCharacter([
+                    { X: 1275, Y: 135, Option: "r" },
+                    { X: 1400, Y: 215 },
+                    { X: 750, Y: 1275 }
+                ], Config),
+                QuickRotation: (Config) => this.CycleSets(
+                    this.BuildQuickRotation(8, TimeSpan.FromSeconds(10), "Quick cycle of sets."),
+                    Config
+                ),
+                BuildUp: (Config) => this.CycleSets([
+                    IdleWizard.UseSetInfo("1", TimeSpan.FromMinutes(1), Sqrt, 'Short "Startup" phase'),
+                    IdleWizard.UseSetInfo("2", TimeSpan.FromMinutes(1), Sqrt, 'Short "Counterspell" phase'),
+                    IdleWizard.UseSetInfo("3", TimeSpan.FromMinutes(2), , 'Long "BuildUp" phase w/SoulStealer'),
+                    IdleWizard.UseSetInfo("4", TimeSpan.FromMinutes(8), , 'Long "BuildUp" phase w/Debilitate')
+                ], Config),
+                PreBurst: (Config) => this.CycleSets([
+                    IdleWizard.UseSetInfo("6", TimeSpan.FromSeconds(10), , "Pre-burst 'Charge Weapon'"),
+                    IdleWizard.UseSetInfo("7", TimeSpan.FromSeconds(10), , "Pre-burst 'Void Mana'"),
+                    IdleWizard.UseSetInfo("8", TimeSpan.FromSeconds(10), , "Pre-burst 'Burst'")
+                ], Config),
+                PetXp: (Config) => this.CycleSets([
+                    IdleWizard.UseSetInfo("5", TimeSpan.FromMinutes(5), Sqrt, "Pre-burst 'Pet Leveling'")
+                ], Config),
+                Burst: (Config) => this.CycleSets([
+                    IdleWizard.UseSetInfo("6", TimeSpan.FromSeconds(10), , "Burst 'Charge Weapon'"),
+                    IdleWizard.UseSetInfo("7", TimeSpan.FromSeconds(30), , "Burst 'Void Mana'"),
+                    IdleWizard.UseSetInfo("8", TimeSpan.FromSeconds(30), , "Burst 'Burst'")
+                ], Config)
+            },
+            Plans: {
+                Full: ["Exile", "SelectCharacter", "QuickRotation", "BuildUp", "PreBurst", "PetXp", "Burst"]
+            }
+        }
+    }
+    ;@endregion GameData
+
+    ;@region InternalClasses
+    /**
+     * Configuration stored for a plan.
+     * @property {Number} DurationMult Multiplier for the duration of the phase.
+     * @property {Boolean} RunUnattended Whether to clear trial completion popups.
+     */
+    class PlanConfig {
+        /**
+         * Creates a plan configuration.
+         * @param {Number} [DurationMult] Multiplier for the duration of the phase. Default is 1.
+         * @param {Boolean} [RunUnattended] Whether to clear trial completion popups. Default is false.
+         */
+        __New(DurationMult := 1, RunUnattended := false) {
+            if !(DurationMult is Number && DurationMult >= 0)
+                throw ValueError("DurationMult must be a number >= 0.", -1, DurationMult)
+            Validate.IsBoolean(RunUnattended)
+
+            this.DurationMult := DurationMult
+            this.RunUnattended := RunUnattended
+        }
+    }
+
+    /**
+     * Describes a set to use and its duration.
+     * @property {String} Set The set key.
+     * @property {TimeSpan} Duration The base duration for using the set.
+     * @property {Function} ScalingFunc Function applied to DurationMult (defaults to linear scaling).
+     * @property {String} MessagePrefix The stored message prefix.
+     */
+    class UseSetInfo {
+                /**
+         * Creates a set description.
+         * @param {String} Set The set key.
+         * @param {TimeSpan} Duration The duration to use the set, with a TotalMilliseconds property.
+         * @param {Function} [ScalingFunc] Scaling function to store. Default is "".
+         * @param {String} [MessagePrefix] Message prefix to store. Default is "".
+         */
+        __New(Set, Duration, ScalingFunc := (mult) => mult, MessagePrefix := "") {
+            if !(Set is String)
+                throw TypeError("Expected a String for 'Set'", -1, Set)
+            if !(Duration is TimeSpan)
+                throw TypeError("Expected a TimeSpan for 'Duration'", -1, Duration)
+            if !HasMethod(ScalingFunc, "Call")
+                throw TypeError("Expected a Function for 'ScalingFunc'", -1, ScalingFunc)
+            if !(MessagePrefix is String)
+                throw TypeError("Expected a String for 'MessagePrefix'", -1, MessagePrefix)
+
+            this.Set := Set
+            this.Duration := Duration
+            this.ScalingFunc := ScalingFunc
+            this.MessagePrefix := MessagePrefix
+        }
+    }
+    ;@endregion InternalClasses
+
+    ;@region HelperFunctions
+    /**
+     * Helper to build a sequential list of UseSetInfo objects for sets 1..Count.
+     * @param {Integer} Count Number of sets to include (1-based).
+     * @param {TimeSpan} Duration Duration for each set.
+     * @param {String} [MessagePrefix] Optional message prefix. Defaults to "".
+     * @returns {IdleWizard.UseSetInfo[]}
+     */
+    static BuildQuickRotation(Count, Duration, MessagePrefix := "") {
+        sets := []
+        Loop Count {
+            sets.Push(IdleWizard.UseSetInfo(String(A_Index), Duration, , MessagePrefix))
+        }
+        return sets
+    }
+
+    /**
+     * Runs AutoBuyAndUpgrade on a timer for the specified duration while showing a tooltip countdown.
+     * @param {TimeSpan} Duration How long to run the countdown.
+     * @param {String} Message Tooltip message template containing {}.
+     * @param {Boolean} [RunUnattended] Whether to click to clear trial popups. Default is false.
+     */
+    static RunWithAutoBuy(Duration, Message, RunUnattended := false) {
+        autoBuyFunc := () => Timers.ToggleFunc(
+            () => this.AutoBuyAndUpgrade(RunUnattended),
+            "AutoBuyAndUpgrade",
+            TimeSpan.FromMilliseconds(100),
+            , , false
         )
+        autoBuyFunc()
+        Timers.TooltipCountdown(Duration, Message, , true, autoBuyFunc)
     }
-}
+    ;@endregion HelperFunctions
 
-;@region Phase Functions
+    ;@region GameFunctions
+    /**
+     * Alternates sending 'b' and '{Up}' while Idle Wizard is focused.
+     * @param {Boolean} [RunUnattended] Whether to run unattended (clicks to clear trial completion popups). Default is false.
+     */
+    static AutoBuyAndUpgrade(RunUnattended := false) {
+        static step := 0
+        Validate.IsBoolean(RunUnattended)
 
-Exile(Delay := TimeSpan.FromMilliseconds(250)) {
-    Keyboard.SendWait("e", Delay)
-    Mouse.ClickWait(400, 900, 1, Delay) ; Click "Exile" button
-    ; Accept button can be in two different places depending on the game state
-    ; Work from the bottom up so we don't accidentally check one of the options available to reset stats
-    Mouse.ClickWait(985, 890, 1, Delay) ; Click "Accept" on bottom possible location
-    Mouse.ClickWait(985, 836, 1, Delay) ; Click "Accept" on top possible location
-}
-
-CharacterSelect(Sequence, Delay := TimeSpan.FromMilliseconds(250)) {
-    Timers.TooltipCountdown(Delay, "Time Until Character Select: {}")
-    AutoBuyAndUpgrade(Delay) ; Wait for character to level enough to select new class
-    for index, coords in Sequence {
-        if (coords.hasKey("option")) {
-            Mouse.ClickWait(coords.x, coords.y, 1, Delay, coords.option)
+        ; Pause sending if you Alt-Tab away from Idle Wizard
+        if !WinActive(this.WindowTitle)
+            return
+        step := Mod(step + 1, 2)
+        if (step = 0) {
+            SendEvent("b")
         } else {
-            Mouse.ClickWait(coords.x, coords.y, 1, Delay)
-        }
-    }
-}
-
-/**
- * Selects a set of equipment and spells by sending the appropriate key combination.
- * @param {String} key
- * The key corresponding to the set.
- * @param {TimeSpan} wait
- * The duration to wait between key presses.
- */
-SelectSet(key, wait := TimeSpan.FromMilliseconds(50)) {
-    Keyboard.SendWait('{q down}', wait)
-    Keyboard.SendWait(key, wait)
-    Keyboard.SendWait('{q up}', wait)
-}
-
-/**
- * Uses a set of equipment and spells for a specified duration.
- * @param {(String)} key
- * The key corresponding to the set.
- * @param {(TimeSpan)} duration
- * The duration to use the set.
- * @param {(String)} message
- * Optional message to display in the tooltip.
- * Default is an empty string.
- */
-UseSet(key, duration, message := "", RunUnattended := false) {
-    messageA := Format("Set=[{}]", key)
-    messageB := "Time remaining: [{}]"
-    messageArray := [messageA, messageB, message]
-    message := messageArray.Join(', ')
-
-    SelectSet(key)
-    TooltipCountdown(duration, message)
-    AutoBuyAndUpgrade(duration, 250, RunUnattended)
-    TooltipCountdown(duration, message)
-    AutoBuyAndUpgrade(duration)
-}
-
-/**
- * Automatically buys and upgrades items for a specified duration.
- * @param {(TimeSpan)} Duration
- * The duration to perform the actions.
- * If set to 0 the actions will continue indefinitely until manually stopped.
- * @param {(TimeSpan)} Wait
- * The duration to wait between actions.
- * The default is 250 milliseconds.
- * @param {(Boolean)} RunUnattended
- * Whether to run unattended (clears trial completion popups).
- * The default is false.
- */
-AutoBuyAndUpgrade(Duration := TimeSpan(0), Wait := TimeSpan.FromMilliseconds(250), RunUnattended := false) {
-    endTime := A_TickCount + (Duration.TotalMilliseconds)
-
-    while ((Duration.TotalMilliseconds = 0) or (A_TickCount <= endTime)) {
-        ControlSend("b", , "ahk_exe IdleWizard.exe")
-        SleepTimeSpan(Wait)
-        ControlSend("{Up}", , "ahk_exe IdleWizard.exe")
-        SleepTimeSpan(Wait)
-        ; Click is only required if the process is running unattended to clear trials completion popup.
-        if(WinActive("ahk_exe IdleWizard.exe") and RunUnattended) {
-            Mouse.ClickWait("1875", "1275", 1, Wait)
-        }
-    }
-}
-
-AutoFarm(Class, PlanName, DurationMult, RunUnattended := false) {
-    delay := TimeSpan.FromMilliseconds(250)
-
-    phases := GameData[Class].Phases
-    plan := GameData[Class].ExecutionPlans[PlanName]
-
-    ; durationMult should increase as Mysteries go up. Modifies short phases by the
-    ; Sqrt and long phases linearly.PS formula to calculate full run duration:
-    ;   $durationMult = XX; 2.2 + (2 * [Math]::Pow($durationMult, .5)) + ( 5 * $durationMult )
-
-    ; Section 1 (start)
-    if (modeVal <= 1 or (onlyMode = true and modeVal = 1)) {
-        ; Exile
-
-
-        ; Select Character
-
-
-    ; Section 2 (Quick Rotation)
-    if (modeVal <= 2 or (onlyMode = true and modeVal = 2)) {
-        quickDuration := 0.1666 ; ~10s seconds
-        loop 8 {
-            UseSet(A_Index, quickDuration, "Quick first rotation", RunUnattended)
+            SendEvent("{Up}")
+            if (RunUnattended) {
+                Click(1875, 1275) ; Arbitrary location to clear trial completion popups
+            }
         }
     }
 
-    ; Section 3 (Build up)
-    if (modeVal <= 3 or (onlyMode = true and modeVal = 3)) {
-        UseSet(1, Integer(.5 * Sqrt(durationMult)), 'Short "Startup" phase', RunUnattended)
-        UseSet(2, Integer(.5 * Sqrt(durationMult)), 'Short "Counterspell" phase', RunUnattended)
-        UseSet(3, 1 * durationMult, 'Long "BuildUp" phase w/SoulStealer', RunUnattended)
-        UseSet(4, 4 * durationMult, 'Long "BuildUp" phase w/Debilitate', RunUnattended)
+    /**
+     * Handles the Exile phase by sending the appropriate key and clicking the necessary buttons.
+     * @param {IdleWizard.PlanConfig} Config The plan configuration object.
+     * - `DurationMult` (`Integer`): Required duration multiplier.
+     * - `RunUnattended` (`Boolean`): Required flag indicating if the plan should run unattended.
+     * @param {TimeSpan} [Delay] The delay between actions. Default is 250ms.
+     */
+    static Exile(Config, Delay := TimeSpan.FromMilliseconds(250)) {
+        if !(Config is IdleWizard.PlanConfig)
+            throw TypeError("Expected an IdleWizard.PlanConfig for 'Config'", -1, Config)
+        if !(Delay is TimeSpan)
+            throw TypeError("Expected a TimeSpan for 'Delay'", -1, Delay)
+
+        Keyboard.SendWait("e", Delay) ; Bring up "Exile" Screen
+        Mouse.ClickWait(400, 900, 1, Delay) ; Click "Exile" button
+        Mouse.ClickWait(985, 890, 1, Delay) ; Click "Accept" on bottom possible location
+        Mouse.ClickWait(985, 836, 1, Delay) ; Click "Accept" on top possible location
     }
 
-    ; Section 4 (PreBurst)
-    if (modeVal <= 4 or (onlyMode = true and modeVal = 4)) {
-        UseSet(6, .1666, "Pre-burst 'Charge Weapon'", RunUnattended)
-        UseSet(7, .1666, "Pre-burst 'Void Mana'", RunUnattended)
-        UseSet(8, .1666, "Pre-burst 'Burst'", RunUnattended)
+    /**
+     * Handles the Character Select phase by clicking through a sequence of coordinates.
+     * @param {Array<{X: Integer, Y: Integer, Option?: Any}>} Sequence An array of coordinate objects.
+     * @param {IdleWizard.PlanConfig} Config The plan configuration object:
+     * - `DurationMult` (`Integer`): Required duration multiplier.
+     * - `RunUnattended` (`Boolean`): Required flag indicating if the plan should run unattended.
+     * @param {TimeSpan} [SelectDelay] Delay to wait for character to level before selecting. Default is 10s.
+     * @param {TimeSpan} [ClickDelay] The delay between clicks. Default is 250ms.
+     */
+    static SelectCharacter(Sequence, Config, SelectDelay := TimeSpan.FromSeconds(10), ClickDelay := TimeSpan.FromMilliseconds(250)) {
+        if !(Sequence is Array)
+            throw TypeError("Expected an Array for 'Sequence'", -1, Sequence)
+        if !(Config is IdleWizard.PlanConfig)
+            throw TypeError("Expected an IdleWizard.PlanConfig for 'Config'", -1, Config)
+        if !(SelectDelay is TimeSpan)
+            throw TypeError("Expected a TimeSpan for 'SelectDelay'", -1, SelectDelay)
+        if !(ClickDelay is TimeSpan)
+            throw TypeError("Expected a TimeSpan for 'ClickDelay'", -1, ClickDelay)
+
+        this.RunWithAutoBuy(SelectDelay, "Waiting for character to level. Time remaining: [{}]", Config.RunUnattended)
+
+        for _, coords in Sequence {
+            if !(coords.HasOwnProp("X") && coords.HasOwnProp("Y"))
+                throw ValueError("Each sequence object must have 'X' and 'Y' properties.")
+            if !(coords.X is Number && coords.Y is Number)
+                throw TypeError("The 'X' and 'Y' properties must be numbers.")
+
+            if (coords.HasOwnProp("Option")) {
+                Mouse.ClickWait(coords.X, coords.Y, 1, ClickDelay, coords.Option)
+            } else {
+                Mouse.ClickWait(coords.X, coords.Y, 1, ClickDelay)
+            }
+        }
     }
 
-    ; Section 5 (PetXp)
-    if (modeVal <= 5 or (onlyMode = true and modeVal = 5)) {
-        UseSet(5, Sqrt(durationMult), "Pre-burst 'Pet Leveling'", RunUnattended)
+    /**
+     * Cycles through a sequence of equipment and spell sets.
+     * @param {IdleWizard.UseSetInfo[]} Sequence An array of IdleWizard.UseSetInfo objects.
+     * - `Set` (`String`): Required set identifier.
+     * - `Duration` (`TimeSpan`): Required duration for which the set should be used.
+     * - `ScalingFunc` (`Function`): Optional function to determine scaling for the set.
+     * - `MessagePrefix` (`String`): Optional message prefix to display when using the set.
+     * @param {IdleWizard.PlanConfig} Config The plan configuration object.
+     * - `DurationMult` (`Integer`): Required duration multiplier.
+     * - `RunUnattended` (`Boolean`): Required flag indicating if the plan should run unattended.
+     */
+    static CycleSets(Sequence, Config) {
+        if !(Sequence is Array)
+            throw TypeError("Expected an Array for 'Sequence'", -1, Sequence)
+        if !(Config is IdleWizard.PlanConfig)
+            throw TypeError("Expected an IdleWizard.PlanConfig for 'Config'", -1, Config)
+
+        for _, setInfo in Sequence {
+            if !(setInfo is IdleWizard.UseSetInfo)
+                throw TypeError("Each sequence item must be an IdleWizard.UseSetInfo object.")
+
+            effectiveMult := setInfo.ScalingFunc.Call(Config.DurationMult)
+            scaledDuration := setInfo.Duration.Multiply(effectiveMult)
+            this.UseSet(setInfo.Set, scaledDuration, setInfo.MessagePrefix, Config.RunUnattended)
+        }
     }
 
-    ; Section 6 (Burst)
-    if (modeVal <= 6 or (onlyMode = true and modeVal = 6)) {
-        UseSet(6, .1666, "Burst 'Charge Weapon'", RunUnattended)
-        UseSet(7, .5, "Burst 'Void Mana'", RunUnattended)
-        UseSet(8, .5, "Burst 'Burst'", RunUnattended)
+    /**
+     * Selects a set of equipment and spells by sending the appropriate key combination.
+     * @param {String} Key The key corresponding to the set.
+     * @param {TimeSpan} [Wait] Delay between key presses as a TimeSpan. Default is 50ms.
+     */
+    static SelectSet(Key, Wait := TimeSpan.FromMilliseconds(50)) {
+        if !(Key is String)
+            throw TypeError("Expected a String for 'Key'", -1, Key)
+        if !(Wait is TimeSpan)
+            throw TypeError("Expected a TimeSpan for 'Wait'", -1, Wait)
+        if (Wait.Milliseconds < 0)
+            throw ValueError("Wait must be a non-negative TimeSpan.")
+
+        Keyboard.SendWait('{q down}', Wait)
+        Keyboard.SendWait(Key, Wait)
+        Keyboard.SendWait('{q up}', Wait)
     }
 
-    ; Section 7 (Exile)
-    if (modeVal <= 7 or (onlyMode = true and modeVal = 7)) {
-        SetTimer(() => AutoFarm(durationMult, "Full", RunUnattended), 1000)
+    /**
+     * Uses a set of equipment and spells for a specified duration.
+     * @param {String} Key The key corresponding to the set.
+     * @param {TimeSpan} Duration The duration to use the set as a TimeSpan.
+     * @param {String} [MessagePrefix] Message prefix to display while using the set. Default is "".
+     * @param {Boolean} [RunUnattended] Whether to run unattended. Default is false.
+     */
+    static UseSet(Key, Duration, MessagePrefix := "", RunUnattended := false) {
+        parts := []
+        if (MessagePrefix != "") {
+            parts.Push(MessagePrefix)
+        }
+        parts.Push(Format("Set=[{}]", Key))
+        parts.Push("Time remaining: [{}]")
+        message := parts.Join(" ")
+
+        this.SelectSet(Key)
+        this.RunWithAutoBuy(Duration, message, RunUnattended)
     }
+
+    /**
+     * Executes a specified plan for a given class.
+     * @param {String} Class The class to execute the plan for.
+     * @param {String} PlanName The name of the plan to execute.
+     * @param {Number} DurationMult Multiplier for the duration of each step in the plan.
+     * @param {Boolean} RunUnattended Whether to run unattended.
+     */
+    static ExecutePlan(Class, PlanName, DurationMult, RunUnattended) {
+        if !(Class is String)
+            throw TypeError("Expected a String for 'Class'", -1, Class)
+        if !(this.GameData.HasOwnProp(Class))
+            throw ValueError("Invalid Class specified.", -1, Class)
+        if !(PlanName is String)
+            throw TypeError("Expected a String for 'PlanName'", -1, PlanName)
+        if !(this.GameData.%Class%.Plans.HasOwnProp(PlanName))
+            throw ValueError("Invalid PlanName specified.", -1, PlanName)
+        if !WinActive(this.WindowTitle) {
+            if WinExist(this.WindowTitle)
+                WinActivate(this.WindowTitle)
+            else
+                throw TargetError("Idle Wizard window not found.")
+        }
+        planConfig := IdleWizard.PlanConfig(DurationMult, RunUnattended)
+        for _, step in this.GameData.%Class%.Plans.%PlanName% {
+            this.GameData.%Class%.Phases.%step%.Call(planConfig)
+        }
+    }
+    ;@endregion GameFunctions
 }
 
-
-
-; TODO: Document and clean up this file
 ;@region Hotkeys
-#HotIf WinActive("ahk_exe IdleWizard.exe")
+#HotIf WinActive(IdleWizard.WindowTitle)
 
-`::ToggleFunc(AutoBuyAndUpgrade, 'AutoBuyAndUpgrade', 100, 1)
-!`::ToggleFunc(() => AutoBuyAndUpgrade(0, 250, true), 'AutoBuyAndUpgrade', 100, 1)
-F11::AutoFarm(5, "Full", true)
-F12::AutoFarm(5, "BuildUp", false)
+`:: Timers.ToggleFunc(() => IdleWizard.AutoBuyAndUpgrade(), "AutoBuyAndUpgrade", TimeSpan.FromMilliseconds(100))
+F11:: IdleWizard.ExecutePlan("Archon", "Full", 10, true)
+F12:: IdleWizard.ExecutePlan("Archon", "Full", 10, false)
 
-F1::SelectSet('1')
-F2::SelectSet('2')
-F3::SelectSet('3')
-F4::SelectSet('4')
-F5::SelectSet('5')
-F6::SelectSet('6')
-F7::SelectSet('7')
-F8::SelectSet('8')
-F9::SelectSet('9')
-F10::SelectSet('0')
+Loop 10 {
+    setKey := String(Mod(A_Index, 10)) ; Maps F1..F9 -> "1".."9", F10 -> "0"
+    Hotkey("F" A_Index, ((k, *) => IdleWizard.SelectSet(k)).Bind(setKey))
+}
 
 #HotIf
 ;@endRegion

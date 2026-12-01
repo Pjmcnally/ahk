@@ -69,7 +69,7 @@ class Timers {
             throw ValueError("Expected 'UpdateFrequency' to be at least 25ms", -1, UpdateFrequency)
         if !(Wait = true || Wait = false)
             throw TypeError("Expected a Boolean for 'Wait'", -1, Wait)
-        if !(Callback is Func || Callback is Closure || Callback is BoundFunc)
+        if !HasMethod(Callback, "Call")
             throw TypeError("Expected a Function for 'Callback'", -1, Callback)
         if (WhichToolTip < 1 || WhichToolTip > 20)
             throw ValueError("Expected 'WhichToolTip' to be between 1 and 20", -1, WhichToolTip)
