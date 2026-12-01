@@ -34,7 +34,7 @@ class Timers {
     /**
      * Displays a countdown timer inside a ToolTip.
      * @param {TimeSpan} Duration Total countdown duration, with a TotalMilliseconds property.
-     * @param {String} [Message] Tooltip template containing {} for the remaining time. Default is "Time remaining: {}".
+     * @param {String|Callable} [Message] Tooltip template string or a callable returning the template string containing {} for the remaining time.
      * @param {TimeSpan} [UpdateFrequency] Time between updates, with a TotalMilliseconds property of at least 25. Default is 100ms.
      * @param {Boolean} [Wait] Whether to wait until the countdown and callback finish. Default is false.
      * @param {Function} [Callback] Callable invoked when the countdown reaches zero. Default is (*) => "".
@@ -57,8 +57,9 @@ class Timers {
             PauseCheck := (*) => false
     ) {
         Validate.RequireType(Duration, TimeSpan, "Duration")
-        Validate.RequireType(Message, String, "Message")
+        Validate.RequireTypeOrCallable(Message, String, "Message")
         Validate.RequireType(UpdateFrequency, TimeSpan, "UpdateFrequency")
+        Validate.RequireNumericGreaterThan(UpdateFrequency.TotalMilliseconds, 25, "UpdateFrequency")
         Validate.RequireBoolean(Wait, "Wait")
         Validate.RequireCallable(Callback, "Callback")
         Validate.RequireType(ToolTip_x, Integer, "ToolTip_x")
@@ -66,10 +67,7 @@ class Timers {
         Validate.RequireType(WhichToolTip, Integer, "WhichToolTip")
         Validate.RequireCallable(CancelCheck, "CancelCheck")
         Validate.RequireCallable(PauseCheck, "PauseCheck")
-        if (UpdateFrequency.TotalMilliseconds < 25)
-            throw ValueError("Expected 'UpdateFrequency' to be at least 25ms", -1, UpdateFrequency)
-        if (WhichToolTip < 1 || WhichToolTip > 20)
-            throw ValueError("Expected 'WhichToolTip' to be between 1 and 20", -1, WhichToolTip)
+        Validate.RequireNumericRange(WhichToolTip, 1, 20, "WhichToolTip")
 
         endTime := A_TickCount + Duration.TotalMilliseconds
         lastTick := A_TickCount
@@ -101,7 +99,9 @@ class Timers {
 
             if (remainingMs > 0) {
                 remainingSpan := TimeSpan.FromMilliseconds(remainingMs)
-                ToolTip(Format(Message, remainingSpan.ToString()), ToolTip_x, ToolTip_y, WhichToolTip)
+                ; Evaluate dynamically if Message is a function, otherwise use the string
+                currentTemplate := HasMethod(Message, "Call") ? Message() : Message
+                ToolTip(Format(currentTemplate, remainingSpan.ToString()), ToolTip_x, ToolTip_y, WhichToolTip)
             } else {
                 ToolTip(, , , WhichToolTip)
                 SetTimer(UpdateTooltip, 0)

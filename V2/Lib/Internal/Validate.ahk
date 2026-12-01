@@ -11,7 +11,7 @@ class Validate {
     static RequireType(Value, ExpectedType, Name, TypeName := ExpectedType.Prototype.__Class) {
         if !(Value is ExpectedType) {
             article := RegExMatch(TypeName, "i)^[aeiou]") ? "an" : "a"
-            throw TypeError("Expected " article " " TypeName " for '" Name "'", -1, Value)
+            throw TypeError("Expected " . article . " " . TypeName . " for '" . Name "'", -1, Value)
         }
     }
 
@@ -23,7 +23,7 @@ class Validate {
     static RequireBoolean(Value, Name) {
         ; In AHK v2, booleans are represented as 0 or 1. There is no true Boolean type.
         if !(Value is Integer) || !(Value = 0 || Value = 1)
-            throw TypeError("Expected a Boolean value for '" Name "'", -1, Value)
+            throw TypeError("Expected a Boolean value for '" . Name "'", -1, Value)
     }
 
     /**
@@ -33,7 +33,21 @@ class Validate {
      */
     static RequireCallable(Value, Name) {
         if !HasMethod(Value, "Call")
-            throw TypeError("Expected a callable object for '" Name "'", -1, Value)
+            throw TypeError("Expected a callable object for '" . Name "'", -1, Value)
+    }
+
+    /**
+     * Requires a value to be either an instance of the expected type or a callable object.
+     * @param {Any} Value The value to validate.
+     * @param {Class} ExpectedType The expected class.
+     * @param {String} Name The name of the value.
+     * @param {String} TypeName The expected type name for the error message.
+     */
+    static RequireTypeOrCallable(Value, ExpectedType, Name, TypeName := ExpectedType.Prototype.__Class) {
+        if !(Value is ExpectedType || HasMethod(Value, "Call")) {
+            article := RegExMatch(TypeName, "i)^[aeiou]") ? "an" : "a"
+            throw TypeError("Expected " . article . " " . TypeName . " or a callable object for '" . Name . "'", -1, Value)
+        }
     }
 
     /**
@@ -44,7 +58,7 @@ class Validate {
     static RequireNonNegativeNumber(Value, Name) {
         this.RequireType(Value, Number, Name)
         if (Value < 0)
-            throw ValueError(Name " must be >= 0.", -1, Value)
+            throw ValueError(Name . " must be >= 0.", -1, Value)
     }
 
     /**
@@ -55,7 +69,7 @@ class Validate {
     static RequirePositiveNumber(Value, Name) {
         this.RequireType(Value, Number, Name)
         if (Value <= 0)
-            throw ValueError(Name " must be > 0.", -1, Value)
+            throw ValueError(Name . " must be > 0.", -1, Value)
     }
 
     /**
@@ -66,7 +80,7 @@ class Validate {
     static RequireNonZero(Value, Name) {
         this.RequireType(Value, Number, Name)
         if (Value = 0)
-            throw ValueError(Name " must be non-zero.", -1, Value)
+            throw ValueError(Name . " must be non-zero.", -1, Value)
     }
     /**
      * Requires a numeric value. Handles both numbers and numeric strings.
@@ -75,10 +89,77 @@ class Validate {
      */
     static RequireNumeric(Value, Name) {
         if !IsNumber(Value)
-            throw TypeError("Expected a numeric value for '" Name "'", -1, Value)
+            throw TypeError("Expected a numeric value for '" . Name "'", -1, Value)
     }
 
-        /**
+    /**
+     * Requires a numeric value to be within a specified range.
+     * @param {Any} Value The value to validate.
+     * @param {Number} Min The minimum allowed value.
+     * @param {Number} Max The maximum allowed value.
+     * @param {String} Name The name of the value.
+     */
+    static RequireNumericRange(Value, Min, Max, Name) {
+        this.RequireNumeric(Value, Name)
+        this.RequireType(Min, Number, "Min")
+        this.RequireType(Max, Number, "Max")
+        if (Value < Min || Value > Max)
+            throw ValueError(Name . " must be between " . Min . " and " . Max . ".", -1, Value)
+    }
+
+    /**
+     * Requires a numeric value to be greater than the specified minimum.
+     * @param Value The value to validate.
+     * @param Min The minimum allowed value.
+     * @param Name The name of the value.
+     */
+    static RequireNumericGreaterThan(Value, Min, Name) {
+        this.RequireNumeric(Value, Name)
+        this.RequireType(Min, Number, "Min")
+        if (Value <= Min)
+            throw ValueError(Name . " must be greater than " . Min . ".", -1, Value)
+    }
+
+    /**
+     * Requires a numeric value to be greater than or equal to the specified minimum.
+     * @param Value The value to validate.
+     * @param Min The minimum allowed value.
+     * @param Name The name of the value.
+     */
+    static RequireNumericGreaterOrEqual(Value, Min, Name) {
+        this.RequireNumeric(Value, Name)
+        this.RequireType(Min, Number, "Min")
+        if (Value < Min)
+            throw ValueError(Name . " must be greater than or equal to " . Min . ".", -1, Value)
+    }
+
+    /**
+     * Requires a numeric value to be less than the specified maximum.
+     * @param Value The value to validate.
+     * @param Max The maximum allowed value.
+     * @param Name The name of the value.
+     */
+    static RequireNumericLessThan(Value, Max, Name) {
+        this.RequireNumeric(Value, Name)
+        this.RequireType(Max, Number, "Max")
+        if (Value >= Max)
+            throw ValueError(Name . " must be less than " . Max . ".", -1, Value)
+    }
+
+    /**
+     * Requires a numeric value to be less than or equal to the specified maximum.
+     * @param Value The value to validate.
+     * @param Max The maximum allowed value.
+     * @param Name The name of the value.
+     */
+    static RequireNumericLessOrEqual(Value, Max, Name) {
+        this.RequireNumeric(Value, Name)
+        this.RequireType(Max, Number, "Max")
+        if (Value > Max)
+            throw ValueError(Name . " must be less than or equal to " . Max . ".", -1, Value)
+    }
+
+    /**
      * Requires a string to be a syntactically valid Windows file or directory path
      * (the path does not need to exist yet).
      * @param {Any} Path The path to validate.

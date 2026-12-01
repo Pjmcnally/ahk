@@ -172,13 +172,9 @@ class IdleWizard {
      * @param {TimeSpan} Duration How long to run the countdown.
      * @param {String} Message Tooltip message template containing {} for the remaining time.
      */
-    static RunWithAutoBuy(Duration, Message) {
+static RunWithAutoBuy(Duration, Message) {
         Validate.RequireType(Duration, TimeSpan, "Duration")
         Validate.RequireType(Message, String, "Message")
-
-        if (this.RunUnattended) {
-            Message := Message . ", Mode = [Unattended]"
-        }
 
         autoBuyFunc := () => Timers.ToggleFunc(
             () => this.AutoBuyAndUpgrade(),
@@ -187,9 +183,13 @@ class IdleWizard {
             , , false
         )
         autoBuyFunc()
+
+        ; Dynamic message supplier evaluated on every tooltip tick
+        getMessage := () => Message . ", Mode = [" . (this.RunUnattended ? "Unattended" : "Attended") . "]"
+
         Timers.TooltipCountdown(
             Duration,
-            Message,
+            getMessage,
             ,
             true,
             autoBuyFunc,
