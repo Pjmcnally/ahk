@@ -3,37 +3,12 @@
 
 ; Includes
 #Include "%A_LineFile%\..\..\Classes"
+#Include "ExtensionBase.ahk"
 #Include "Validate.ahk"
 
 ; Array.ahk - Extension methods for Array objects
-class _ArrayExtensions {
-    /**
-     * Adds the extension methods to the Array prototype at runtime.
-     * Any extension method added to this class is automatically added to the Array prototype at runtime.
-     */
-    static __New() {
-        ; 1. Bind instance methods directly onto Array.Prototype (e.g., myArray.Join())
-        for propName in this.OwnProps() {
-            if (propName = "__Init" || propName = "__New" || propName = "Prototype" || propName = "Static")
-                continue
-
-            if HasMethod(this, propName) {
-                Array.Prototype.DefineProp(propName, {Call: this.%propName%})
-            }
-        }
-
-        ; 2. Bind static methods onto the Array class itself (e.g., Array.FromBool(true))
-        if this.HasOwnProp("StaticMethods") {
-            for propName in this.StaticMethods.OwnProps() {
-                if (propName = "__Init" || propName = "__New" || propName = "Prototype")
-                    continue
-
-                if HasMethod(this.StaticMethods, propName) {
-                    Array.DefineProp(propName, {Call: this.StaticMethods.%propName%})
-                }
-            }
-        }
-    }
+class _ArrayExtensions extends ExtensionBase {
+    static Target := Array
 
     ;@region Static Methods
     class StaticMethods {

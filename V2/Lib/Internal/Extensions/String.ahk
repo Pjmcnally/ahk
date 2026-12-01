@@ -3,33 +3,12 @@
 
 ; Includes
 #Include "%A_LineFile%\..\..\Classes"
+#Include "ExtensionBase.ahk"
 #Include "Validate.ahk"
 
 ; String.ahk - Extension methods for String objects and the String class
-class _StringExtensions {
-    static __New() {
-        ; 1. Bind instance methods directly onto String.Prototype (e.g., "hello".Capitalize())
-        for propName in this.OwnProps() {
-            if (propName = "__Init" || propName = "__New" || propName = "Prototype" || propName = "Static")
-                continue
-
-            if HasMethod(this, propName) {
-                String.Prototype.DefineProp(propName, {Call: this.%propName%})
-            }
-        }
-
-        ; 2. Bind static methods onto the String class itself (e.g., String.FromBool(true))
-        if this.HasOwnProp("StaticMethods") {
-            for propName in this.StaticMethods.OwnProps() {
-                if (propName = "__Init" || propName = "__New" || propName = "Prototype")
-                    continue
-
-                if HasMethod(this.StaticMethods, propName) {
-                    String.DefineProp(propName, {Call: this.StaticMethods.%propName%})
-                }
-            }
-        }
-    }
+class _StringExtensions extends ExtensionBase {
+    static Target := String
 
     ;@region Static Methods
     class StaticMethods {
@@ -37,6 +16,9 @@ class _StringExtensions {
          * Converts a boolean (1/0 or truthy/falsy value) into "true" or "false".
          * @param {Boolean} Value The boolean value to convert.
          * @returns {String} "true" or "false".
+         * @example
+         * String.FromBool(1) -> "true"
+         * String.FromBool(0) -> "false"
          */
         static FromBool(Value) {
             Validate.RequireBoolean(Value, "Value")
@@ -49,6 +31,9 @@ class _StringExtensions {
     /**
      * Capitalizes the first character of the string and lowercases the rest.
      * @returns {String} The capitalized string.
+     * @example
+     * "hello".Capitalize() -> "Hello"
+     * "".Capitalize() -> ""
      */
     static Capitalize() {
         if (this = "")
@@ -61,6 +46,10 @@ class _StringExtensions {
      * @param {String} Needle The substring to search for.
      * @param {Boolean} CaseSense Whether the search is case-sensitive.
      * @returns {Boolean} True if found, false otherwise.
+     * @example
+     * "hello".Contains("e") -> true
+     * "hello".Contains("E", true) -> false
+     * "hello".Contains("E", false) -> true
      */
     static Contains(Needle, CaseSense := false) {
         Validate.RequireString(Needle, "Needle")
