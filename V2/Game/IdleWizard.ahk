@@ -11,6 +11,8 @@
 
 class IdleWizard {
     static WindowTitle := "ahk_exe IdleWizard.exe"
+    static IsRunning := false
+    static IsCancelled := false
 
     ;@region GameData
     /**
@@ -22,32 +24,32 @@ class IdleWizard {
             Phases: {
                 Exile: (Config) => this.Exile(Config),
                 SelectCharacter: (Config) => this.SelectCharacter([
-                    { X: 1275, Y: 135, Option: "r" },
+                    { X: 1275, Y: 135, Option: "Right" }, 
                     { X: 1400, Y: 215 },
                     { X: 750, Y: 1275 }
                 ], Config),
                 QuickRotation: (Config) => this.CycleSets(
-                    this.BuildQuickRotation(8, TimeSpan.FromSeconds(10), "Quick cycle of sets."),
+                    this.BuildQuickRotation(8, TimeSpan.FromSeconds(10), (_) => 1, "Quick cycle of sets."),
                     Config
                 ),
                 BuildUp: (Config) => this.CycleSets([
                     IdleWizard.UseSetInfo("1", TimeSpan.FromMinutes(1), Sqrt, 'Short "Startup" phase'),
                     IdleWizard.UseSetInfo("2", TimeSpan.FromMinutes(1), Sqrt, 'Short "Counterspell" phase'),
-                    IdleWizard.UseSetInfo("3", TimeSpan.FromMinutes(2), , 'Long "BuildUp" phase w/SoulStealer'),
-                    IdleWizard.UseSetInfo("4", TimeSpan.FromMinutes(8), , 'Long "BuildUp" phase w/Debilitate')
+                    IdleWizard.UseSetInfo("3", TimeSpan.FromMinutes(2), (mult) => mult, 'Long "BuildUp" phase w/SoulStealer'),
+                    IdleWizard.UseSetInfo("4", TimeSpan.FromMinutes(8), (mult) => mult, 'Long "BuildUp" phase w/Debilitate')
                 ], Config),
                 PreBurst: (Config) => this.CycleSets([
-                    IdleWizard.UseSetInfo("6", TimeSpan.FromSeconds(10), , "Pre-burst 'Charge Weapon'"),
-                    IdleWizard.UseSetInfo("7", TimeSpan.FromSeconds(10), , "Pre-burst 'Void Mana'"),
-                    IdleWizard.UseSetInfo("8", TimeSpan.FromSeconds(10), , "Pre-burst 'Burst'")
+                    IdleWizard.UseSetInfo("6", TimeSpan.FromSeconds(10), (_) => 1, "Pre-burst 'Charge Weapon'"),
+                    IdleWizard.UseSetInfo("7", TimeSpan.FromSeconds(10), (_) => 1, "Pre-burst 'Void Mana'"),
+                    IdleWizard.UseSetInfo("8", TimeSpan.FromSeconds(10), (_) => 1, "Pre-burst 'Burst'")
                 ], Config),
                 PetXp: (Config) => this.CycleSets([
                     IdleWizard.UseSetInfo("5", TimeSpan.FromMinutes(5), Sqrt, "Pre-burst 'Pet Leveling'")
                 ], Config),
                 Burst: (Config) => this.CycleSets([
-                    IdleWizard.UseSetInfo("6", TimeSpan.FromSeconds(10), , "Burst 'Charge Weapon'"),
-                    IdleWizard.UseSetInfo("7", TimeSpan.FromSeconds(30), , "Burst 'Void Mana'"),
-                    IdleWizard.UseSetInfo("8", TimeSpan.FromSeconds(30), , "Burst 'Burst'")
+                    IdleWizard.UseSetInfo("6", TimeSpan.FromSeconds(10), (_) => 1, "Burst 'Charge Weapon'"),
+                    IdleWizard.UseSetInfo("7", TimeSpan.FromSeconds(30), (_) => 1, "Burst 'Void Mana'"),
+                    IdleWizard.UseSetInfo("8", TimeSpan.FromSeconds(30), (_) => 1, "Burst 'Burst'")
                 ], Config)
             },
             Plans: {
@@ -83,7 +85,7 @@ class IdleWizard {
      * Describes a set to use and its duration.
      * @property {String} Set The set key.
      * @property {TimeSpan} Duration The base duration for using the set.
-     * @property {Function} ScalingFunc Function applied to DurationMult (defaults to linear scaling).
+     * @property {Function} ScalingFunc Function applied to DurationMult.
      * @property {String} MessagePrefix The stored message prefix.
      */
     class UseSetInfo {
@@ -91,10 +93,14 @@ class IdleWizard {
          * Creates a set description.
          * @param {String} Set The set key.
          * @param {TimeSpan} Duration The duration to use the set, with a TotalMilliseconds property.
-         * @param {Function} [ScalingFunc] Scaling function to store. Default is mult for linear scaling.
+         * @param {Function} ScalingFunc Scaling function to store:
+         *  - Use `(_) => 1` for no scaling
+         *  - Use `Log` for logarithmic scaling
+         *  - Use `Sqrt` for square root scaling
+         *  - Use `(mult) => mult` for linear scaling
          * @param {String} [MessagePrefix] Message prefix to store. Default is "".
          */
-        __New(Set, Duration, ScalingFunc := (mult) => mult, MessagePrefix := "") {
+        __New(Set, Duration, ScalingFunc, MessagePrefix := "") {
             Validate.RequireType(Set, String, "Set")
             Validate.RequireType(Duration, TimeSpan, "Duration")
             Validate.RequireCallable(ScalingFunc, "ScalingFunc")
@@ -113,18 +119,20 @@ class IdleWizard {
      * Helper to build a sequential list of UseSetInfo objects for sets 1..Count.
      * @param {Integer} Count Number of sets to include (1-based).
      * @param {TimeSpan} Duration Duration for each set.
-     * @param {String} [MessagePrefix] Optional message prefix. Defaults to "".
+     * @param {Function} ScalingFunc Optional scaling function.
+     * @param {String} [MessagePrefix] Optional message prefix. Default is "".
      * @returns {IdleWizard.UseSetInfo[]}
      */
-    static BuildQuickRotation(Count, Duration, MessagePrefix := "") {
+    static BuildQuickRotation(Count, Duration, ScalingFunc, MessagePrefix := "") {
         Validate.RequireType(Count, Integer, "Count")
         Validate.RequireNonNegativeNumber(Count, "Count")
         Validate.RequireType(Duration, TimeSpan, "Duration")
+        Validate.RequireCallable(ScalingFunc, "ScalingFunc")
         Validate.RequireType(MessagePrefix, String, "MessagePrefix")
 
         sets := []
         Loop Count {
-            sets.Push(IdleWizard.UseSetInfo(String(A_Index), Duration, , MessagePrefix))
+            sets.Push(IdleWizard.UseSetInfo(String(A_Index), Duration, ScalingFunc, MessagePrefix))
         }
         return sets
     }
@@ -294,14 +302,15 @@ class IdleWizard {
      * @param {String} PlanName The name of the plan to execute.
      * @param {Number} DurationMult Multiplier for the duration of each step in the plan.
      * @param {Boolean} RunUnattended Whether to run unattended.
+     * @param {Boolean} [LoopPlan] Whether to loop the plan. Default is true.
      */
-    static ExecutePlan(Class, PlanName, DurationMult, RunUnattended) {
+    static ExecutePlan(Class, PlanName, DurationMult, RunUnattended, LoopPlan := true) {
         Validate.RequireType(Class, String, "Class")
         Validate.RequireType(PlanName, String, "PlanName")
         Validate.RequireNumeric(DurationMult, "DurationMult")
         Validate.RequireNonNegativeNumber(DurationMult, "DurationMult")
         Validate.RequireBoolean(RunUnattended, "RunUnattended")
-
+        Validate.RequireBoolean(LoopPlan, "LoopPlan")
         if !(this.GameData.HasProp(Class))
             throw ValueError("Invalid Class specified.", -1, Class)
         if !(this.GameData.%Class%.Plans.HasProp(PlanName))
@@ -321,8 +330,10 @@ class IdleWizard {
 }
 
 ;@region Hotkeys
+; Global hotkeys (work even if you Alt-Tab away from Idle Wizard)
+^Pause:: IdleWizard.TogglePause()  ; Ctrl+Pause to pause/resume
+^Escape:: IdleWizard.StopPlan()    ; Ctrl+Esc to break out of the current plan
 #HotIf WinActive(IdleWizard.WindowTitle)
-
 `:: Timers.ToggleFunc(() => IdleWizard.AutoBuyAndUpgrade(), "AutoBuyAndUpgrade", TimeSpan.FromMilliseconds(100))
 F11:: IdleWizard.ExecutePlan("Archon", "Full", 10, true)
 F12:: IdleWizard.ExecutePlan("Archon", "Full", 10, false)
@@ -333,4 +344,4 @@ Loop 10 {
 }
 
 #HotIf
-;@endRegion
+;@endregion Hotkeys
