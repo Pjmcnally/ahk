@@ -70,6 +70,7 @@ class IdleWizard {
          * @param {Boolean} [RunUnattended] Whether to clear trial completion popups. Default is false.
          */
         __New(DurationMult := 1, RunUnattended := false) {
+            Validate.RequireNumeric(DurationMult, "DurationMult")
             Validate.RequireNonNegativeNumber(DurationMult, "DurationMult")
             Validate.RequireBoolean(RunUnattended, "RunUnattended")
 
@@ -210,8 +211,8 @@ class IdleWizard {
         for _, coords in Sequence {
             if !(coords.HasProp("X") && coords.HasProp("Y"))
                 throw ValueError("Each sequence object must have 'X' and 'Y' properties.")
-            if !(coords.X is Number && coords.Y is Number)
-                throw TypeError("The 'X' and 'Y' properties must be numbers.")
+            Validate.RequireType(coords.X, Integer, "coords.X")
+            Validate.RequireType(coords.Y, Integer, "coords.Y")
 
             if (coords.HasProp("Option")) {
                 Mouse.ClickWait(coords.X, coords.Y, 1, ClickDelay, coords.Option)
@@ -297,6 +298,10 @@ class IdleWizard {
     static ExecutePlan(Class, PlanName, DurationMult, RunUnattended) {
         Validate.RequireType(Class, String, "Class")
         Validate.RequireType(PlanName, String, "PlanName")
+        Validate.RequireNumeric(DurationMult, "DurationMult")
+        Validate.RequireNonNegativeNumber(DurationMult, "DurationMult")
+        Validate.RequireBoolean(RunUnattended, "RunUnattended")
+
         if !(this.GameData.HasProp(Class))
             throw ValueError("Invalid Class specified.", -1, Class)
         if !(this.GameData.%Class%.Plans.HasProp(PlanName))
