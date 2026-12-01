@@ -7,15 +7,15 @@ class System {
     /**
      * @description `GetRandomFile()`
      * Gets the path to a random file from a specified directory
-     * @param {(String)} directoryPath
+     * @param {String} directoryPath
      * The path to the folder containing files
-     * @param {(String)} nameFilter
+     * @param {String} nameFilter
      * The file name filter use to search for files in the folder (do not include extension or period).
      * Default is "*" (all).
-     * @param {(String)} extension
+     * @param {String} extension
      * The extension of files to include in the search (without the period).
      * Default is "*" (all).
-     * @returns {(String)}
+     * @returns {String}
      * The path to the selected file
      * @Example
      * GetRandomFile("C:\Users\ahk\Desktop")
@@ -37,18 +37,18 @@ class System {
     /**
      * @description `GetRandomFiles()`
      * Gets an array of random files from a folder.
-     * @param {(String)} directoryPath
+     * @param {String} directoryPath
      * The path to the folder containing files
-     * @param {(String)} nameFilter
+     * @param {String} nameFilter
      * The file name filter use to search for files in the folder (do not include extension or period).
      * Default is "*" (all).
-     * @param {(String)} extension
+     * @param {String} extension
      * The extension of files to include in the search (without the period).
      * Default is "*" (all).
-     * @param {(Integer)} count
+     * @param {Integer} count
      * The max number of files to return. If no files match the provided criteria then an empty array is returned.
      * Default is 1.
-     * @returns {(Array)}
+     * @returns {Array}
      * An array of files.
      * @Example
      * GetRandomFiles("C:\Users\ahk\Desktop")

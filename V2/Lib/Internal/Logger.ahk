@@ -6,13 +6,13 @@
 /**
  * @description
  * A data object class for Logger settings. This is used to configure the Logger class when initializing it with the {@link Logger.Init} method.
- * @property {(Boolean)} Enabled
+ * @property {Boolean} Enabled
  * Whether logging is enabled. If false, the Logger will not write any log entries and will ignore all calls to write to the log. This can be used to disable logging without having to change the log level or other settings.
- * @property {(String)} FolderPath
+ * @property {String} FolderPath
  * The path to the folder where log files will be stored.
- * @property {(String)} DateFormat
+ * @property {String} DateFormat
  * The format for dates in the log. This uses the same format specifiers as the {@link https://www.autohotkey.com/docs/v2/lib/FormatTime.htm|FormatTime} function.
- * @property {(String)} MinimumLogLevel
+ * @property {String} MinimumLogLevel
  * The minimum level of messages to log. The levels are (in order of severity): "TRACE", "DEBUG", "INFO", "WARN", "ERROR", "FATAL".
  * Any messages with a log level that has a numeric value less than the numeric value of the MinimumLogLevel will not be logged.
  */
@@ -33,10 +33,10 @@ class LoggerSettings {
  * If the log file already exists, it will be appended to. If it does not exist, it will be created.
  * If the class is not initialized, calls to write to the log will be ignored and no logging will occur. Any failures will happen silently.
  * See {@link LoggerSettings} for the settings that can be used to configure the Logger.
- * @property {(Boolean)} IsEnabled
+ * @property {Boolean} IsEnabled
  * Indicates whether logging is enabled.
  * Default = False
- * @property {(Map)} LogLevels
+ * @property {Map} LogLevels
  * A map of log levels to their corresponding numeric values for comparison. Higher numeric values indicate higher severity.
  * The levels are: "TRACE"=1, "DEBUG"=2, "INFO"=3, "WARN"=4, "ERROR"=5, "FATAL"=6, "OVER"=7.
  * OVER (short for "Override") is a special log level that is above all other levels and will always be logged regardless of the MinimumLogLevel setting.
@@ -127,9 +127,9 @@ class Logger {
     /**
      * @description `_WriteLine`
      * Static internal method to add a line to the log file. This is only used internally. For public use try {@link Logger.WriteLog}.
-     * @param {(String)} text
+     * @param {String} text
      * The text to add to the log file
-     * @param {(String)} level
+     * @param {String} level
      * The log level of the line to add.
      * Because this method writes directly to the log it will add lines even if the log level is below the MinimumLogLevel.
      * That is one reason why this should not be used publicly. Instead use `WriteLog`
@@ -146,9 +146,9 @@ class Logger {
     /**
      * @description `WriteLog`
      * Writes data to the log file.
-     * @param {(String)} text
+     * @param {String} text
      * The text to add to the log file
-     * @param {(String)} level
+     * @param {String} level
      * The log level of the line to add. If the log level is less than the MinimumLogLevel the call will be disregarded and nothing will be written to the log file.
      * If the logger is not enabled the call will be disregarded and nothing will be written to the log file.
      */
@@ -164,7 +164,7 @@ class Logger {
      * Writes data to the log file with an log level of "TRACE".
      * If this log level is less than the minimum log level the call will be disregarded and nothing will be written to the log.
      * If the logger is not enabled the call will be disregarded and nothing will be written to the log file.
-     * @param {(String)} text
+     * @param {String} text
      * The text to add to the log file
      */
     static WriteTrace(text) {
@@ -176,7 +176,7 @@ class Logger {
      * Writes data to the log file with an log level of "DEBUG".
      * If this log level is less than the minimum log level the call will be disregarded and nothing will be written to the log.
      * If the logger is not enabled the call will be disregarded and nothing will be written to the log file.
-     * @param {(String)} text
+     * @param {String} text
      * The text to add to the log file
      */
     static WriteDebug(text) {
@@ -188,7 +188,7 @@ class Logger {
      * Writes data to the log file with an log level of "INFO".
      * If this log level is less than the minimum log level the call will be disregarded and nothing will be written to the log.
      * If the logger is not enabled the call will be disregarded and nothing will be written to the log file.
-     * @param {(String)} text
+     * @param {String} text
      * The text to add to the log file
      */
     static WriteInfo(text) {
@@ -200,7 +200,7 @@ class Logger {
      * Writes data to the log file with an log level of "WARN".
      * If this log level is less than the minimum log level the call will be disregarded and nothing will be written to the log.
      * If the logger is not enabled the call will be disregarded and nothing will be written to the log file.
-     * @param {(String)} text
+     * @param {String} text
      * The text to add to the log file
      */
     static WriteWarn(text) {
@@ -212,7 +212,7 @@ class Logger {
      * Writes data to the log file with an log level of "ERROR".
      * If this log level is less than the minimum log level the call will be disregarded and nothing will be written to the log.
      * If the logger is not enabled the call will be disregarded and nothing will be written to the log file.
-     * @param {(String)} text
+     * @param {String} text
      * The text to add to the log file
      */
     static WriteError(text, e := "") {
@@ -224,7 +224,7 @@ class Logger {
      * Writes data to the log file with an log level of "FATAL".
      * If this log level is less than the minimum log level the call will be disregarded and nothing will be written to the log.
      * If the logger is not enabled the call will be disregarded and nothing will be written to the log file.
-     * @param {(String)} text
+     * @param {String} text
      * The text to add to the log file
      */
     static WriteFatal(text, e := "") {
@@ -239,7 +239,7 @@ class Logger {
      * @description `WriteOver`
      * Writes data to the log file with an log level of "OVER".
      * This log level is special and will always be written to the log as long as the logger is enabled.
-     * @param {(String)} text
+     * @param {String} text
      * The text to add to the log file
      */
     static WriteOver(text) {
@@ -249,7 +249,7 @@ class Logger {
     /**
      * @description `_WriteErrorDetail`
      * Internal static function that writes AutoHotkey errors (with all internal parts) to the log file.
-     * @param {(String)} text
+     * @param {String} text
      * The text to add to the log file
      */
     static _WriteErrorDetail(e) {

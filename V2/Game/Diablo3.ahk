@@ -33,12 +33,12 @@ HotIfWinActive() ; End HotIfWinActive for Diablo 3
 /**
  * @description `D3Skill()`
  * Toggles, enables or disables a specific skill in the game Diablo 3.
- * @param {(String)} key
+ * @param {String} key
  * The in game key assigned to the skill.
- * @param {(String)} mode
+ * @param {String} mode
  * The mode to use for the skill. Can be either `toggle`, `enable`, `disable`, or `disableAll`.
  * Modes are not case sensitive.
- * @param {(Number)} delay
+ * @param {Number} delay
  * The amount of time in milliseconds to wait between activations of the skill (when active).
 */
 D3Skill(mode, skill := "*", delay := 1000) {

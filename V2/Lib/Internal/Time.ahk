@@ -7,7 +7,7 @@
 class TimeSpan {
     /**
      * Initializes a new instance of the TimeSpan class.
-     * @param {(Number)} ms
+     * @param {Number} ms
      * The duration in milliseconds. Defaults to 0.
      */
     __New(ms := 0) {
@@ -16,59 +16,59 @@ class TimeSpan {
 
         /**
          * Gets or sets the value of the current TimeSpan expressed in whole and fractional milliseconds.
-         * @type {(Number)}
+         * @type {Number}
          */
         this.TotalMilliseconds := Integer(ms)
     }
 
     /**
      * Gets a TimeSpan that represents a zero time interval.
-     * @type {(TimeSpan)}
+     * @type {TimeSpan}
      */
     static Zero => TimeSpan(0)
 
     /**
      * Returns a TimeSpan that represents a specified number of milliseconds.
-     * @param {(Number)} ms
-     * @returns {(TimeSpan)}
+     * @param {Number} ms
+     * @returns {TimeSpan}
      */
     static FromMilliseconds(ms) => TimeSpan(ms)
 
     /**
      * Returns a TimeSpan that represents a specified number of seconds.
-     * @param {(Number)} Sec
-     * @returns {(TimeSpan)}
+     * @param {Number} Sec
+     * @returns {TimeSpan}
      */
     static FromSeconds(Sec) => TimeSpan(Sec * 1000)
 
     /**
      * Returns a TimeSpan that represents a specified number of minutes.
-     * @param {(Number)} Min
-     * @returns {(TimeSpan)}
+     * @param {Number} Min
+     * @returns {TimeSpan}
      */
     static FromMinutes(Min) => TimeSpan(Min * 60000)
 
     /**
      * Returns a TimeSpan that represents a specified number of hours.
-     * @param {(Number)} Hr
-     * @returns {(TimeSpan)}
+     * @param {Number} Hr
+     * @returns {TimeSpan}
      */
     static FromHours(Hr) => TimeSpan(Hr * 3600000)
 
     /**
      * Returns a TimeSpan that represents a specified number of days.
-     * @param {(Number)} Days
-     * @returns {(TimeSpan)}
+     * @param {Number} Days
+     * @returns {TimeSpan}
      */
     static FromDays(Days) => TimeSpan(Days * 86400000)
 
     /**
      * Calculates the duration between two YYYYMMDDHH24MISS timestamps (Date2 - Date1).
-     * @param {(String)} Date1
+     * @param {String} Date1
      * The start timestamp in YYYYMMDDHH24MISS format.
-     * @param {(String)} Date2
+     * @param {String} Date2
      * The end timestamp in YYYYMMDDHH24MISS format.
-     * @returns {(TimeSpan)}
+     * @returns {TimeSpan}
      */
     static Between(Date1, Date2) {
         return TimeSpan(DateDiff(Date2, Date1, "Seconds") * 1000)
@@ -77,9 +77,9 @@ class TimeSpan {
     /**
      * Parses a duration string into a TimeSpan instance.
      * Supported formats: "[-][d.|d ]hh:mm:ss[.fff]", "[-]mm:ss[.fff]", or "[-]ss[.fff]".
-     * @param {(String)} Str
+     * @param {String} Str
      * The string representation of the time interval.
-     * @returns {(TimeSpan)}
+     * @returns {TimeSpan}
      */
     static Parse(Str) {
         if !(Str is String)
@@ -128,11 +128,11 @@ class TimeSpan {
 
     /**
      * Attempts to parse a duration string without throwing an error.
-     * @param {(String)} Str
+     * @param {String} Str
      * The string to parse.
-     * @param {(VarRef)} Result
+     * @param {VarRef} Result
      * Receives the parsed TimeSpan if successful, or "" on failure.
-     * @returns {(Boolean)} True if parsing succeeded; otherwise, false.
+     * @returns {Boolean} True if parsing succeeded; otherwise, false.
      */
     static TryParse(Str, &Result) {
         try {
@@ -146,8 +146,8 @@ class TimeSpan {
 
     /**
      * Compares the current TimeSpan with another TimeSpan.
-     * @param {(TimeSpan)} Other
-     * @returns {(Number)} -1 if this < Other, 0 if equal, 1 if this > Other
+     * @param {TimeSpan} Other
+     * @returns {Number} -1 if this < Other, 0 if equal, 1 if this > Other
      */
     CompareTo(Other) {
         if !(Other is TimeSpan)
@@ -162,62 +162,62 @@ class TimeSpan {
 
     /**
      * Gets the value of the current TimeSpan expressed in whole and fractional seconds.
-     * @type {(Float)}
+     * @type {Float}
      */
     TotalSeconds => this.TotalMilliseconds / 1000
 
     /**
      * Gets the value of the current TimeSpan expressed in whole and fractional minutes.
-     * @type {(Float)}
+     * @type {Float}
      */
     TotalMinutes => this.TotalMilliseconds / 60000
 
     /**
      * Gets the value of the current TimeSpan expressed in whole and fractional hours.
-     * @type {(Float)}
+     * @type {Float}
      */
     TotalHours => this.TotalMilliseconds / 3600000
 
     /**
      * Gets the value of the current TimeSpan expressed in whole and fractional days.
-     * @type {(Float)}
+     * @type {Float}
      */
     TotalDays => this.TotalMilliseconds / 86400000
 
     /**
      * Gets the days component of the time interval (truncates toward zero).
-     * @type {(Integer)}
+     * @type {Integer}
      */
     Days => Integer(this.TotalMilliseconds / 86400000)
 
     /**
      * Gets the hours component (-23 to 23) of the time interval.
-     * @type {(Integer)}
+     * @type {Integer}
      */
     Hours => Mod(Integer(this.TotalMilliseconds / 3600000), 24)
 
     /**
      * Gets the minutes component (-59 to 59) of the time interval.
-     * @type {(Integer)}
+     * @type {Integer}
      */
     Minutes => Mod(Integer(this.TotalMilliseconds / 60000), 60)
 
     /**
      * Gets the seconds component (-59 to 59) of the time interval.
-     * @type {(Integer)}
+     * @type {Integer}
      */
     Seconds => Mod(Integer(this.TotalMilliseconds / 1000), 60)
 
     /**
      * Gets the milliseconds component (-999 to 999) of the time interval.
-     * @type {(Integer)}
+     * @type {Integer}
      */
     Milliseconds => Mod(Integer(this.TotalMilliseconds), 1000)
 
     /**
      * Returns a new TimeSpan whose value is the sum of this instance and OtherSpan.
-     * @param {(TimeSpan)} OtherSpan
-     * @returns {(TimeSpan)}
+     * @param {TimeSpan} OtherSpan
+     * @returns {TimeSpan}
      */
     Add(OtherSpan) {
         if !(OtherSpan is TimeSpan)
@@ -227,8 +227,8 @@ class TimeSpan {
 
     /**
      * Returns a new TimeSpan whose value is the difference between this instance and OtherSpan.
-     * @param {(TimeSpan)} OtherSpan
-     * @returns {(TimeSpan)}
+     * @param {TimeSpan} OtherSpan
+     * @returns {TimeSpan}
      */
     Subtract(OtherSpan) {
         if !(OtherSpan is TimeSpan)
@@ -238,8 +238,8 @@ class TimeSpan {
 
     /**
      * Returns a new TimeSpan whose value is multiplied by the specified factor.
-     * @param {(Number)} Factor
-     * @returns {(TimeSpan)}
+     * @param {Number} Factor
+     * @returns {TimeSpan}
      */
     Multiply(Factor) {
         if !IsNumber(Factor)
@@ -249,13 +249,13 @@ class TimeSpan {
 
     /**
      * Returns a new TimeSpan whose value is the negated value of this instance.
-     * @returns {(TimeSpan)}
+     * @returns {TimeSpan}
      */
     Negate() => TimeSpan(-this.TotalMilliseconds)
 
     /**
      * Returns a new TimeSpan whose value is the absolute value of this instance.
-     * @returns {(TimeSpan)}
+     * @returns {TimeSpan}
      */
     Duration() => TimeSpan(Abs(this.TotalMilliseconds))
 
@@ -263,9 +263,9 @@ class TimeSpan {
      * Converts the current TimeSpan to a string.
      * Defaults to "{:d}d {:02d}:{:02d}:{:02d}.{:03d}" when FormatStr is omitted.
      * Supports custom format tokens: d, hh/h, mm/MM/m/M, ss/s, fff/ff/f, and 'literal' text.
-     * @param {(String)} FormatStr
+     * @param {String} FormatStr
      * Optional format specifier (e.g., "hh:MM:ss.fff" or "d'd' hh:mm:ss").
-     * @returns {(String)}
+     * @returns {String}
      */
     ToString(FormatStr := "") {
         prefix := this.TotalMilliseconds < 0 ? "-" : ""

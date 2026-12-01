@@ -6,9 +6,9 @@
 /**
  * @description `Join()`
  * Joins the elements of an array into a string, separated by a specified delimiter.
- * @param {(String)} Delimiter
+ * @param {String} Delimiter
  * The string to use as a separator.
- * @returns {(String)}
+ * @returns {String}
  * The joined string.
  */
 Array_Join(this, Delimiter := ",") {
@@ -22,9 +22,9 @@ Array_Join(this, Delimiter := ",") {
 /**
  * @description `Includes()`
  * Checks if a value exists in an array.
- * @param {(String)} Value
+ * @param {String} Value
  * The value to search for.
- * @returns {(Boolean)}
+ * @returns {Boolean}
  * True if the value exists in the array, false otherwise.
  */
 Array_Includes(this, Value) {
@@ -39,7 +39,7 @@ Array_Includes(this, Value) {
 /**
  * @description `GetRandomItem()`
  * Returns a random item from the array.
- * @returns {(Any)}
+ * @returns {Any}
  * A random item from the array.
  */
 Array_GetRandomItem(this) {
@@ -55,9 +55,9 @@ Array_GetRandomItem(this) {
  * @description `GetRandomSample()`
  * Returns an array containing a randomly selected subset of the original array.
  * Order of the returned elements most likely will not match the original order.
- * @param {(Number)} Count
+ * @param {Number} Count
  * The number of items to select. If `Count` is greater than the length of the array, all items in the array will be returned.
- * @returns {(Array)}
+ * @returns {Array}
  * An array containing a randomly selected subset of the original array.
  */
 Array_GetRandomSample(this, count) {
@@ -81,7 +81,7 @@ Array_GetRandomSample(this, count) {
 /**
  * @description `Shuffle()`
  * Shuffles an array in place using the Fischer-Yates algorithm
- * @returns {(String)}
+ * @returns {String}
  * Always returns an empty string
  */
 Array_Shuffle(this) {
@@ -102,11 +102,11 @@ Array_Shuffle(this) {
 /**
  * @description `Swap()`
  * Swaps the specified elements of an array in place.
- * @param {(Number)} i
+ * @param {Number} i
  * The index of the first element to swap
- * @param {(Number)} j
+ * @param {Number} j
  * The index of the second element to swap
- * @returns {(String)}
+ * @returns {String}
  * Always returns an empty string
  */
 Array_Swap(this, i, j) {
@@ -123,7 +123,7 @@ Array_Swap(this, i, j) {
  * The property name (for objects) or key name (for Maps).
  * @param {Boolean} ascending
  * True for A-Z/0-9, False for Z-A/9-0.
- * @returns {(String)}
+ * @returns {String}
  * Always returns an empty string
  */
 ; TO DO: Generalize this so it can sort objects as well as simple ints and strings.

@@ -15,24 +15,24 @@ class image {
     /**
      * @description `Click`
      * Clicks on an image on the screen.
-     * @param {(Number)} x1
+     * @param {Number} x1
      * The x coordinate of the top left corner area to search for the image.
-     * @param {(Number)} y1
+     * @param {Number} y1
      * The y coordinate of the top left corner area to search for the image.
-     * @param {(Number)} x2
+     * @param {Number} x2
      * The x coordinate of the bottom right corner area to search for the image.
-     * @param {(Number)} y2
+     * @param {Number} y2
      * The y coordinate of the bottom right corner area to search for the image.
-     * @param {(String)} imagePath
+     * @param {String} imagePath
      * The path to the image to search for.
-     * @param {(Number)} delay
+     * @param {Number} delay
      * The delay in milliseconds to wait after clicking the image.
-     * @param {(Number)} maxTryCount
+     * @param {Number} maxTryCount
      * The number of times to attempt to find the image before giving up.
      * Default = 1
-     * @param {(Boolean)} mustFind
+     * @param {Boolean} mustFind
      * Whether to throw an error if the image is not found.
-     * @return {(Object)}
+     * @return {Object}
      * An object containing a boolean success property and the x and y coordinates of the image if found.
      */
     static Click(x1, y1, x2, y2, imagePath, delay := 100, maxTryCount := 1, mustFind := false) {
@@ -48,22 +48,22 @@ class image {
     /**
      * @description `Find`
      * Finds an image on the screen.
-     * @param {(Number)} x1
+     * @param {Number} x1
      * The x coordinate of the top left corner area to search for the image.
-     * @param {(Number)} y1
+     * @param {Number} y1
      * The y coordinate of the top left corner area to search for the image.
-     * @param {(Number)} x2
+     * @param {Number} x2
      * The x coordinate of the bottom right corner area to search for the image.
-     * @param {(Number)} y2
+     * @param {Number} y2
      * The y coordinate of the bottom right corner area to search for the image.
-     * @param {(String)} imagePath
+     * @param {String} imagePath
      * The path to the image to search for.
-     * @param {(Number)} maxTryCount
+     * @param {Number} maxTryCount
      * The maximum number of times to attempt to find the image before giving up.
      * Default = 1
-     * @param {(Boolean)} mustFind
+     * @param {Boolean} mustFind
      * Whether to throw an error if the image is not found.
-     * @return {(Object)}
+     * @return {Object}
      * An object containing a boolean success property and the x and y coordinates of the image if found.
      */
     static Find(x1, y1, x2, y2, imagePath, maxTryCount := 1, mustFind := false) {

@@ -20,7 +20,7 @@ class Timers {
 
     /**
      * Sleeps for the specified duration represented by a TimeSpan object.
-     * @param {(TimeSpan)} Duration
+     * @param {TimeSpan} Duration
      * The duration to sleep.
      */
     static SleepTimeSpan(Duration) {
@@ -32,27 +32,27 @@ class Timers {
 
     /**
      * Displays a countdown timer inside a ToolTip.
-     * @param {(TimeSpan)} Duration
+     * @param {TimeSpan} Duration
      * Total duration of the countdown as a TimeSpan.
-     * @param {(String)} Message
+     * @param {String} Message
      * Optional text to display alongside the timer. Default is "Time remaining: {}".
      * Make sure to include `{}` in the message where you want the remaining time to be displayed.
-     * @param {(TimeSpan)} UpdateFrequency
-     * The frequency at which the tooltip should be updated. Default is 1 second (1000ms).
-     * @param {(Number)} ToolTip_x
+     * @param {TimeSpan} UpdateFrequency
+     * The frequency at which the tooltip should be updated. Default is 1 second (100ms).
+     * @param {Number} ToolTip_x
      * The X-coordinate for the tooltip position. Default is 0.
-     * @param {(Number)} ToolTip_y
+     * @param {Number} ToolTip_y
      * The Y-coordinate for the tooltip position. Default is 0.
-     * @param {(Function)} Callback
+     * @param {Function} Callback
      * A function to call when the countdown reaches zero.
-     * @param {(Number)} WhichToolTip
+     * @param {Number} WhichToolTip
      * The specific tooltip number to display. Default is 1. Max value is 20,
      * If you are using two or more tooltips, make sure to assign different numbers to each.
      */
     static TooltipCountdown(
             Duration,
             Message := "Time remaining: {}",
-            UpdateFrequency := TimeSpan.FromMilliseconds(1000),
+            UpdateFrequency := TimeSpan.FromMilliseconds(100),
             Wait := false,
             Callback := (*) => "",
             ToolTip_x := 0,
@@ -103,24 +103,23 @@ class Timers {
 
     /**
      * Toggles a repeating timer on or off by name, or runs a one-shot timer if RepeatInterval is negative.
-     * @param {(Function)} Function
+     * @param {Function} Function
      * Callable object (Func, Closure, BoundFunc, or object with Call).
-     * @param {(String)} Name
+     * @param {String} Name
      * Unique identifier for tracking and toggling the timer.
-     * @param {(TimeSpan)} RepeatInterval
+     * @param {TimeSpan} RepeatInterval
      * Repetition interval as a TimeSpan. Positive repeats every interval; negative runs once after a delay of the absolute value of the interval.
-     * Default is 1000ms.
-     * @param {(TimeSpan)} Duration
+     * @param {TimeSpan} Duration
      * Optional maximum runtime as a TimeSpan. Automatically toggles when reached.
      * If omitted or TimeSpan.FromMilliseconds(0), the timer will run indefinitely until manually toggled.
-     * @param {(Boolean)} Wait
+     * @param {Boolean} Wait
      * If true, holds execution until the duration expires or the timer is manually toggled.
-     * @param {(Boolean)} ShowTooltip
+     * @param {Boolean} ShowTooltip
      * If false, omit this timer from the status tooltip. Default is true.
      * The setting applies when starting a timer; stopping it uses the original setting.
      * Example: Timers.ToggleFunc(MyFunction, "My timer", , , , false)
      */
-    static ToggleFunc(Function, Name, RepeatInterval := TimeSpan.FromMilliseconds(1000), Duration := TimeSpan.FromMilliseconds(0), Wait := false, ShowTooltip := true) {
+    static ToggleFunc(Function, Name, RepeatInterval, Duration := TimeSpan.FromMilliseconds(0), Wait := false, ShowTooltip := true) {
         if !HasMethod(Function, "Call")
             throw TypeError("Expected a callable object for 'Function'", -1, Function)
         if !(Name is String)
@@ -192,7 +191,7 @@ class Timers {
 
     /**
      * Returns a Map of names and types for all currently active timers.
-     * @returns {(Map)}
+     * @returns {Map}
      * Map of active timer names to their types ("Active", "ActiveStop").
      */
     static ListAll() {
@@ -208,7 +207,7 @@ class Timers {
 
     /**
      * Stops a specific timer by name.
-     * @param {(String)} Name
+     * @param {String} Name
      * The name of the timer to stop.
      */
     static _StopTimer(Name) {

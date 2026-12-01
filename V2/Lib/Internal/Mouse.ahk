@@ -10,13 +10,13 @@ class Mouse {
     /**
      * @description `ClickWait()`
      * Moves the mouse, clicks x times and waits for the specified amount of time.
-     * @param {(Number)} X
+     * @param {Number} X
      * The x-coordinate to move the mouse to.
-     * @param {(Number)} Y
+     * @param {Number} Y
      * The y-coordinate to move the mouse to.
-     * @param {(Number)} ClickCount
+     * @param {Number} ClickCount
      * The number of clicks to perform. 0 will move the mouse without clicking.
-     * @param {(TimeSpan)} Wait
+     * @param {TimeSpan} Wait
      * The time to wait after performing the clicks, as a TimeSpan object. Must be at least 25ms.
      */
     static ClickWait(X, Y, ClickCount, Wait, Options := "") {
@@ -39,17 +39,17 @@ class Mouse {
     /**
      * @description `_FastClick()`
      * Internal method for performing fast clicks. Not intended to be called directly. Use `ToggleFastClick()` instead.
-     * @param {(TimeSpan)} Wait
+     * @param {TimeSpan} Wait
      * The time to wait after performing the click, as a TimeSpan object. Must be at least 25ms. Default is 100ms.
-     * @param {(Boolean)} DisableOnMove
+     * @param {Boolean} DisableOnMove
      * Whether to disable fast clicking when the mouse is moved.
-     * @param {(Number)} AllowedPositionVariance
+     * @param {Number} AllowedPositionVariance
      * The allowed variance in position (by pixels) for the cursor before terminating the process. Only used when DisableOnMove is set to true.
-     * @param {(Number)} StartX
+     * @param {Number} StartX
      * The initial x-coordinate of the mouse.
-     * @param {(Number)} StartY
+     * @param {Number} StartY
      * The initial y-coordinate of the mouse.
-     * @param {(String)} Window
+     * @param {String} Window
      * The window to check before clicking. If window is not active, the process will be terminated.
      */
     static _FastClick(Wait, DisableOnMove, AllowedPositionVariance, StartX, StartY, Window) {
@@ -83,13 +83,13 @@ class Mouse {
     /**
      * @description `ToggleFastClick()`
      * Toggles fast clicking on or off.
-     * @param {(TimeSpan)} Wait
+     * @param {TimeSpan} Wait
      * The delay between clicks, as a TimeSpan object.
      * Default is 100ms (as a TimeSpan object). Must be at least 25ms.
-     * @param {(Boolean)} DisableOnMove
+     * @param {Boolean} DisableOnMove
      * Whether to disable fast clicking when the mouse is moved.
      * Default is false.
-     * @param {(Number)} AllowedPositionVariance
+     * @param {Number} AllowedPositionVariance
      * The allowed variance in position (by pixels) for the cursor before terminating the process. Only used when disableOnMove is set to true.
      * Default is 100 pixels.
      */

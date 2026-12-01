@@ -1,7 +1,7 @@
 ﻿/**
  * @class Diablo
  * This class is responsible for auto-casting skills in the Diablo series of games.
- * @param {(String)} window
+ * @param {String} window
  * The name of the game window. Use Window Spy to find.
  */
 class Diablo {
@@ -13,7 +13,7 @@ class Diablo {
     /**
      * @description `DisableAll`
      * Disables automation for all skills.
-     * @returns {(String)}
+     * @returns {String}
      * Always returns an empty string.
      */
     DisableAll() {
@@ -25,11 +25,11 @@ class Diablo {
     /**
      * @description `GetSkill`
      * Gets a skill from the skill map. If the skill is not found it is initialized.
-     * @param {(String)} key
+     * @param {String} key
      * The key of the skill to get.
-     * @param {(String)} preReqKey
+     * @param {String} preReqKey
      * The key of the skill that must be active before the requested skill can be activated.
-     * @returns {(DiabloSkill)}
+     * @returns {DiabloSkill}
      * The requested skill.
      */
     GetSkill(key, preReqKey:="") {
@@ -45,11 +45,11 @@ class Diablo {
 /**
  * @class DiabloSkill
  * This class represents a skill in the Diablo series of games.
- * @param {(String)} key
+ * @param {String} key
  * The key of the skill to activate.
- * @param {(String)} window
+ * @param {String} window
  * The name of the game window. Use Window Spy to find.
- * @param {(String)} preReqKey
+ * @param {String} preReqKey
  * The key of the skill that must be active before the requested skill can be activated.
  */
 class DiabloSkill {
@@ -65,9 +65,9 @@ class DiabloSkill {
     /**
      * @description `Toggle`
      * Toggles skill automation between active and inactive.
-     * @param {(Number)} freq
+     * @param {Number} freq
      * The frequency in milliseconds between activations in milliseconds.
-     * @returns {(String)}
+     * @returns {String}
      * Always returns an empty string.
      */
     Toggle(freq) {
@@ -77,9 +77,9 @@ class DiabloSkill {
     /**
      * @description `Enable`
      * Enables automation for the skill.
-     * @param {(Number)} freq
+     * @param {Number} freq
      * The frequency in milliseconds between activations in milliseconds.
-     * @returns {(String)}
+     * @returns {String}
      * Always returns an empty string.
      */
     Enable(freq := "") {
@@ -101,7 +101,7 @@ class DiabloSkill {
     /**
      * @description `Disable`
      * Disables automation for the skill.
-     * @returns {(String)}
+     * @returns {String}
      * Always returns an empty string.
      */
     Disable() {
@@ -118,7 +118,7 @@ class DiabloSkill {
      * @description `UseSkill`
      * Uses the skill. Presses the button in the active window.
      * If the game windows is not active or the prerequisite key is not pressed the skill will not be used.
-     * @returns {(String)}
+     * @returns {String}
      * Always returns an empty string.
      */
     UseSkill() {
