@@ -26,7 +26,6 @@ F5::Reload() ; Stop all automation
 
 ; Functions
 /**
- * @description `RunRockyIdle`
  * Runs the Rocky Idle automation with the specified tasks.
  * @param {Array} taskList
  * The list of tasks to run.
@@ -63,7 +62,6 @@ class RockyIdle {
     }
 
     /**
-     * @description `Run`
      * Runs the Rocky Idle automation with the specified tasks.
      * @param {Array} taskList
      * The list of tasks to run.
@@ -95,7 +93,6 @@ class RockyIdle {
     }
 
     /**
-     * @description `DisplayToolTip`
      * Displays a tooltip with the current status of the automation.
      * @param {String} Status
      * The current status of the automation.
@@ -106,7 +103,6 @@ class RockyIdle {
     }
 
     /**
-     * @description `HideToolTip`
      * Hides the tooltip.
      * @returns {String}
      * Always returns an empty string.
@@ -117,7 +113,6 @@ class RockyIdle {
 
     ;#region Farming
     /**
-     * @description `RunFarm`
      * Runs the farming automation.
      * @returns {String}
      * Always returns an empty string.
@@ -140,7 +135,6 @@ class RockyIdle {
     }
 
     /**
-     * @description `CheckForAvailableHarvest`
      * Checks if there are any available harvests.
      * @returns {Boolean}
      * Returns true if there are available harvests, false otherwise.
@@ -151,7 +145,6 @@ class RockyIdle {
     }
 
     /**
-     * @description `CycleFarm`
      * Cycles the farm by harvesting and replanting.
      * @returns {String}
      * Always returns an empty string.
@@ -163,7 +156,6 @@ class RockyIdle {
     }
 
     /**
-     * @description `HarvestFromSideBar`
      * Harvests all available harvests from the side bar.
      * @returns {String}
      * Always returns an empty string.
@@ -177,7 +169,6 @@ class RockyIdle {
     }
 
     /**
-     * @description `PlantFarm`
      * Plants the specified types of farm.
      * @param {Array} types
      * The types of farm to plant. Allowed values are "Bush" and "Tree".
@@ -195,7 +186,6 @@ class RockyIdle {
     }
 
     /**
-     * @description `CheckInactiveFarm`
      * Checks the sidebar for any inactive farming types.
      * @returns {Array}
      * Returns an array of inactive farming types. If no inactive types are found, an empty array is returned.
@@ -218,7 +208,6 @@ class RockyIdle {
     }
 
     /**
-     * @description `GoToFarmingPage`
      * Goes to the farming page.
      * @param {String} type
      * The type of farming to access. If not specified, the default farming page is accessed.
@@ -241,7 +230,6 @@ class RockyIdle {
     }
 
     /**
-     * @description `PlantBushes`
      * Plants bushes. The planted bushes are randomly selected from a list of active bushes.
      * @returns {String}
      * Always returns an empty string.
@@ -264,7 +252,6 @@ class RockyIdle {
     }
 
     /**
-     * @description `PlantTrees`
      * Plants trees. The planted trees are randomly selected from a list of active trees.
      * @returns {String}
      * Always returns an empty string.
@@ -289,7 +276,6 @@ class RockyIdle {
 
     ;#region Slayer
     /**
-     * @description `RunSlayer`
      * Runs the slayer automation.
      * @returns {String}
      * Always returns an empty string.
@@ -309,7 +295,6 @@ class RockyIdle {
     }
 
     /**
-     * @description `CheckSlayerActive`
      * Checks if there is an active slayer task.
      * @returns {Boolean}
      * Returns true if an active slayer task is found, false otherwise.
@@ -328,7 +313,6 @@ class RockyIdle {
     }
 
     /**
-     * @description `CheckForStaleSlayerTask`
      * Checks if there is a stale slayer task. A task is considered stale if it has been running for longer than the timeout.
      * @returns {String}
      * Always returns an empty string.
@@ -355,7 +339,6 @@ class RockyIdle {
     }
 
     /**
-     * @description `GetNewSlayerTask`
      * Gets a new slayer task.
      * @returns {String}
      * Always returns an empty string.
@@ -375,7 +358,6 @@ class RockyIdle {
     }
 
     /**
-     * @description `GoToMonsterPage`
      * Goes to the monster page.
      * @returns {String}
      * Always returns an empty string.
@@ -387,7 +369,6 @@ class RockyIdle {
     }
 
     /**
-     * @description `GoToSlayerPage`
      * Goes to the slayer page.
      * @returns {String}
      * Always returns an empty string.
@@ -399,7 +380,6 @@ class RockyIdle {
     }
 
     /**
-     * @description `StartCombat`
      * Starts combat.
      * @returns {Boolean}
      * Returns true if combat is started, false otherwise.
@@ -413,7 +393,6 @@ class RockyIdle {
     }
 
     /**
-     * @description `StartSlayerTaskCombat`
      * Starts the slayer task combat.
      * @returns {String}
      * Always returns an empty string.
@@ -428,7 +407,6 @@ class RockyIdle {
     }
 
     /**
-     * @description `AccessSlayerTaskMinionList`
      * Accesses the slayer task minion list.
      * @returns {String}
      * Always returns an empty string.
@@ -447,7 +425,6 @@ class RockyIdle {
 
     ;#region Boosts
     /**
-     * @description `ActivateSkillBoost`
      * Activates the skill boost.
      * @returns {String}
      * Always returns an empty string.
@@ -458,7 +435,6 @@ class RockyIdle {
     }
 
     /**
-     * @description `ActivateCombatBoost`
      * Activates the combat boost.
      * @returns {String}
      * Always returns an empty string.
@@ -469,7 +445,6 @@ class RockyIdle {
     }
 
     /**
-     * @description `ActivateBoosts`
      * Activates both the skill and combat boosts.
      * @returns {String}
      * Always returns an empty string.
@@ -483,7 +458,6 @@ class RockyIdle {
     ;#endregion
 
     /**
-     * @description `Dispose`
      * Disposes of the Rocky Idle automation.
      * @returns {String}
      * Always returns an empty string.

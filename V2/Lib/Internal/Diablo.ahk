@@ -11,7 +11,6 @@ class Diablo {
     }
 
     /**
-     * @description `DisableAll`
      * Disables automation for all skills.
      * @returns {String}
      * Always returns an empty string.
@@ -23,7 +22,6 @@ class Diablo {
     }
 
     /**
-     * @description `GetSkill`
      * Gets a skill from the skill map. If the skill is not found it is initialized.
      * @param {String} key
      * The key of the skill to get.
@@ -63,7 +61,6 @@ class DiabloSkill {
     }
 
     /**
-     * @description `Toggle`
      * Toggles skill automation between active and inactive.
      * @param {Number} freq
      * The frequency in milliseconds between activations in milliseconds.
@@ -75,7 +72,6 @@ class DiabloSkill {
     }
 
     /**
-     * @description `Enable`
      * Enables automation for the skill.
      * @param {Number} freq
      * The frequency in milliseconds between activations in milliseconds.
@@ -99,7 +95,6 @@ class DiabloSkill {
     }
 
     /**
-     * @description `Disable`
      * Disables automation for the skill.
      * @returns {String}
      * Always returns an empty string.
@@ -115,7 +110,6 @@ class DiabloSkill {
     }
 
     /**
-     * @description `UseSkill`
      * Uses the skill. Presses the button in the active window.
      * If the game windows is not active or the prerequisite key is not pressed the skill will not be used.
      * @returns {String}

@@ -8,7 +8,6 @@
 
 class Mouse {
     /**
-     * @description `ClickWait()`
      * Moves the mouse, clicks x times and waits for the specified amount of time.
      * @param {Number} X
      * The x-coordinate to move the mouse to.
@@ -37,7 +36,6 @@ class Mouse {
     }
 
     /**
-     * @description `_FastClick()`
      * Internal method for performing fast clicks. Not intended to be called directly. Use `ToggleFastClick()` instead.
      * @param {TimeSpan} Wait
      * The time to wait after performing the click, as a TimeSpan object. Must be at least 25ms. Default is 100ms.
@@ -81,7 +79,6 @@ class Mouse {
     }
 
     /**
-     * @description `ToggleFastClick()`
      * Toggles fast clicking on or off.
      * @param {TimeSpan} Wait
      * The delay between clicks, as a TimeSpan object.

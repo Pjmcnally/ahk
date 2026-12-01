@@ -4,7 +4,6 @@
 ; TODO: Review this for any ideas to implement: https://www.autohotkey.com/boards/viewtopic.php?t=59127
 
 /**
- * @description
  * A data object class for Logger settings. This is used to configure the Logger class when initializing it with the {@link Logger.Init} method.
  * @property {Boolean} Enabled
  * Whether logging is enabled. If false, the Logger will not write any log entries and will ignore all calls to write to the log. This can be used to disable logging without having to change the log level or other settings.
@@ -26,7 +25,6 @@ class LoggerSettings {
 }
 
 /**
- * @description
  * A static class for writing to a log file.
  * This class is static and should not be instantiated. All methods and properties are static and can be accessed directly from the class.
  * This class does need to be initialized with the {@link Logger.Init} method before it can be used. This will setup the log file and folder based on the provided settings.
@@ -63,7 +61,6 @@ class Logger {
     }
 
     /**
-     * @description `Init()`
      * Static method to initialize the logger with the specified settings. See {@link LoggerSettings} for the settings that can be used to configure the Logger.
      * @param {LoggerSettings} settings
      * The settings for the logger.
@@ -80,7 +77,6 @@ class Logger {
     }
 
     /**
-     * @description `_ReadSettings()`
      * Static internal method to read the settings for the logger. See {@link LoggerSettings} for the settings that can be used to configure the Logger.
      * @param {LoggerSettings} settings
      * The settings for the logger.
@@ -94,7 +90,6 @@ class Logger {
     }
 
     /**
-     * @description `_CreateLogFile`
      * Static internal method to create a new log file and any required directories for the provided path. If the log file already exists new data will be appended.
      */
     static _CreateLogFile() {
@@ -111,7 +106,6 @@ class Logger {
     }
 
     /**
-     * @description `_RollLogFile`
      * Static internal method to roll over log file in the date has changed since the last entry.
      */
     static _RollLogFile() {
@@ -125,7 +119,6 @@ class Logger {
     }
 
     /**
-     * @description `_WriteLine`
      * Static internal method to add a line to the log file. This is only used internally. For public use try {@link Logger.WriteLog}.
      * @param {String} text
      * The text to add to the log file
@@ -144,7 +137,6 @@ class Logger {
     }
 
     /**
-     * @description `WriteLog`
      * Writes data to the log file.
      * @param {String} text
      * The text to add to the log file
@@ -160,7 +152,6 @@ class Logger {
     }
 
     /**
-     * @description `WriteTrace`
      * Writes data to the log file with an log level of "TRACE".
      * If this log level is less than the minimum log level the call will be disregarded and nothing will be written to the log.
      * If the logger is not enabled the call will be disregarded and nothing will be written to the log file.
@@ -172,7 +163,6 @@ class Logger {
     }
 
     /**
-     * @description `WriteDebug`
      * Writes data to the log file with an log level of "DEBUG".
      * If this log level is less than the minimum log level the call will be disregarded and nothing will be written to the log.
      * If the logger is not enabled the call will be disregarded and nothing will be written to the log file.
@@ -184,7 +174,6 @@ class Logger {
     }
 
     /**
-     * @description `WriteInfo`
      * Writes data to the log file with an log level of "INFO".
      * If this log level is less than the minimum log level the call will be disregarded and nothing will be written to the log.
      * If the logger is not enabled the call will be disregarded and nothing will be written to the log file.
@@ -196,7 +185,6 @@ class Logger {
     }
 
     /**
-     * @description `WriteWarn`
      * Writes data to the log file with an log level of "WARN".
      * If this log level is less than the minimum log level the call will be disregarded and nothing will be written to the log.
      * If the logger is not enabled the call will be disregarded and nothing will be written to the log file.
@@ -208,7 +196,6 @@ class Logger {
     }
 
     /**
-     * @description `WriteError`
      * Writes data to the log file with an log level of "ERROR".
      * If this log level is less than the minimum log level the call will be disregarded and nothing will be written to the log.
      * If the logger is not enabled the call will be disregarded and nothing will be written to the log file.
@@ -220,7 +207,6 @@ class Logger {
     }
 
     /**
-     * @description `WriteFatal`
      * Writes data to the log file with an log level of "FATAL".
      * If this log level is less than the minimum log level the call will be disregarded and nothing will be written to the log.
      * If the logger is not enabled the call will be disregarded and nothing will be written to the log file.
@@ -236,7 +222,6 @@ class Logger {
     }
 
     /**
-     * @description `WriteOver`
      * Writes data to the log file with an log level of "OVER".
      * This log level is special and will always be written to the log as long as the logger is enabled.
      * @param {String} text
@@ -247,7 +232,6 @@ class Logger {
     }
 
     /**
-     * @description `_WriteErrorDetail`
      * Internal static function that writes AutoHotkey errors (with all internal parts) to the log file.
      * @param {String} text
      * The text to add to the log file
@@ -268,7 +252,6 @@ class Logger {
     }
 
     /**
-     * @description `Cleanup`
      * Static method to release the file handler from the logger class. This is typically called as a Callback to the OnExit function.
      */
     static Cleanup(*) {

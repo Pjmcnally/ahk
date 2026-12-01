@@ -8,7 +8,6 @@
 
 class Keyboard {
     /**
-     * @description `SendWait()`
      * Transmits keystrokes to the system using defined SendMode (SendInput by default).
      * Keys can either be transmitted in normal or literal mode.
      * @param {String} Keys

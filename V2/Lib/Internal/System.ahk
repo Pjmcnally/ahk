@@ -5,7 +5,7 @@ class System {
     static DownloadsPath => RegRead("HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\Shell Folders", "{374DE290-123F-4565-9164-39C4925E467B}")
 
     /**
-     * @description `GetRandomFile()` Gets the path to a random file from a specified directory
+     * Gets the path to a random file from a specified directory
      * @param {String} directoryPath The path to the folder containing files
      * @param {String} nameFilter The file name filter use to search for files in the folder. Default is "*" (all).
      * @param {String} extension The extension of files to include in the search. Default is "*" (all).
@@ -25,7 +25,7 @@ class System {
     }
 
     /**
-     * @description `GetRandomFiles()` Gets an array of random files from a folder.
+     * Gets an array of random files from a folder.
      * @param {String} directoryPath The path to the folder containing files
      * @param {String} nameFilter The file name filter use to search for files in the folder. Default is "*" (all).
      * @param {String} extension The extension of files to include in the search. Default is "*" (all).

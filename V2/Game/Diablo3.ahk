@@ -31,7 +31,6 @@ HotIfWinActive() ; End HotIfWinActive for Diablo 3
 
 ; Functions
 /**
- * @description `D3Skill()`
  * Toggles, enables or disables a specific skill in the game Diablo 3.
  * @param {String} key
  * The in game key assigned to the skill.

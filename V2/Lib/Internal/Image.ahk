@@ -7,13 +7,11 @@
 #Include "Keyboard.ahk"
 
 /**
- * @description
  * A class for searching for images on the screen.
  * This class is static and should not be instantiated. All methods and properties are static and can be accessed directly from the class.
  */
 class image {
     /**
-     * @description `Click`
      * Clicks on an image on the screen.
      * @param {Number} x1
      * The x coordinate of the top left corner area to search for the image.
@@ -46,7 +44,6 @@ class image {
     }
 
     /**
-     * @description `Find`
      * Finds an image on the screen.
      * @param {Number} x1
      * The x coordinate of the top left corner area to search for the image.

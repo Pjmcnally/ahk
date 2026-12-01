@@ -4,7 +4,6 @@
 ; Array.ahk - Extension methods for Array objects
 
 /**
- * @description `Join()`
  * Joins the elements of an array into a string, separated by a specified delimiter.
  * @param {String} Delimiter
  * The string to use as a separator.
@@ -20,7 +19,6 @@ Array_Join(this, Delimiter := ",") {
 }
 
 /**
- * @description `Includes()`
  * Checks if a value exists in an array.
  * @param {String} Value
  * The value to search for.
@@ -37,7 +35,6 @@ Array_Includes(this, Value) {
 }
 
 /**
- * @description `GetRandomItem()`
  * Returns a random item from the array.
  * @returns {Any}
  * A random item from the array.
@@ -52,7 +49,6 @@ Array_GetRandomItem(this) {
 }
 
 /**
- * @description `GetRandomSample()`
  * Returns an array containing a randomly selected subset of the original array.
  * Order of the returned elements most likely will not match the original order.
  * @param {Number} Count
@@ -79,7 +75,6 @@ Array_GetRandomSample(this, count) {
 }
 
 /**
- * @description `Shuffle()`
  * Shuffles an array in place using the Fischer-Yates algorithm
  * @returns {String}
  * Always returns an empty string
@@ -100,7 +95,6 @@ Array_Shuffle(this) {
 }
 
 /**
- * @description `Swap()`
  * Swaps the specified elements of an array in place.
  * @param {Number} i
  * The index of the first element to swap

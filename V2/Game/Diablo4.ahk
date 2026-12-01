@@ -34,7 +34,6 @@ Space::D4Skill("Toggle", "{Space}", 250)    ; Space (evade)
 
 ; Functions
 /**
- * @description `D3Skill()`
  * Toggles, enables or disables a specific skill in the game Diablo 4.
  * @param {String} key
  * The in game key assigned to the skill.
