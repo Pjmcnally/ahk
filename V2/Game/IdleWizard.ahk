@@ -128,7 +128,6 @@ class IdleWizard {
      * @param {Number} DurationMult The new duration multiplier. Must be positive.
      */
     static UpdateDurationMult(DurationMult) {
-        Validate.RequireType(DurationMult, Number, "DurationMult")
         Validate.RequireNumberPositive(DurationMult, "DurationMult")
 
         this.DurationMult := DurationMult
@@ -335,7 +334,6 @@ static RunWithAutoBuy(Duration, Message) {
     static ExecutePlan(Class, PlanName, DurationMult, RunUnattended, LoopPlan := true) {
         Validate.RequireType(Class, String, "Class")
         Validate.RequireType(PlanName, String, "PlanName")
-        Validate.RequireType(DurationMult, Number, "DurationMult")
         Validate.RequireNumberNonNegative(DurationMult, "DurationMult")
         Validate.RequireBoolean(RunUnattended, "RunUnattended")
         Validate.RequireBoolean(LoopPlan, "LoopPlan")

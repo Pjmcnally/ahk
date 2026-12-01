@@ -59,7 +59,7 @@ class Timers {
         Validate.RequireType(Duration, TimeSpan, "Duration")
         Validate.RequireTypeOrCallable(Message, String, "Message")
         Validate.RequireType(UpdateFrequency, TimeSpan, "UpdateFrequency")
-        Validate.RequireNumericGreaterThan(UpdateFrequency.TotalMilliseconds, 25, "UpdateFrequency")
+        Validate.RequireNumberGreaterThan(UpdateFrequency.TotalMilliseconds, 25, "UpdateFrequency")
         Validate.RequireBoolean(Wait, "Wait")
         Validate.RequireCallable(Callback, "Callback")
         Validate.RequireType(ToolTip_x, Integer, "ToolTip_x")
@@ -67,7 +67,7 @@ class Timers {
         Validate.RequireType(WhichToolTip, Integer, "WhichToolTip")
         Validate.RequireCallable(CancelCheck, "CancelCheck")
         Validate.RequireCallable(PauseCheck, "PauseCheck")
-        Validate.RequireNumericRange(WhichToolTip, 1, 20, "WhichToolTip")
+        Validate.RequireNumberRange(WhichToolTip, 1, 20, "WhichToolTip")
 
         endTime := A_TickCount + Duration.TotalMilliseconds
         lastTick := A_TickCount
@@ -135,9 +135,9 @@ class Timers {
         Validate.RequireCallable(Function, "Function")
         Validate.RequireType(Name, String, "Name")
         Validate.RequireType(RepeatInterval, TimeSpan, "RepeatInterval")
-        Validate.RequireNonZero(RepeatInterval.TotalMilliseconds, "RepeatInterval")
+        Validate.RequireNumberNonZero(RepeatInterval.TotalMilliseconds, "RepeatInterval")
         Validate.RequireType(Duration, TimeSpan, "Duration")
-        Validate.RequireNonNegativeNumber(Duration.TotalMilliseconds, "Duration")
+        Validate.RequireNumberNonNegative(Duration.TotalMilliseconds, "Duration")
         Validate.RequireBoolean(Wait, "Wait")
         Validate.RequireBoolean(ShowTooltip, "ShowTooltip")
 
