@@ -10,7 +10,7 @@ class Validate {
      */
     static RequireBoolean(Value, Name) {
         if !(Value is Integer) || !(Value = 0 || Value = 1)
-            throw TypeError("Expected a Boolean value for '" . Name "'", -1, Value)
+            throw TypeError("Expected a Boolean value for '" . Name . "'", -1, Value)
     }
 
     /**

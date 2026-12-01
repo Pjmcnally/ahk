@@ -5,6 +5,7 @@
 #Include "%A_LineFile%\..\"
 #Include "Time.ahk"
 #include "Timers.ahk"
+#include "Validate.ahk"
 
 class Mouse {
     /**
@@ -76,7 +77,7 @@ class Mouse {
     static ToggleFastClick(Wait := TimeSpan.FromMilliseconds(100), DisableOnMove := false, AllowedPositionVariance := 100) {
         ; Create static variables to track state and timer
         static active
-        static FastClickTimer
+        static fastClickTimer
         static minClickDelay := TimeSpan.FromMilliseconds(25)
 
         ; Validate input types and values
@@ -102,9 +103,9 @@ class Mouse {
             Click() ; Click immediately on activation to avoid initial delay
             MouseGetPos(&startX, &startY, &window)
             fastClickTimer := ObjBindMethod(this, "_FastClick", Wait, DisableOnMove, AllowedPositionVariance, startX, startY, window)
-            Timers.SetTimer(fastClickTimer, Wait.TotalMilliseconds)
+            SetTimer(fastClickTimer, Wait.TotalMilliseconds)
         } else {
-            Timers.SetTimer(fastClickTimer, 0)
+            SetTimer(fastClickTimer, 0)
             ToolTip()
         }
     }

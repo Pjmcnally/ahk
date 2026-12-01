@@ -328,14 +328,14 @@ static RunWithAutoBuy(Duration, Message) {
      * @param {String} PlanName The name of the plan to execute.
      * @param {Number} DurationMult Multiplier for the duration of each step in the plan.
      * @param {Boolean} RunUnattended Whether to run unattended.
-     * @param {Boolean} [LoopPlan] Whether to loop the plan. Default is true.
+     * @param {Boolean} [Repeat] Whether to repeat the plan after it completes. Default is true.
      */
-    static ExecutePlan(Class, PlanName, DurationMult, RunUnattended, LoopPlan := true) {
+    static ExecutePlan(Class, PlanName, DurationMult, RunUnattended, Repeat := true) {
         Validate.RequireString(Class, "Class")
         Validate.RequireString(PlanName, "PlanName")
         Validate.RequireNumberNonNegative(DurationMult, "DurationMult")
         Validate.RequireBoolean(RunUnattended, "RunUnattended")
-        Validate.RequireBoolean(LoopPlan, "LoopPlan")
+        Validate.RequireBoolean(Repeat, "Repeat")
         if !(this.GameData.HasProp(Class))
             throw ValueError("Invalid Class specified.", -1, Class)
         if !(this.GameData.%Class%.Plans.HasProp(PlanName))
@@ -358,13 +358,13 @@ static RunWithAutoBuy(Duration, Message) {
         this.RunUnattended := RunUnattended
 
         try {
-            while (LoopPlan && !this.IsCancelled) {
+            loop {
                 for _, step in this.GameData.%Class%.Plans.%PlanName% {
                     if (this.IsCancelled)
                         break 2
                     this.GameData.%Class%.Phases.%step%.Call()
                 }
-            }
+            }  until (!Repeat || this.IsCancelled)
         } catch Error as err {
             if (err.Message != "CountdownCancelled")
                 throw err ; Re-throw real errors so you still see bugs

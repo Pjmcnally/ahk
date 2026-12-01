@@ -22,7 +22,7 @@ class Keyboard {
     static SendWait(Keys, Wait, Literal := false) {
         Validate.RequireString(Keys, "Keys")
         Validate.RequireTimeSpan(Wait, "Wait")
-        Validate.RequireNumberGreaterThan(Wait.TotalMilliseconds, 25, "Wait")
+        Validate.RequireNumberGreaterOrEqual(Wait.TotalMilliseconds, 25, "Wait")
         Validate.RequireBoolean(Literal, "Literal")
 
         if Literal {

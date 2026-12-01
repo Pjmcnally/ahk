@@ -40,11 +40,11 @@ Array_Includes(this, Value) {
  * @returns {Any} A random item from the array.
  */
 Array_GetRandomItem(this) {
-    if (this.Length() = 0) {
+    if (this.Length = 0) {
         return ""
     }
 
-    randomIndex := Random(1, this.Length())
+    randomIndex := Random(1, this.Length)
     return this[randomIndex]
 }
 
@@ -60,11 +60,11 @@ Array_GetRandomSample(this, Count) {
     tempArray.Shuffle() ; Randomize the order of the elements in the temporary array
 
     ; If we are going to return the entire array we can save some steps and just return it. No need to loop.
-    if (tempArray.Length() >= Count) {
+    if (tempArray.Length <= Count) {
         resultArray := tempArray
     } else { ; Otherwise we need to loop through the array until we have enough items.
         resultArray := []
-        while (Count > 0 and tempArray.Length() > 0) {
+        while (Count > 0 and tempArray.Length > 0) {
             resultArray.Push(tempArray.Pop())
             Count -= 1
         }
@@ -75,7 +75,6 @@ Array_GetRandomSample(this, Count) {
 
 /**
  * Shuffles an array in place using the Fischer-Yates algorithm
- * @returns {String} Always returns an empty string
  */
 Array_Shuffle(this) {
     ; Loop backwards from the last element down to the second element
