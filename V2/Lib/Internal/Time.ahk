@@ -279,7 +279,7 @@ class TimeSpan {
         len := StrLen(FormatStr)
 
         while (pos <= len) {
-            if RegExMatch(FormatStr, "G)'([^']*)'|d+|h+|m+|s+|f+", &tok, pos) {
+            if RegExMatch(FormatStr, "'([^']*)'|d+|h+|m+|s+|f+", &tok, pos) {
                 ; Append any unmatched literal characters before the token
                 if (tok.Pos > pos)
                     out .= SubStr(FormatStr, pos, tok.Pos - pos)
