@@ -70,9 +70,8 @@ class IdleWizard {
          * @param {Boolean} [RunUnattended] Whether to clear trial completion popups. Default is false.
          */
         __New(DurationMult := 1, RunUnattended := false) {
-            if !(DurationMult is Number && DurationMult >= 0)
-                throw ValueError("DurationMult must be a number >= 0.", -1, DurationMult)
-            Validate.IsBoolean(RunUnattended)
+            Validate.RequireNonNegativeNumber(DurationMult, "DurationMult")
+            Validate.RequireBoolean(RunUnattended, "RunUnattended")
 
             this.DurationMult := DurationMult
             this.RunUnattended := RunUnattended
@@ -87,22 +86,18 @@ class IdleWizard {
      * @property {String} MessagePrefix The stored message prefix.
      */
     class UseSetInfo {
-                /**
+        /**
          * Creates a set description.
          * @param {String} Set The set key.
          * @param {TimeSpan} Duration The duration to use the set, with a TotalMilliseconds property.
-         * @param {Function} [ScalingFunc] Scaling function to store. Default is "".
+         * @param {Function} [ScalingFunc] Scaling function to store. Default is mult for linear scaling.
          * @param {String} [MessagePrefix] Message prefix to store. Default is "".
          */
         __New(Set, Duration, ScalingFunc := (mult) => mult, MessagePrefix := "") {
-            if !(Set is String)
-                throw TypeError("Expected a String for 'Set'", -1, Set)
-            if !(Duration is TimeSpan)
-                throw TypeError("Expected a TimeSpan for 'Duration'", -1, Duration)
-            if !HasMethod(ScalingFunc, "Call")
-                throw TypeError("Expected a Function for 'ScalingFunc'", -1, ScalingFunc)
-            if !(MessagePrefix is String)
-                throw TypeError("Expected a String for 'MessagePrefix'", -1, MessagePrefix)
+            Validate.RequireType(Set, String, "Set", "String")
+            Validate.RequireType(Duration, TimeSpan, "Duration", "TimeSpan")
+            Validate.RequireCallable(ScalingFunc, "ScalingFunc")
+            Validate.RequireType(MessagePrefix, String, "MessagePrefix", "String")
 
             this.Set := Set
             this.Duration := Duration
@@ -121,6 +116,11 @@ class IdleWizard {
      * @returns {IdleWizard.UseSetInfo[]}
      */
     static BuildQuickRotation(Count, Duration, MessagePrefix := "") {
+        Validate.RequireType(Count, Integer, "Count", "Integer")
+        Validate.RequireNonNegativeNumber(Count, "Count")
+        Validate.RequireType(Duration, TimeSpan, "Duration", "TimeSpan")
+        Validate.RequireType(MessagePrefix, String, "MessagePrefix", "String")
+
         sets := []
         Loop Count {
             sets.Push(IdleWizard.UseSetInfo(String(A_Index), Duration, , MessagePrefix))
@@ -135,6 +135,10 @@ class IdleWizard {
      * @param {Boolean} [RunUnattended] Whether to click to clear trial popups. Default is false.
      */
     static RunWithAutoBuy(Duration, Message, RunUnattended := false) {
+        Validate.RequireType(Duration, TimeSpan, "Duration", "TimeSpan")
+        Validate.RequireType(Message, String, "Message", "String")
+        Validate.RequireBoolean(RunUnattended, "RunUnattended")
+
         autoBuyFunc := () => Timers.ToggleFunc(
             () => this.AutoBuyAndUpgrade(RunUnattended),
             "AutoBuyAndUpgrade",
@@ -153,7 +157,7 @@ class IdleWizard {
      */
     static AutoBuyAndUpgrade(RunUnattended := false) {
         static step := 0
-        Validate.IsBoolean(RunUnattended)
+        Validate.RequireBoolean(RunUnattended, "RunUnattended")
 
         ; Pause sending if you Alt-Tab away from Idle Wizard
         if !WinActive(this.WindowTitle)
@@ -177,10 +181,8 @@ class IdleWizard {
      * @param {TimeSpan} [Delay] The delay between actions. Default is 250ms.
      */
     static Exile(Config, Delay := TimeSpan.FromMilliseconds(250)) {
-        if !(Config is IdleWizard.PlanConfig)
-            throw TypeError("Expected an IdleWizard.PlanConfig for 'Config'", -1, Config)
-        if !(Delay is TimeSpan)
-            throw TypeError("Expected a TimeSpan for 'Delay'", -1, Delay)
+        Validate.RequireType(Config, IdleWizard.PlanConfig, "Config", "IdleWizard.PlanConfig")
+        Validate.RequireType(Delay, TimeSpan, "Delay", "TimeSpan")
 
         Keyboard.SendWait("e", Delay) ; Bring up "Exile" Screen
         Mouse.ClickWait(400, 900, 1, Delay) ; Click "Exile" button
@@ -198,14 +200,10 @@ class IdleWizard {
      * @param {TimeSpan} [ClickDelay] The delay between clicks. Default is 250ms.
      */
     static SelectCharacter(Sequence, Config, SelectDelay := TimeSpan.FromSeconds(10), ClickDelay := TimeSpan.FromMilliseconds(250)) {
-        if !(Sequence is Array)
-            throw TypeError("Expected an Array for 'Sequence'", -1, Sequence)
-        if !(Config is IdleWizard.PlanConfig)
-            throw TypeError("Expected an IdleWizard.PlanConfig for 'Config'", -1, Config)
-        if !(SelectDelay is TimeSpan)
-            throw TypeError("Expected a TimeSpan for 'SelectDelay'", -1, SelectDelay)
-        if !(ClickDelay is TimeSpan)
-            throw TypeError("Expected a TimeSpan for 'ClickDelay'", -1, ClickDelay)
+        Validate.RequireType(Sequence, Array, "Sequence", "Array")
+        Validate.RequireType(Config, IdleWizard.PlanConfig, "Config", "IdleWizard.PlanConfig")
+        Validate.RequireType(SelectDelay, TimeSpan, "SelectDelay", "TimeSpan")
+        Validate.RequireType(ClickDelay, TimeSpan, "ClickDelay", "TimeSpan")
 
         this.RunWithAutoBuy(SelectDelay, "Waiting for character to level. Time remaining: [{}]", Config.RunUnattended)
 
@@ -235,10 +233,8 @@ class IdleWizard {
      * - `RunUnattended` (`Boolean`): Required flag indicating if the plan should run unattended.
      */
     static CycleSets(Sequence, Config) {
-        if !(Sequence is Array)
-            throw TypeError("Expected an Array for 'Sequence'", -1, Sequence)
-        if !(Config is IdleWizard.PlanConfig)
-            throw TypeError("Expected an IdleWizard.PlanConfig for 'Config'", -1, Config)
+        Validate.RequireType(Sequence, Array, "Sequence", "Array")
+        Validate.RequireType(Config, IdleWizard.PlanConfig, "Config", "IdleWizard.PlanConfig")
 
         for _, setInfo in Sequence {
             if !(setInfo is IdleWizard.UseSetInfo)
@@ -256,12 +252,9 @@ class IdleWizard {
      * @param {TimeSpan} [Wait] Delay between key presses as a TimeSpan. Default is 50ms.
      */
     static SelectSet(Key, Wait := TimeSpan.FromMilliseconds(50)) {
-        if !(Key is String)
-            throw TypeError("Expected a String for 'Key'", -1, Key)
-        if !(Wait is TimeSpan)
-            throw TypeError("Expected a TimeSpan for 'Wait'", -1, Wait)
-        if (Wait.Milliseconds < 0)
-            throw ValueError("Wait must be a non-negative TimeSpan.")
+        Validate.RequireType(Key, String, "Key", "String")
+        Validate.RequireType(Wait, TimeSpan, "Wait", "TimeSpan")
+        Validate.RequireNonNegativeNumber(Wait.TotalMilliseconds, "Wait")
 
         Keyboard.SendWait('{q down}', Wait)
         Keyboard.SendWait(Key, Wait)
@@ -276,6 +269,12 @@ class IdleWizard {
      * @param {Boolean} [RunUnattended] Whether to run unattended. Default is false.
      */
     static UseSet(Key, Duration, MessagePrefix := "", RunUnattended := false) {
+        Validate.RequireType(Key, String, "Key", "String")
+        Validate.RequireType(Duration, TimeSpan, "Duration", "TimeSpan")
+        Validate.RequireType(MessagePrefix, String, "MessagePrefix", "String")
+        Validate.RequireBoolean(RunUnattended, "RunUnattended")
+        Validate.RequireNonNegativeNumber(Duration.TotalMilliseconds, "Duration")
+
         parts := []
         if (MessagePrefix != "") {
             parts.Push(MessagePrefix)
@@ -296,12 +295,10 @@ class IdleWizard {
      * @param {Boolean} RunUnattended Whether to run unattended.
      */
     static ExecutePlan(Class, PlanName, DurationMult, RunUnattended) {
-        if !(Class is String)
-            throw TypeError("Expected a String for 'Class'", -1, Class)
+        Validate.RequireType(Class, String, "Class", "String")
+        Validate.RequireType(PlanName, String, "PlanName", "String")
         if !(this.GameData.HasOwnProp(Class))
             throw ValueError("Invalid Class specified.", -1, Class)
-        if !(PlanName is String)
-            throw TypeError("Expected a String for 'PlanName'", -1, PlanName)
         if !(this.GameData.%Class%.Plans.HasOwnProp(PlanName))
             throw ValueError("Invalid PlanName specified.", -1, PlanName)
         if !WinActive(this.WindowTitle) {
