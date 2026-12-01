@@ -2,7 +2,7 @@
 #Requires AutoHotkey v2.0
 
 ; Includes
-#Include "%A_LineFile%\..\..\Lib\Internal"
+#Include "%A_LineFile%\..\..\Lib\Internal\Classes\"
 #Include "Diablo.ahk"
 
 ; Hotkeys

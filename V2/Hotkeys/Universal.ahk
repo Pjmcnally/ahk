@@ -2,7 +2,7 @@
 #Requires AutoHotkey v2.0
 
 ; Includes
-#Include "%A_LineFile%\..\..\Lib\Internal"
+#Include "%A_LineFile%\..\..\Lib\Internal\Classes"
 #Include "Mouse.ahk"
 #Include "%A_LineFile%\..\..\Lib\External\"
 #Include "Uia.ahk"
@@ -20,7 +20,7 @@ Hotkey("XButton1", (*) => Mouse.ToggleFastClick(100)) ; Ctrl+Alt+F to toggle fas
 /* TO DO:
 The #HotIf directive and the HotIf function in AutoHotkey v2 both create context-sensitive hotkeys and hotstrings, but they operate at different times and serve distinct structural purposes.
 #HotIf
-    Directive: Evaluated and applied at loadtime (when the script starts up).
+    Directive: Evaluated and applied at runtime (when the script starts up).
     Positional: It affects all physical hotkeys and hotstrings written beneath it in the script until a new #HotIf appears (an empty #HotIf closes the context).
     Optimized: Built-in simple expressions like WinActive() or WinExist() are pre-compiled and optimized to prevent input lag.
 HotIf

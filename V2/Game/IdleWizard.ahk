@@ -1,20 +1,22 @@
 #Requires AutoHotkey v2.0
 
 ; Includes
-#Include "%A_LineFile%\..\..\Lib\Internal"
-#Include "Array.ahk"
+#Include "%A_LineFile%\..\..\Lib\Internal\Classes"
 #Include "Keyboard.ahk"
 #Include "Mouse.ahk"
 #Include "Time.ahk"
 #Include "Timers.ahk"
 #Include "Validate.ahk"
+#Include "%A_LineFile%\..\..\Lib\Internal\Extensions\"
+#Include "Array.ahk"
+#Include "String.ahk"
 
 class IdleWizard {
     static WindowTitle := "ahk_exe IdleWizard.exe"
     static IsRunning := false
     static IsCancelled := false
     static IsPaused := false
-    static RunUnattended := false
+    static ClearPopups := false
     static DurationMult := 1
 
 
@@ -114,11 +116,11 @@ class IdleWizard {
     }
 
     /**
-     * Toggles the RunUnattended flag.
-     * While RunUnattended is true, the script will attempt to clear trial popups by clicking an arbitrary location.
+     * Toggles the ClearPopups flag.
+     * While ClearPopups is true, the script will attempt to clear trial popups by clicking an arbitrary location.
      */
-    static ToggleRunUnattended() {
-        this.RunUnattended := !this.RunUnattended
+    static ToggleClearPopups() {
+        this.ClearPopups := !this.ClearPopups
     }
 
     /**
@@ -183,7 +185,7 @@ static RunWithAutoBuy(Duration, Message) {
         autoBuyFunc()
 
         ; Dynamic message supplier evaluated on every tooltip tick
-        getMessage := () => Message . ", Mode = [" . (this.RunUnattended ? "Unattended" : "Attended") . "]"
+        getMessage := () => Message . ", ClearPopups = [" . this.ClearPopups . "]"
 
         Timers.TooltipCountdown(
             Duration,
@@ -216,7 +218,7 @@ static RunWithAutoBuy(Duration, Message) {
             SendEvent("b")
         } else {
             SendEvent("{Up}")
-            if (IdleWizard.RunUnattended) {
+            if (IdleWizard.ClearPopups) {
                 Click(1875, 1275) ; Arbitrary location to clear trial completion popups
             }
         }
@@ -327,14 +329,14 @@ static RunWithAutoBuy(Duration, Message) {
      * @param {String} Class The class to execute the plan for.
      * @param {String} PlanName The name of the plan to execute.
      * @param {Number} DurationMult Multiplier for the duration of each step in the plan.
-     * @param {Boolean} RunUnattended Whether to run unattended.
+     * @param {Boolean} ClearPopups Whether to click to clear popups during execution.
      * @param {Boolean} [Repeat] Whether to repeat the plan after it completes. Default is true.
      */
-    static ExecutePlan(Class, PlanName, DurationMult, RunUnattended, Repeat := true) {
+    static ExecutePlan(Class, PlanName, DurationMult, ClearPopups, Repeat := true) {
         Validate.RequireString(Class, "Class")
         Validate.RequireString(PlanName, "PlanName")
         Validate.RequireNumberNonNegative(DurationMult, "DurationMult")
-        Validate.RequireBoolean(RunUnattended, "RunUnattended")
+        Validate.RequireBoolean(ClearPopups, "ClearPopups")
         Validate.RequireBoolean(Repeat, "Repeat")
         if !(this.GameData.HasProp(Class))
             throw ValueError("Invalid Class specified.", -1, Class)
@@ -355,7 +357,7 @@ static RunWithAutoBuy(Duration, Message) {
         this.IsCancelled := false
         this.IsPaused := false
         this.DurationMult := DurationMult
-        this.RunUnattended := RunUnattended
+        this.ClearPopups := ClearPopups
 
         try {
             loop {
@@ -386,11 +388,11 @@ static RunWithAutoBuy(Duration, Message) {
 ; Global hotkeys (work even if you Alt-Tab away from Idle Wizard) but only when the window exists
 ^!p:: IdleWizard.TogglePause()  ; Ctrl+Alt+p to pause/resume
 ^!e:: IdleWizard.StopPlan()    ; Ctrl+Alt+e to break out of the current plan
-^!u:: IdleWizard.ToggleRunUnattended() ; Ctrl+Alt+u to toggle unattended mode
+^!u:: IdleWizard.ToggleClearPopups() ; Ctrl+Alt+u to toggle clearing popups
 
 #HotIf WinActive(IdleWizard.WindowTitle)
 `:: Timers.ToggleFunc(() => IdleWizard.AutoBuyAndUpgrade(), "AutoBuyAndUpgrade", TimeSpan.FromMilliseconds(100))
-F11:: IdleWizard.ExecutePlan("Archon", "Full", 20, true)
+F11:: IdleWizard.ExecutePlan("Archon", "Full", 20, false)
 F12:: IdleWizard.ExecutePlan("Archon", "FullNoExile", 20, false)
 
 Loop 10 {

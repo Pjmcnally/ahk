@@ -24,7 +24,7 @@ FileEncoding "UTF-8-RAW"            ; Set default file encoding to UTF-8 (withou
 
 ; Global Auto-Execute Section
 ; ==============================================================================
-#Include "%A_ScriptDir%\AutoExecute.ahk"
+#Include "%A_LineFile%\..\AutoExecute.ahk"
 
 ; System Auto-Execute Section
 ; ==============================================================================
@@ -32,21 +32,22 @@ FileEncoding "UTF-8-RAW"            ; Set default file encoding to UTF-8 (withou
 ; Include Section
 ; ==============================================================================
 ; Include Classes
-#Include %A_ScriptDir%\Lib\Internal\Array.ahk
-; #Include <Logger>
+#Include "%A_LineFile%\..\Lib\Internal\Extensions\Array.ahk"
+#Include "%A_LineFile%\..\Lib\Internal\Extensions\String.ahk"
+; #Include "%A_LineFile%\..\Lib\Internal\Logger.ahk"
 
 ; Include Core Module(s) (core.ahk must be first for the Auto-Execute to work)
-#Include "%A_ScriptDir%\Hotkeys\Universal.ahk"
-#Include "%A_ScriptDir%\Application\Pandora\Pandora.ahk"
-; #Include "%A_ScriptDir%\..\core\clipboard.ahk"
-; #Include "%A_ScriptDir%\..\core\files.ahk"
-; #Include "%A_ScriptDir%\..\core\strings.ahk"
-; #Include "%A_ScriptDir%\..\core\time.ahk"
+#Include "%A_LineFile%\..\Hotkeys\Universal.ahk"
+#Include "%A_LineFile%\..\Application\Pandora\Pandora.ahk"
+; #Include "%A_LineFile%\..\core\clipboard.ahk"
+; #Include "%A_LineFile%\..\core\files.ahk"
+; #Include "%A_LineFile%\..\core\strings.ahk"
+; #Include "%A_LineFile%\..\core\time.ahk"
 
 ; Import Game specific Module(s)
-#Include "%A_ScriptDir%\Game\Diablo3.ahk"
-#Include "%A_ScriptDir%\Game\IdleWizard.ahk"
-#Include "%A_ScriptDir%\Game\Trimps.ahk"
+#Include "%A_LineFile%\..\Game\Diablo3.ahk"
+#Include "%A_LineFile%\..\Game\IdleWizard.ahk"
+#Include "%A_LineFile%\..\Game\Trimps.ahk"
 
 ; Import Application specific Module(s)
 
