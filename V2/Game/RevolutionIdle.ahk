@@ -1,11 +1,14 @@
+; TODO: Document and clean up this file
+;@region Directives
 #Requires AutoHotkey v2.0
+;@endregion Directives
 
-; Includes
-#Include "%A_LineFile%\..\..\Lib\Internal"
+;@region Includes
+#Include "%A_LineFile%\..\..\Lib\Internal\Classes"
 #Include "Mouse.ahk"
 #Include "Keyboard.ahk"
+;@endregion Includes
 
-; TODO: Document and clean up this file
 ;@region Zodiac
 RefineZodiac() {
     wait := 100

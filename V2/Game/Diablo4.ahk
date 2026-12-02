@@ -1,10 +1,13 @@
-﻿; Directives
+﻿;@region Directives
 #Requires AutoHotkey v2.0
+;@endregion Directives
 
-; Includes
-#Include "%A_LineFile%\..\..\Lib\Internal"
+;@region Includes
+#Include "%A_LineFile%\..\..\Lib\Internal\Classes"
 #Include "Diablo.ahk"
+;@endregion Includes
 
+;@region Hotkeys
 ; Hotkeys
 #HotIf WinActive("Diablo IV")
 ; Basic hotkeys
@@ -31,8 +34,9 @@ Space::D4Skill("Toggle", "{Space}", 250)    ; Space (evade)
 ~i::D4Skill("DisableAll") ; Inventory
 ~6::D4Skill("DisableAll") ; Mount
 #HotIf ; End #IfWinActive for Diablo 4
+;@endregion Hotkeys
 
-; Functions
+;@region Functions
 /**
  * Toggles, enables or disables a specific skill in the game Diablo 4.
  * @param {String} key
@@ -54,3 +58,4 @@ D4Skill(mode, skill := "*", delay := 1000) {
         default: throw("Invalid mode specified.")
     }
 }
+;@endregion Functions

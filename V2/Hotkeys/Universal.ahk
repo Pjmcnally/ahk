@@ -1,12 +1,15 @@
-; Directives
+;@region Directives
 #Requires AutoHotkey v2.0
+;@endregion Directives
 
-; Includes
+;@region Includes
+#Include "%A_LineFile%\..\..\Lib"
+#Include "Uia.ahk"
 #Include "%A_LineFile%\..\..\Lib\Internal\Classes"
 #Include "Mouse.ahk"
-#Include "%A_LineFile%\..\..\Lib\External\"
-#Include "Uia.ahk"
+;@endregion Includes
 
+;@region Hotkeys
 HotIf() ; Clear any potential HotIf restrictions. The hotkeys belows are designed to work in any context.
 
 ; Hotkeys
@@ -16,6 +19,7 @@ Hotkey("^!r", (*) => Reload())      ; Ctrl+Alt+R to reload script
 Hotkey("^!s", (*) => Suspend())     ; Ctrl+Alt+S to toggle suspend
 Hotkey("^!v", (*) => Uia.Viewer())     ; Ctrl+Alt+V to open UIA viewer
 Hotkey("XButton1", (*) => Mouse.ToggleFastClick(100)) ; Ctrl+Alt+F to toggle fast click
+;@endregion Hotkeys
 
 /* TO DO:
 The #HotIf directive and the HotIf function in AutoHotkey v2 both create context-sensitive hotkeys and hotstrings, but they operate at different times and serve distinct structural purposes.

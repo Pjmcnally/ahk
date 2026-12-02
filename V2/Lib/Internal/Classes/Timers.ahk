@@ -1,10 +1,14 @@
+;@region Directives
 #Requires AutoHotkey v2.0
+;@endregion Directives
 
-; Includes
+;@region Includes
 #Include "%A_LineFile%\..\"
 #Include "Time.ahk"
 #Include "Validate.ahk"
+;@endregion Includes
 
+;@region Class Timers
 class Timers {
     ;@region TimerState
     ; Stores active timer references keyed by Name so SetTimer(..., 0) always stops the exact object
@@ -252,3 +256,4 @@ class Timers {
     }
     ;@endregion InternalHelpers
 }
+;@endregion Class Timers

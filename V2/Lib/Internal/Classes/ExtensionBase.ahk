@@ -1,5 +1,8 @@
+;@region Directives
 #Requires AutoHotkey v2.0
+;@endregion Directives
 
+;@region Class ExtensionBase
 /**
  * Base class for extending built-in AHK v2 classes and prototypes.
  * Subclasses must define `static Target := <ClassName>` (e.g., `static Target := Array`).
@@ -43,3 +46,4 @@ class ExtensionBase {
         }
     }
 }
+;@endregion Class ExtensionBase

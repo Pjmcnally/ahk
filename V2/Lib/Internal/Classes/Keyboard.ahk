@@ -1,12 +1,15 @@
-; Directives
+;@region Directives
 #Requires AutoHotkey v2.0
+;@endregion Directives
 
-; Includes
+;@region Includes
 #Include "%A_LineFile%\..\"
 #Include "Time.ahk"
 #Include "Timers.ahk"
 #Include "Validate.ahk"
+;@endregion Includes
 
+;@region Class Keyboard
 class Keyboard {
     /**
      * Transmits keystrokes to the system using defined SendMode (SendInput by default).
@@ -34,3 +37,4 @@ class Keyboard {
         Timers.SleepTimeSpan(Wait)
     }
 }
+;@endregion Class Keyboard

@@ -1,11 +1,14 @@
-; Directives
+;@region Directives
 #Requires AutoHotkey v2.0
+;@endregion Directives
 
-; Includes
+;@region Includes
 #Include "%A_LineFile%\..\"
 #Include "Mouse.ahk"
 #Include "Keyboard.ahk"
+;@endregion Includes
 
+;@region Class Image
 ; TODO: Polish and add validation for input parameters using Validate class
 /**
  * A class for searching for images on the screen.
@@ -114,3 +117,4 @@ class image {
         return {success: success, x: outX, y: outY}
     }
 }
+;@endregion Class Image

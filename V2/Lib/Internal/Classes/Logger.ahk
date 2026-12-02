@@ -1,9 +1,11 @@
-﻿; Directives
-#Requires AutoHotkey v2.0
-
-; TODO: Polish and add validation for input parameters using Validate class
+﻿; TODO: Polish and add validation for input parameters using Validate class
 ; TODO: Review this for any ideas to implement: https://www.autohotkey.com/boards/viewtopic.php?t=59127
 
+;@region Directives
+#Requires AutoHotkey v2.0
+;@endregion Directives
+
+;@region Class LoggerSettings
 /**
  * A data object class for Logger settings. This is used to configure the Logger class when initializing it with the {@link Logger.Init} method.
  * @property {Boolean} Enabled
@@ -24,7 +26,9 @@ class LoggerSettings {
         this.MinimumLogLevel := minimumLogLevel
     }
 }
+;@endregion Class LoggerSettings
 
+;@region Class Logger
 /**
  * A static class for writing to a log file.
  * This class is static and should not be instantiated. All methods and properties are static and can be accessed directly from the class.
@@ -263,3 +267,4 @@ class Logger {
         }
     }
 }
+;@endregion Class Logger

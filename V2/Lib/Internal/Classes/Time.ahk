@@ -1,9 +1,13 @@
+;@region Directives
 #Requires AutoHotkey v2.0
+;@endregion Directives
 
-; Includes
+;@region Includes
 #Include "%A_LineFile%\..\"
 #Include "Validate.ahk"
+;@endregion Includes
 
+;@region Class TimeSpan
 /**
  * Represents a time interval (duration) with utilities for unit conversion,
  * arithmetic, string parsing, and custom string formatting.
@@ -363,3 +367,4 @@ class TimeSpan {
     }
     ;@endregion StringMethods
 }
+;@endregion Class TimeSpan

@@ -1,6 +1,9 @@
-#Requires AutoHotkey v2.0
-
 ; TODO: Document and clean up this file
+;@region Directives
+#Requires AutoHotkey v2.0
+;@endregion Directives
+
+;@region Functions
 SaveTrimps() {
     trimpsSaveWindow := "Save As ahk_exe Trimps.exe"
     if WinExist(trimpsSaveWindow) {
@@ -26,9 +29,12 @@ ToggleTrimpsSave() {
         ToolTip()
     }
 }
+;@endregion Functions
 
+;@region Hotkeys
 #HotIf WinActive("ahk_exe Trimps.exe")
 
 ^!F1::ToggleTrimpsSave()
 
 #HotIf
+;@endregion Hotkeys

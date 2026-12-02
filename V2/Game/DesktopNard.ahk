@@ -1,11 +1,13 @@
-; Directives
+;@region Directives
 #Requires AutoHotkey v2.0
+;@endregion Directives
 
-; Includes
-#Include "%A_LineFile%\..\..\Lib\Internal"
+;@region Includes
+#Include "%A_LineFile%\..\..\Lib\Internal\Classes"
 #Include "Keyboard.ahk"
+;@endregion Includes
 
-; Hotkeys
+;@region Hotkeys
 #HotIf WinActive("ahk_exe Desktop Nard.exe")
 ; Sell Items
 XButton1::{
@@ -23,5 +25,4 @@ XButton2::{
     Keyboard.SendWait("{Alt Up}", 100)
 }
 #HotIf
-
-; Functions
+;@endregion Hotkeys

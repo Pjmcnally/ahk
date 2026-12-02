@@ -1,11 +1,13 @@
-﻿; Directives
+﻿;@region Directives
 #Requires AutoHotkey v2.0
+;@endregion Directives
 
-; Includes
+;@region Includes
 #Include "%A_LineFile%\..\..\Lib\Internal\Classes\"
 #Include "Diablo.ahk"
+;@endregion Includes
 
-; Hotkeys
+;@region Hotkeys
 HotIfWinActive("Diablo III")
 #HotIf WinActive("Diablo III")
 ; Basic hotkeys
@@ -28,8 +30,9 @@ n::Send('{Enter}')
 ; LButton::Send("e")
 #HotIf ; End #IfWinActive for Diablo 3
 HotIfWinActive() ; End HotIfWinActive for Diablo 3
+;@endregion Hotkeys
 
-; Functions
+;@region Functions
 /**
  * Toggles, enables or disables a specific skill in the game Diablo 3.
  * @param {String} key
@@ -77,3 +80,4 @@ D3EnableAll(build) {
 
     D3Skill("Enable", "1", 1000)  ; Use Potion on CD (For "Mother" buff)
 }
+;@endregion Functions

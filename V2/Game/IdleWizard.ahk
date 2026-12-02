@@ -1,6 +1,8 @@
+;@region Directives
 #Requires AutoHotkey v2.0
+;@endregion Directives
 
-; Includes
+;@region Includes
 #Include "%A_LineFile%\..\..\Lib\Internal\Classes"
 #Include "Keyboard.ahk"
 #Include "Mouse.ahk"
@@ -10,7 +12,9 @@
 #Include "%A_LineFile%\..\..\Lib\Internal\Extensions\"
 #Include "Array.ahk"
 #Include "String.ahk"
+;@endregion Includes
 
+;@region Classes
 class IdleWizard {
     static WindowTitle := "ahk_exe IdleWizard.exe"
     static IsRunning := false
@@ -172,7 +176,7 @@ class IdleWizard {
      * @param {TimeSpan} Duration How long to run the countdown.
      * @param {String} Message Tooltip message template containing {} for the remaining time.
      */
-static RunWithAutoBuy(Duration, Message) {
+    static RunWithAutoBuy(Duration, Message) {
         Validate.RequireTimeSpan(Duration, "Duration")
         Validate.RequireString(Message, "Message")
 
@@ -185,7 +189,7 @@ static RunWithAutoBuy(Duration, Message) {
         autoBuyFunc()
 
         ; Dynamic message supplier evaluated on every tooltip tick
-        getMessage := () => Message . ", ClearPopups = [" . this.ClearPopups . "]"
+        getMessage := () => Message . ", ClearPopups = [" . String.FromBool(this.ClearPopups) . "]"
 
         Timers.TooltipCountdown(
             Duration,
@@ -381,9 +385,9 @@ static RunWithAutoBuy(Duration, Message) {
     }
     ;@endregion GameFunctions
 }
+;@endregion Classes
 
 ;@region Hotkeys
-
 #HotIf WinExist(IdleWizard.WindowTitle) && IdleWizard.IsRunning
 ; Global hotkeys (work even if you Alt-Tab away from Idle Wizard) but only when the window exists
 ^!p:: IdleWizard.TogglePause()  ; Ctrl+Alt+p to pause/resume

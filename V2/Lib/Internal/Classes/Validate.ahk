@@ -1,5 +1,8 @@
+;@region Directives
 #Requires AutoHotkey v2.0
+;@endregion Directives
 
+;@region Class Validate
 class Validate {
     ;@region TypeValidation
     /**
@@ -283,3 +286,4 @@ class Validate {
     }
     ;@endregion PathValidation
 }
+;@endregion Class Validate

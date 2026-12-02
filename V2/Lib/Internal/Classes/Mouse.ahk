@@ -1,12 +1,15 @@
-; Directives
+;@region Directives
 #Requires AutoHotkey v2.0
+;@endregion Directives
 
-; Includes
+;@region Includes
 #Include "%A_LineFile%\..\"
 #Include "Time.ahk"
 #include "Timers.ahk"
 #include "Validate.ahk"
+;@endregion Includes
 
+;@region Class Mouse
 class Mouse {
     /**
      * Moves the mouse, clicks x times and waits for the specified amount of time.
@@ -110,3 +113,4 @@ class Mouse {
         }
     }
 }
+;@endregion Class Mouse
