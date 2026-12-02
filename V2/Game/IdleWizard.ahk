@@ -268,7 +268,7 @@ class IdleWizard {
      * IdleWizard.SelectCharacter([{X: 100, Y: 200}], TimeSpan.FromSeconds(10), TimeSpan.FromMilliseconds(250))
      * IdleWizard.SelectCharacter([{X: 100, Y: 200, Option: "Right"}], TimeSpan.FromSeconds(10), TimeSpan.FromMilliseconds(250))
      */
-    static SelectCharacter(Sequence, SelectDelay := TimeSpan.FromSeconds(10), ClickDelay := TimeSpan.FromMilliseconds(250)) {
+    static SelectCharacter(Sequence, SelectDelay := TimeSpan.FromSeconds(10), ClickDelay := TimeSpan.FromMilliseconds(500)) {
         Validate.RequireType(Sequence, Array, "Sequence")
         Validate.RequireTimeSpan(SelectDelay, "SelectDelay")
         Validate.RequireTimeSpan(ClickDelay, "ClickDelay")
@@ -433,8 +433,8 @@ class IdleWizard {
 
 #HotIf WinActive(IdleWizard.WindowTitle)
 `::Timers.ToggleFunc(() => IdleWizard.AutoBuyAndUpgrade(), "AutoBuyAndUpgrade", TimeSpan.FromMilliseconds(100))
-F11::IdleWizard.ExecutePlan("Archon", "Full", 20, false)
-F12::IdleWizard.ExecutePlan("Archon", "FullNoExile", 20, false)
+F11::IdleWizard.ExecutePlan("Archon", "Full", 45, false)
+; F12::IdleWizard.ExecutePlan("Archon", "FullNoExile", 20, false)
 
 Loop 10 {
     setKey := String(Mod(A_Index, 10)) ; Maps F1..F9 -> "1".."9", F10 -> "0"
