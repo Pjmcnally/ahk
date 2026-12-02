@@ -1,12 +1,21 @@
+;@region Directives
 #Requires AutoHotkey v2.0
 #SingleInstance Off
-#Include "%A_LineFile%\..\..\Lib\Internal\Time.ahk"
+;@endregion Directives
 
+;@region Includes
+#Include "%A_LineFile%\..\..\Lib\Internal\Classes"
+#Include "Time.ahk"
+;@endregion Includes
+
+;@region Functions
 AssertEqual(Actual, Expected) {
     if (Actual != Expected)
         throw Error("Expected '" Expected "', got '" Actual "'")
 }
+;@endregion Functions
 
+;@region Tests
 try {
     span := TimeSpan(93784567)
     AssertEqual(span.ToString(), "1d 02:03:04.567")
@@ -23,3 +32,4 @@ try {
     FileAppend(err.Message "`n" err.Stack "`n", "**")
     ExitApp(1)
 }
+;@endregion Tests

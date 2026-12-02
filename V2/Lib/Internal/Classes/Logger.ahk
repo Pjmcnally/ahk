@@ -78,6 +78,8 @@ class Logger {
      * @param {LoggerSettings} Settings The settings for the logger.
      */
     static Init(Settings) {
+        static cleanupCallback := ObjBindMethod(Logger, "Cleanup")
+
         if (Settings and (Settings is LoggerSettings)) {
             this._ReadSettings(Settings)
             if (this.IsEnabled)
@@ -86,7 +88,7 @@ class Logger {
             this.IsEnabled := false
         }
 
-        OnExit(Logger.Cleanup)
+        OnExit(cleanupCallback)
     }
 
     /**
@@ -206,7 +208,7 @@ class Logger {
     static WriteError(Text, E := "") {
         this.WriteLog(Text, "ERROR")
         if (E && this.IsEnabled && (this.LogLevels["ERROR"] >= this.LogLevels[this.MinimumLogLevel])) {
-            this._WriteErrorDetail(E)
+            this._WriteErrorDetail(E, "ERROR")
         }
     }
 
@@ -221,7 +223,7 @@ class Logger {
         this.WriteLog(Text, "FATAL")
 
         if (E && this.IsEnabled && (this.LogLevels["FATAL"] >= this.LogLevels[this.MinimumLogLevel])) {
-            this._WriteErrorDetail(E)
+            this._WriteErrorDetail(E, "FATAL")
         }
     }
 
@@ -237,19 +239,20 @@ class Logger {
     /**
      * Internal static function that writes AutoHotkey errors (with all internal parts) to the log file.
      * @param {Error} E The AutoHotkey error whose details should be written.
+     * @param {String} Level The log level to use for the error details.
      */
-    static _WriteErrorDetail(E) {
+    static _WriteErrorDetail(E, Level) {
         if (E.Message) {
-            this._WriteLine("Message " . E.Message, "ERROR")
+            this._WriteLine("Message " . E.Message, Level)
         }
         if (E.What) {
-            this._WriteLine("What " . E.What, "ERROR")
+            this._WriteLine("What " . E.What, Level)
         }
         if (E.Extra) {
-            this._WriteLine("Extra " . E.Extra, "ERROR")
+            this._WriteLine("Extra " . E.Extra, Level)
         }
         if (E.File  E.Line) {
-            this._WriteLine(E.File . " " . E.Line, "ERROR")
+            this._WriteLine(E.File . " " . E.Line, Level)
         }
     }
 

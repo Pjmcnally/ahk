@@ -48,6 +48,7 @@ class Timers {
      * @param {Callable} [CancelCheck] Callable that returns true if the countdown should be cancelled. Default is (*) => false.
      * @param {Callable} [PauseCheck] Callable that returns true if the countdown should be paused. Default is (*) => false.
      * If `Wait` is true and the countdown is cancelled, throws an Error with message "CountdownCancelled".
+     * If an update or callback fails, the countdown stops. With `Wait` true, the error is thrown to the caller.
      * @example
      * Timers.TooltipCountdown(TimeSpan.FromSeconds(3)) ; Shows a tooltip countdown for 3 seconds, then clears it.
      */
@@ -80,42 +81,51 @@ class Timers {
         lastTick := A_TickCount
         finished := false
         wasCancelled := false
+        failure := ""
 
         UpdateTooltip() {
-            now := A_TickCount
-            elapsedSinceLastTick := now - lastTick
-            lastTick := now
+            try {
+                now := A_TickCount
+                elapsedSinceLastTick := now - lastTick
+                lastTick := now
 
-            ; Check for cancellation first
-            if (CancelCheck()) {
-                wasCancelled := true
-                ToolTip(, , , WhichToolTip)
+                ; Check for cancellation first
+                if (CancelCheck()) {
+                    wasCancelled := true
+                    ToolTip(, , , WhichToolTip)
+                    SetTimer(UpdateTooltip, 0)
+                    try Callback()
+                    finally finished := true
+                    return
+                }
+
+                ; If paused, push endTime forward by the elapsed time so the countdown freezes
+                if (PauseCheck()) {
+                    endTime += elapsedSinceLastTick
+                    return
+                }
+
+                remainingMs := endTime - now
+
+                if (remainingMs > 0) {
+                    remainingSpan := TimeSpan.FromMilliseconds(remainingMs)
+                    ; Evaluate dynamically if Message is a function, otherwise use the string
+                    currentTemplate := HasMethod(Message, "Call") ? Message() : Message
+                    Validate.RequireString(currentTemplate, "Message()")
+                    ToolTip(Format(currentTemplate, remainingSpan.ToString()), ToolTip_x, ToolTip_y, WhichToolTip)
+                } else {
+                    ToolTip(, , , WhichToolTip)
+                    SetTimer(UpdateTooltip, 0)
+                    try Callback()
+                    finally finished := true
+                }
+            } catch as err {
+                failure := err
                 SetTimer(UpdateTooltip, 0)
-                try Callback()
-                finally finished := true
-                return
-            }
-
-            ; If paused, push endTime forward by the elapsed time so the countdown freezes
-            if (PauseCheck()) {
-                endTime += elapsedSinceLastTick
-                return
-            }
-
-            remainingMs := endTime - now
-
-            if (remainingMs > 0) {
-                remainingSpan := TimeSpan.FromMilliseconds(remainingMs)
-                ; Evaluate dynamically if Message is a function, otherwise use the string
-                currentTemplate := HasMethod(Message, "Call") ? Message() : Message
-                ; Message could be either a string or a callable, and we need to ensure the evaluated result is a string before formatting.
-                Validate.RequireString(currentTemplate, "Message()")
-                ToolTip(Format(currentTemplate, remainingSpan.ToString()), ToolTip_x, ToolTip_y, WhichToolTip)
-            } else {
                 ToolTip(, , , WhichToolTip)
-                SetTimer(UpdateTooltip, 0)
-                try Callback()
-                finally finished := true
+                finished := true
+                if !Wait
+                    throw
             }
         }
 
@@ -125,6 +135,8 @@ class Timers {
         if Wait {
             while !finished
                 Sleep(10)
+            if (failure)
+                throw failure
             if (wasCancelled)
                 throw Error("CountdownCancelled")
         }
@@ -136,7 +148,7 @@ class Timers {
      * @param {Callable} Function Callable object (Func, Closure, BoundFunc, or object with Call).
      * @param {String} Name Unique identifier for tracking and toggling the timer.
      * @param {TimeSpan} RepeatInterval The repeat interval as a {@link TimeSpan}. Positive repeats. Negative runs once after the absolute delay. Its absolute value must not exceed 4294967295ms.
-     * @param {TimeSpan} [Duration] Maximum repeating timer runtime as a {@link TimeSpan}; 0 means no automatic stop. Must not exceed 4294967295ms. Default is 0ms.
+     * @param {TimeSpan} [Duration] Maximum repeating timer runtime from the initial callback as a {@link TimeSpan}; 0 means no automatic stop. Must not exceed 4294967295ms. A callback already running is not interrupted. Default is 0ms.
      * @param {Boolean} [Wait] Whether to wait until the repeating timer stops or the one-shot callback finishes or is cancelled. Default is false.
      * @param {Boolean} [ShowTooltip] Whether to show this timer's status; the starting setting also applies when stopping. Default is true.
      * @example
@@ -168,8 +180,14 @@ class Timers {
             if ShowTooltip
                 this.StatusTooltipTimers[Name] := true
             try {
-                SetTimer(timerFn, RepeatInterval.TotalMilliseconds)
+                if (Duration.TotalMilliseconds > 0) {
+                    stopFn := () => this._StopTimer(Name)
+                    this.ActiveStopTimers[Name] := stopFn
+                    SetTimer(stopFn, -Duration.TotalMilliseconds)
+                }
                 Function() ; Run once immediately
+                if (this.ActiveTimers.Has(Name) && this.ActiveTimers[Name] = timerFn)
+                    SetTimer(timerFn, RepeatInterval.TotalMilliseconds)
             } catch {
                 if (this.ActiveTimers.Has(Name) && this.ActiveTimers[Name] = timerFn)
                     this._StopTimer(Name)
@@ -178,17 +196,6 @@ class Timers {
 
             if (!this.ActiveTimers.Has(Name) || this.ActiveTimers[Name] != timerFn)
                 return
-
-            ; Schedule automatic toggle if a positive Duration was provided
-            if (Duration.TotalMilliseconds > 0) {
-                stopFn := () => this._StopTimer(Name)
-                this.ActiveStopTimers[Name] := stopFn
-                try SetTimer(stopFn, -Duration.TotalMilliseconds)
-                catch {
-                    this._StopTimer(Name)
-                    throw
-                }
-            }
 
             if ShowTooltip
                 this._UpdateStatusTooltip()

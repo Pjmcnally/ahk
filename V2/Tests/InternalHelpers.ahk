@@ -39,6 +39,35 @@ StopImmediately() {
     Timers.ToggleFunc(StopImmediately, "self-stop", TimeSpan.FromMilliseconds(30), , , false)
 }
 
+SlowStart() {
+    global slowRunning, slowOverlap, stoppedDuringCallback
+    if slowRunning {
+        slowOverlap := true
+        return
+    }
+    slowRunning := true
+    Sleep(150)
+    stoppedDuringCallback := !Timers.ActiveTimers.Has("slow")
+    slowRunning := false
+}
+
+BadMessage() {
+    throw Error("Expected message failure")
+}
+
+CountdownCallback() {
+    global countdownCallbackRan
+    countdownCallbackRan := true
+}
+
+FailOnSecondCheck() {
+    global checkCount
+    checkCount += 1
+    if checkCount > 1
+        throw Error("Expected countdown failure")
+    return false
+}
+
 FakeFind(This, X1, Y1, X2, Y2, ImagePath, MaxTryCount, MustFind) {
     return {success: true, x: 10, y: 20}
 }
@@ -70,6 +99,11 @@ global tickCount := 0
 global oneShotFinished := false
 global observedMouseMode := ""
 global failClick := false
+global slowRunning := false
+global slowOverlap := false
+global stoppedDuringCallback := false
+global countdownCallbackRan := false
+global checkCount := 0
 testDir := A_Temp "\ahk-internal-tests-" DllCall("GetCurrentProcessId") "-" A_TickCount
 samplePath := testDir "\sample.txt"
 imagePath := testDir "\sample.bmp"
@@ -122,6 +156,12 @@ try {
     Logger.WriteInfo("after rollover")
     Assert(Logger.LogFullPath = todayPath, "Rollover must use the log date, not its modification time")
     Assert(InStr(FileRead(todayPath, "UTF-8"), "after rollover"), "Rollover must write to today's log")
+    Logger.WriteError("error", Error("error detail"))
+    Logger.MinimumLogLevel := "FATAL"
+    Logger.WriteFatal("fatal", Error("fatal detail"))
+    logText := FileRead(todayPath, "UTF-8")
+    Assert(InStr(logText, "ERROR Message error detail"), "ERROR details must retain their level")
+    Assert(InStr(logText, "FATAL Message fatal detail"), "FATAL details must retain their level")
     Logger.FileObject.Close()
 
     Timers.ToggleFunc(Tick, "first", TimeSpan.FromMilliseconds(30), , , false)
@@ -142,6 +182,8 @@ try {
     Assert(failed && !Timers.ActiveTimers.Has("failure"), "A failed initial callback must propagate and not leave a timer running")
     Timers.ToggleFunc(StopImmediately, "self-stop", TimeSpan.FromMilliseconds(30), TimeSpan.FromMilliseconds(100), , false)
     Assert(!Timers.ActiveTimers.Has("self-stop") && !Timers.ActiveStopTimers.Has("self-stop"), "Self-stopping callback must not schedule an auto-stop")
+    Timers.ToggleFunc(SlowStart, "slow", TimeSpan.FromMilliseconds(20), TimeSpan.FromMilliseconds(40), , false)
+    Assert(!slowOverlap && stoppedDuringCallback && !Timers.ActiveTimers.Has("slow"), "Initial callback must not overlap and auto-stop must start immediately")
     AssertValueError(() => Timers.ToggleFunc(Tick, "bad-once", TimeSpan.FromMilliseconds(-4294967296), , , false))
     Assert(!Timers.ActiveTimers.Has("bad-once"), "An invalid one-shot interval must not leave a tracked timer")
     AssertValueError(() => Timers.ToggleFunc(Tick, "bad-duration", TimeSpan.FromMilliseconds(30), TimeSpan.FromMilliseconds(4294967296), , false))
@@ -154,6 +196,32 @@ try {
     Timers.ToggleFunc(OneShot, "cancel", TimeSpan.FromMilliseconds(-100), , true, false)
     Sleep(150)
     Assert(!oneShotFinished, "Cancelled one-shot callback must not run")
+
+    failed := false
+    try Timers.TooltipCountdown(TimeSpan.FromMilliseconds(50), BadMessage, TimeSpan.FromMilliseconds(100), false, CountdownCallback)
+    catch Error as err {
+        Assert(err.Message = "Expected message failure", "Unexpected countdown error")
+        failed := true
+    }
+    Sleep(150)
+    Assert(failed && !countdownCallbackRan, "A failed initial countdown update must stop its timer")
+
+    failed := false
+    try Timers.TooltipCountdown(TimeSpan.FromSeconds(1), "", TimeSpan.FromMilliseconds(50), true, , , , , FailOnSecondCheck)
+    catch Error as err {
+        Assert(err.Message = "Expected countdown failure", "Unexpected asynchronous countdown error")
+        failed := true
+    }
+    Assert(failed && checkCount = 2, "A timer-thread countdown error must reach the waiting caller")
+    Sleep(100)
+    Assert(checkCount = 2, "A failed countdown must stop subsequent updates")
+    failed := false
+    try Timers.TooltipCountdown(TimeSpan.Zero, , , true, FailImmediately)
+    catch Error as err {
+        Assert(err.Message = "Expected callback failure", "Unexpected countdown callback error")
+        failed := true
+    }
+    Assert(failed, "A countdown callback error must reach the waiting caller")
 
     Image.DefineProp("Find", {Call: FakeFind})
     Mouse.DefineProp("ClickWait", {Call: FakeClickWait})
