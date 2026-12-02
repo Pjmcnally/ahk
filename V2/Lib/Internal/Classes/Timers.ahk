@@ -27,7 +27,7 @@ class Timers {
     ;@region TimerFunctions
     /**
      * Sleeps for the specified duration represented by a TimeSpan object.
-     * @param {TimeSpan} Duration The duration to sleep, with a TotalMilliseconds property.
+     * @param {TimeSpan} Duration The duration to sleep as a {@link TimeSpan}.
      */
     static SleepTimeSpan(Duration) {
         Validate.RequireTimeSpan(Duration, "Duration")
@@ -37,9 +37,9 @@ class Timers {
 
     /**
      * Displays a countdown timer inside a ToolTip.
-     * @param {TimeSpan} Duration Total countdown duration, with a TotalMilliseconds property.
+     * @param {TimeSpan} Duration Total countdown duration as a {@link TimeSpan}.
      * @param {String|Callable} [Message] Tooltip template string or a callable returning the template string containing {} for the remaining time.
-     * @param {TimeSpan} [UpdateFrequency] Time between updates, with a TotalMilliseconds property of at least 25. Default is 100ms.
+     * @param {TimeSpan} [UpdateFrequency] Time between updates as a {@link TimeSpan}. Must be at least 25ms. Default is 100ms.
      * @param {Boolean} [Wait] Whether to wait until the countdown and callback finish. Default is false.
      * @param {Function} [Callback] Callable invoked when the countdown reaches zero. Default is (*) => "".
      * @param {Number} [ToolTip_x] Tooltip X-coordinate. Default is 0.
@@ -131,8 +131,8 @@ class Timers {
      * Toggles a repeating timer on or off by name, or runs a one-shot timer if RepeatInterval is negative.
      * @param {Function} Function Callable object (Func, Closure, BoundFunc, or object with Call).
      * @param {String} Name Unique identifier for tracking and toggling the timer.
-     * @param {TimeSpan} RepeatInterval Interval with a TotalMilliseconds property; positive repeats, negative runs once after the absolute delay.
-     * @param {TimeSpan} [Duration] Maximum repeating timer runtime, with a TotalMilliseconds property; 0 means no automatic stop. Default is 0ms.
+     * @param {TimeSpan} RepeatInterval The repeat interval as a {@link TimeSpan}. Positive repeats. Negative runs once after the absolute delay.
+     * @param {TimeSpan} [Duration] Maximum repeating timer runtime as a {@link TimeSpan}; 0 means no automatic stop. Default is 0ms.
      * @param {Boolean} [Wait] Whether to wait until the repeating timer stops or the one-shot delay expires. Default is false.
      * @param {Boolean} [ShowTooltip] Whether to show this timer's status; the starting setting also applies when stopping. Default is true.
      * @example Timers.ToggleFunc(MyFunction, "My timer", TimeSpan.FromMilliseconds(100), , , false)

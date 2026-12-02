@@ -5,6 +5,7 @@
 ;@region Includes
 #Include "%A_LineFile%\..\..\Lib\Internal\Classes"
 #Include "Diablo.ahk"
+#Include "Validate.ahk"
 ;@endregion Includes
 
 ;@region Hotkeys
@@ -39,15 +40,20 @@ Space::D4Skill("Toggle", "{Space}", 250)    ; Space (evade)
 ;@region Functions
 /**
  * Toggles, enables or disables a specific skill in the game Diablo 4.
- * @param {String} key
- * The in game key assigned to the skill.
- * @param {String} mode
- * The mode to use for the skill. Can be either `toggle`, `enable`, `disable`, or `disableAll`.
- * Modes are not case sensitive.
- * @param {Number} delay
- * The amount of time in milliseconds to wait between activations of the skill (when active).
+ * @param {String} key The in game key assigned to the skill.
+ * @param {String} mode The mode to use for the skill. Can be either `toggle`, `enable`, `disable`, or `disableAll`. Modes are not case sensitive.
+ * @param {Number} delay The amount of time in milliseconds to wait between activations of the skill (when active).
+ * @example
+ * D4Skill("Enable", "{Numpad0}", 100)
+ * D4Skill("Disable", "{Numpad0}", 250)
+ * D4Skill("Toggle", "{Numpad0}", 2500)
+ * D4Skill("DisableAll")
 */
 D4Skill(mode, skill := "*", delay := 1000) {
+    Validate.RequireString(mode, "mode")
+    Validate.RequireString(skill, "skill")
+    Validate.RequireInteger(delay, "delay")
+
     static D4 := Diablo("Diablo IV")
 
     switch mode, 0 { ; 0 enables case insensitive comparison.

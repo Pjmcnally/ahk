@@ -29,8 +29,6 @@ F5::Reload() ; Stop all automation
  * Runs the Rocky Idle automation with the specified tasks.
  * @param {Array} taskList
  * The list of tasks to run.
- * @returns {String}
- * Always returns an empty string.
  */
 RunRockyIdle(taskList) {
     static rockyObj := RockyIdle()
@@ -65,8 +63,6 @@ class RockyIdle {
      * Runs the Rocky Idle automation with the specified tasks.
      * @param {Array} taskList
      * The list of tasks to run.
-     * @returns {String}
-     * Always returns an empty string.
      */
     Run(TaskList) {
         this.TaskList := TaskList
@@ -104,8 +100,6 @@ class RockyIdle {
 
     /**
      * Hides the tooltip.
-     * @returns {String}
-     * Always returns an empty string.
      */
     HideToolTip() {
         ToolTip()
@@ -114,8 +108,6 @@ class RockyIdle {
     ;#region Farming
     /**
      * Runs the farming automation.
-     * @returns {String}
-     * Always returns an empty string.
      */
     RunFarm() {
         this.DisplayToolTip("Running AutoFarm")
@@ -146,8 +138,6 @@ class RockyIdle {
 
     /**
      * Cycles the farm by harvesting and replanting.
-     * @returns {String}
-     * Always returns an empty string.
      */
     CycleFarm() {
         Logger.WriteInfo("Harvesting and replanting farm.")
@@ -157,8 +147,6 @@ class RockyIdle {
 
     /**
      * Harvests all available harvests from the side bar.
-     * @returns {String}
-     * Always returns an empty string.
      */
     HarvestFromSideBar() {
         this.UiaElement.ElementFromPath({Name:"Done"}).Click()
@@ -172,8 +160,6 @@ class RockyIdle {
      * Plants the specified types of farm.
      * @param {Array} types
      * The types of farm to plant. Allowed values are "Bush" and "Tree".
-     * @returns {String}
-     * Always returns an empty string.
      */
     PlantFarm(types) {
         if (types.Includes("Bush")) {
@@ -211,8 +197,6 @@ class RockyIdle {
      * Goes to the farming page.
      * @param {String} type
      * The type of farming to access. If not specified, the default farming page is accessed.
-     * @returns {String}
-     * Always returns an empty string.
      */
     GoToFarmingPage(type := "") {
         Logger.WriteDebug("Activating farming page")
@@ -231,8 +215,6 @@ class RockyIdle {
 
     /**
      * Plants bushes. The planted bushes are randomly selected from a list of active bushes.
-     * @returns {String}
-     * Always returns an empty string.
      */
     PlantBushes() {
         activeBushes := [
@@ -253,8 +235,6 @@ class RockyIdle {
 
     /**
      * Plants trees. The planted trees are randomly selected from a list of active trees.
-     * @returns {String}
-     * Always returns an empty string.
      */
     PlantTrees() {
         activeTrees := [
@@ -277,8 +257,6 @@ class RockyIdle {
     ;#region Slayer
     /**
      * Runs the slayer automation.
-     * @returns {String}
-     * Always returns an empty string.
      */
     RunSlayer() {
         this.DisplayToolTip("Running AutoSlayer - Tasks Completed: [" . this.SlayerTaskCount . "]")
@@ -314,8 +292,6 @@ class RockyIdle {
 
     /**
      * Checks if there is a stale slayer task. A task is considered stale if it has been running for longer than the timeout.
-     * @returns {String}
-     * Always returns an empty string.
      */
     CheckForStaleSlayerTask() {
         currentTick := A_TickCount
@@ -340,8 +316,6 @@ class RockyIdle {
 
     /**
      * Gets a new slayer task.
-     * @returns {String}
-     * Always returns an empty string.
      */
     GetNewSlayerTask() {
         Logger.WriteInfo("Getting new slayer task.")
@@ -359,8 +333,6 @@ class RockyIdle {
 
     /**
      * Goes to the monster page.
-     * @returns {String}
-     * Always returns an empty string.
      */
     GoToMonsterPage() {
         Logger.WriteDebug("Accessing monster page")
@@ -370,8 +342,6 @@ class RockyIdle {
 
     /**
      * Goes to the slayer page.
-     * @returns {String}
-     * Always returns an empty string.
      */
     GoToSlayerPage() {
         Logger.WriteDebug("Accessing slayer page")
@@ -394,8 +364,6 @@ class RockyIdle {
 
     /**
      * Starts the slayer task combat.
-     * @returns {String}
-     * Always returns an empty string.
      */
     StartSlayerTaskCombat() {
         Logger.WriteInfo("Starting slayer task combat")
@@ -408,8 +376,6 @@ class RockyIdle {
 
     /**
      * Accesses the slayer task minion list.
-     * @returns {String}
-     * Always returns an empty string.
      */
     AccessSlayerTaskMinionList() {
         Logger.WriteDebug("Clicking task type to get list of task minions")
@@ -426,8 +392,6 @@ class RockyIdle {
     ;#region Boosts
     /**
      * Activates the skill boost.
-     * @returns {String}
-     * Always returns an empty string.
      */
     ActivateSkillBoost() {
         Logger.WriteInfo("Activating Skill Boost")
@@ -436,8 +400,6 @@ class RockyIdle {
 
     /**
      * Activates the combat boost.
-     * @returns {String}
-     * Always returns an empty string.
      */
     ActivateCombatBoost() {
         Logger.WriteInfo("Activating Combat Boost")
@@ -446,8 +408,6 @@ class RockyIdle {
 
     /**
      * Activates both the skill and combat boosts.
-     * @returns {String}
-     * Always returns an empty string.
      */
     ActivateBoosts() {
         this.DisplayToolTip("Activating Boosts")
@@ -459,8 +419,6 @@ class RockyIdle {
 
     /**
      * Disposes of the Rocky Idle automation.
-     * @returns {String}
-     * Always returns an empty string.
      */
     Dispose() {
         this.HideToolTip()

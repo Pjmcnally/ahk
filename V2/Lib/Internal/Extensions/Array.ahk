@@ -194,8 +194,8 @@ class _ArrayExtensions extends ExtensionBase {
      * @param {String} Prop The property name (for objects) or key name (for Maps).
      * @param {Boolean} Ascending True for A-Z/0-9, False for Z-A/9-0.
      * @example
-     * Array.SortObjects([{Name: "Alice"}, {Name: "Bob"}], "Name", true)   -> [{Name: "Alice"}, {Name: "Bob"}]
-     * Array.SortObjects([{Name: "Alice"}, {Name: "Bob"}], "Name", false)  -> [{Name: "Bob"}, {Name: "Alice"}]
+     * Array.SortObjects([{Name: "Alice"}, {Name: "Bob"}], "Name", true)  ; -> [{Name: "Alice"}, {Name: "Bob"}]
+     * Array.SortObjects([{Name: "Alice"}, {Name: "Bob"}], "Name", false) ; -> [{Name: "Bob"}, {Name: "Alice"}]
      */
     static SortObjects(Prop, Ascending := true) {
         Validate.RequireString(Prop, "Prop")

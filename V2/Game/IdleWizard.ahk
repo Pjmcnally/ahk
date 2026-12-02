@@ -73,9 +73,14 @@ class IdleWizard {
     /**
      * Describes a set to use and its duration.
      * @property {String} Set The set key.
-     * @property {TimeSpan} Duration The base duration for using the set.
+     * @property {TimeSpan} Duration The base duration for using the set as a {@link TimeSpan}.
      * @property {Function} ScalingFunc Function applied to DurationMult.
      * @property {String} MessagePrefix The stored message prefix.
+     * @example
+     * new IdleWizard.UseSetInfo("1", TimeSpan.FromSeconds(10), (_) => 1, 'Phase = [10s with no scaling]')
+     * new IdleWizard.UseSetInfo("2", TimeSpan.FromMinutes(10), Log, 'Phase = [10m with logarithmic scaling]')
+     * new IdleWizard.UseSetInfo("3", TimeSpan.FromHours(1), Sqrt, 'Phase = [1h with square root scaling]')
+     * new IdleWizard.UseSetInfo("8", TimeSpan.FromMinutes(20), (mult) => mult, 'Phase = [20m with linear scaling]')
      */
     class UseSetInfo {
         /**
@@ -106,6 +111,7 @@ class IdleWizard {
     ;@region HelperFunctions
      /**
      * Toggles pausing the running plan and updates the tooltip.
+     * @example IdleWizard.TogglePause()
      */
     static TogglePause() {
         if (!this.IsRunning)
@@ -122,6 +128,7 @@ class IdleWizard {
     /**
      * Toggles the ClearPopups flag.
      * While ClearPopups is true, the script will attempt to clear trial popups by clicking an arbitrary location.
+     * @example IdleWizard.ToggleClearPopups()
      */
     static ToggleClearPopups() {
         this.ClearPopups := !this.ClearPopups
@@ -131,6 +138,7 @@ class IdleWizard {
      * Updates the duration multiplier for the plan.
      * The update will only go into effect for subsequent timing calculations and does not retroactively adjust already running timers.
      * @param {Number} DurationMult The new duration multiplier. Must be positive.
+     * @example IdleWizard.UpdateDurationMult(2)
      */
     static UpdateDurationMult(DurationMult) {
         Validate.RequireNumberPositive(DurationMult, "DurationMult")
@@ -140,6 +148,7 @@ class IdleWizard {
 
     /**
      * Signals the running plan to abort immediately.
+     * @example IdleWizard.StopPlan()
      */
     static StopPlan() {
         if (!this.IsRunning)
@@ -152,10 +161,11 @@ class IdleWizard {
     /**
      * Helper to build a sequential list of UseSetInfo objects for sets 1..Count.
      * @param {Integer} Count Number of sets to include (1-based).
-     * @param {TimeSpan} Duration Duration for each set.
+     * @param {TimeSpan} Duration Duration for each set as a {@link TimeSpan}.
      * @param {Function} ScalingFunc Scaling function. Modifies scaling of duration multiplier.
      * @param {String} [MessagePrefix] Optional message prefix. Default is "".
      * @returns {IdleWizard.UseSetInfo[]}
+     * @example IdleWizard.BuildQuickRotation(3, TimeSpan.FromSeconds(10), (_) => 1, 'Phase = [Quick Rotation]')
      */
     static BuildQuickRotation(Count, Duration, ScalingFunc, MessagePrefix := "") {
         Validate.RequireInteger(Count, "Count")
@@ -173,8 +183,9 @@ class IdleWizard {
 
     /**
      * Runs AutoBuyAndUpgrade on a timer for the specified duration while showing a tooltip countdown.
-     * @param {TimeSpan} Duration How long to run the countdown.
+     * @param {TimeSpan} Duration How long to run the countdown as a {@link TimeSpan}.
      * @param {String} Message Tooltip message template containing {} for the remaining time.
+     * @example IdleWizard.RunWithAutoBuy(TimeSpan.FromMinutes(5), 'Running AutoBuy for 5 minutes')
      */
     static RunWithAutoBuy(Duration, Message) {
         Validate.RequireTimeSpan(Duration, "Duration")
@@ -209,6 +220,7 @@ class IdleWizard {
     ;@region GameFunctions
     /**
      * Alternates sending 'b' and '{Up}' while Idle Wizard is focused and unpaused.
+     * @example IdleWizard.AutoBuyAndUpgrade()
      */
     static AutoBuyAndUpgrade() {
         static step := 0
@@ -230,7 +242,10 @@ class IdleWizard {
 
     /**
      * Handles the Exile phase by sending the appropriate key and clicking the necessary buttons.
-     * @param {TimeSpan} [Delay] The delay between actions. Default is 250ms.
+     * @param {TimeSpan} [Delay] The delay between actions as a {@link TimeSpan}. Default is 250ms.
+     * @example
+     * IdleWizard.Exile(TimeSpan.FromMilliseconds(250))
+     * IdleWizard.Exile()
      */
     static Exile(Delay := TimeSpan.FromMilliseconds(250)) {
         Validate.RequireTimeSpan(Delay, "Delay")
@@ -244,8 +259,11 @@ class IdleWizard {
     /**
      * Handles the Character Select phase by clicking through a sequence of coordinates.
      * @param {Array<{X: Integer, Y: Integer, Option?: Any}>} Sequence An array of coordinate objects.
-     * @param {TimeSpan} [SelectDelay] Delay to wait for character to level before selecting. Default is 10s.
-     * @param {TimeSpan} [ClickDelay] The delay between clicks. Default is 250ms.
+     * @param {TimeSpan} [SelectDelay] Delay to wait for character to level before selecting as a {@link TimeSpan}. Default is 10s.
+     * @param {TimeSpan} [ClickDelay] The delay between clicks as a {@link TimeSpan}. Default is 250ms.
+     * @example
+     * IdleWizard.SelectCharacter([{X: 100, Y: 200}], TimeSpan.FromSeconds(10), TimeSpan.FromMilliseconds(250))
+     * IdleWizard.SelectCharacter([{X: 100, Y: 200, Option: "Right"}], TimeSpan.FromSeconds(10), TimeSpan.FromMilliseconds(250))
      */
     static SelectCharacter(Sequence, SelectDelay := TimeSpan.FromSeconds(10), ClickDelay := TimeSpan.FromMilliseconds(250)) {
         Validate.RequireType(Sequence, Array, "Sequence")
@@ -275,6 +293,11 @@ class IdleWizard {
      * - `Duration` (`TimeSpan`): Required duration for which the set should be used.
      * - `ScalingFunc` (`Function`): Optional function to determine scaling for the set.
      * - `MessagePrefix` (`String`): Optional message prefix to display when using the set.
+     * @example
+     * IdleWizard.CycleSets([new IdleWizard.UseSetInfo("1", TimeSpan.FromMinutes(5), (_) => 1, 'Phase = [5m with linear scaling]')])
+     * IdleWizard.CycleSets([new IdleWizard.UseSetInfo("2", TimeSpan.FromMinutes(10), Log, 'Phase = [10m with logarithmic scaling]')])
+     * IdleWizard.CycleSets([new IdleWizard.UseSetInfo("3", TimeSpan.FromHours(1), Sqrt, 'Phase = [1h with square root scaling]')])
+     * IdleWizard.CycleSets([new IdleWizard.UseSetInfo("8", TimeSpan.FromMinutes(20), (mult) => mult, 'Phase = [20m with linear scaling]')])
      */
     static CycleSets(Sequence) {
         Validate.RequireType(Sequence, Array, "Sequence")
@@ -292,7 +315,10 @@ class IdleWizard {
     /**
      * Selects a set of equipment and spells by sending the appropriate key combination.
      * @param {String} Key The key corresponding to the set.
-     * @param {TimeSpan} [Wait] Delay between key presses as a TimeSpan. Default is 50ms.
+     * @param {TimeSpan} [Wait] Delay between key presses as a {@link TimeSpan}. Default is 50ms.
+     * @example
+     * IdleWizard.SelectSet("1", TimeSpan.FromMilliseconds(50))
+     * IdleWizard.SelectSet("2")
      */
     static SelectSet(Key, Wait := TimeSpan.FromMilliseconds(50)) {
         Validate.RequireString(Key, "Key")
@@ -307,8 +333,11 @@ class IdleWizard {
     /**
      * Uses a set of equipment and spells for a specified duration.
      * @param {String} Key The key corresponding to the set.
-     * @param {TimeSpan} Duration The duration to use the set as a TimeSpan.
+     * @param {TimeSpan} Duration The duration to use the set as a {@link TimeSpan}.
      * @param {String} [MessagePrefix] Message prefix to display while using the set. Default is "".
+     * @example
+     * IdleWizard.UseSet("1", TimeSpan.FromMinutes(5), "Phase = [5m]")
+     * IdleWizard.UseSet("2", TimeSpan.FromMinutes(10))
      */
     static UseSet(Key, Duration, MessagePrefix := "") {
         Validate.RequireString(Key, "Key")
@@ -333,10 +362,14 @@ class IdleWizard {
      * @param {String} Class The class to execute the plan for.
      * @param {String} PlanName The name of the plan to execute.
      * @param {Number} DurationMult Multiplier for the duration of each step in the plan.
-     * @param {Boolean} ClearPopups Whether to click to clear popups during execution.
+     * @param {Boolean} [ClearPopups] Whether to click to clear popups during execution. Default is false.
      * @param {Boolean} [Repeat] Whether to repeat the plan after it completes. Default is true.
+     * @example
+     * IdleWizard.ExecutePlan("Mage", "QuickRotation", 1)
+     * IdleWizard.ExecutePlan("Warrior", "FullRotation", 2, true)
+     * IdleWizard.ExecutePlan("Rogue", "StealthRotation", 1, true, false)
      */
-    static ExecutePlan(Class, PlanName, DurationMult, ClearPopups, Repeat := true) {
+    static ExecutePlan(Class, PlanName, DurationMult, ClearPopups := false, Repeat := true) {
         Validate.RequireString(Class, "Class")
         Validate.RequireString(PlanName, "PlanName")
         Validate.RequireNumberNonNegative(DurationMult, "DurationMult")

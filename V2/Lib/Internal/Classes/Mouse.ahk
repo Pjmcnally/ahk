@@ -16,7 +16,11 @@ class Mouse {
      * @param {Number} X The x-coordinate to move the mouse to.
      * @param {Number} Y The y-coordinate to move the mouse to.
      * @param {Number} ClickCount The number of clicks to perform. 0 will move the mouse without clicking.
-     * @param {TimeSpan} Wait The time to wait after performing the clicks, as a TimeSpan object. Must be at least 25ms.
+     * @param {TimeSpan} Wait The time to wait after performing the clicks, as a {@link TimeSpan} object. Must be at least 25ms.
+     * @param {String} [Options] Additional options for the click, such as "Right" for a right-click. {@link https://www.autohotkey.com/docs/v2/commands/Click.htm|Click Options}
+     * @example
+     * Mouse.ClickWait(100, 200, 1, TimeSpan.FromMilliseconds(100))
+     * Mouse.ClickWait(100, 200, 2, TimeSpan.FromMilliseconds(200), "Right")
      */
     static ClickWait(X, Y, ClickCount, Wait, Options := "") {
         ; Validate input types and values
@@ -25,10 +29,8 @@ class Mouse {
         Validate.RequireInteger(ClickCount, "ClickCount")
         Validate.RequireNumberNonNegative(ClickCount, "ClickCount")
         Validate.RequireTimeSpan(Wait, "Wait")
-        Validate.RequireNumberNonNegative(Wait.TotalMilliseconds, "Wait")
+        Validate.RequireNumberGreaterOrEqual(Wait.TotalMilliseconds, 25, "Wait")
         Validate.RequireString(Options, "Options")
-        if (Wait.TotalMilliseconds < 25)
-            throw ValueError("Expected 'Wait' to be at least 25ms", -1, Wait)
 
         Click(X, Y, ClickCount, Options)
         Timers.SleepTimeSpan(Wait)
@@ -36,7 +38,7 @@ class Mouse {
 
     /**
      * Internal method for performing fast clicks. Not intended to be called directly. Use `ToggleFastClick()` instead.
-     * @param {TimeSpan} Wait The time to wait after performing the click, as a TimeSpan object. Must be at least 25ms.
+     * @param {TimeSpan} Wait The time to wait after performing the click as a {@link TimeSpan}. Must be at least 25ms.
      * @param {Boolean} DisableOnMove Whether to disable fast clicking when the mouse is moved.
      * @param {Number} AllowedPositionVariance The allowed variance in position (by pixels) for the cursor before terminating the process. Only used when DisableOnMove is set to true.
      * @param {Number} StartX The initial x-coordinate of the mouse.
@@ -73,9 +75,14 @@ class Mouse {
 
     /**
      * Toggles fast clicking on or off.
-     * @param {TimeSpan} [Wait] The delay between clicks, as a TimeSpan object. Default is 100ms (as a TimeSpan object). Must be at least 25ms.
+     * @param {TimeSpan} [Wait] The delay between clicks as a {@link TimeSpan}. Default is 100ms. Must be at least 25ms.
      * @param {Boolean} [DisableOnMove] Whether to disable fast clicking when the mouse is moved. Default is false.
      * @param {Number} [AllowedPositionVariance] The allowed variance in position (by pixels) for the cursor before terminating the process. Only used when disableOnMove is set to true. Default is 100 pixels.
+     * @example
+     * Mouse.ToggleFastClick()
+     * Mouse.ToggleFastClick(TimeSpan.FromMilliseconds(50))
+     * Mouse.ToggleFastClick(TimeSpan.FromMilliseconds(50), true)
+     * Mouse.ToggleFastClick(TimeSpan.FromMilliseconds(50), true, 50)
      */
     static ToggleFastClick(Wait := TimeSpan.FromMilliseconds(100), DisableOnMove := false, AllowedPositionVariance := 100) {
         ; Create static variables to track state and timer
@@ -83,15 +90,10 @@ class Mouse {
         static fastClickTimer
         static minClickDelay := TimeSpan.FromMilliseconds(25)
 
-        ; Validate input types and values
-        if !(Wait is TimeSpan)
-            throw TypeError("Expected a TimeSpan for 'Wait'", -1, Wait)
-        if (Wait.CompareTo(minClickDelay) < 0)
-            throw ValueError("Expected 'Wait' to be at least " . minClickDelay.TotalMilliseconds . "ms", -1, Wait)
-        if !(DisableOnMove = false || DisableOnMove = true)
-            throw TypeError("Expected a Boolean for 'DisableOnMove'", -1, DisableOnMove)
-        if !(AllowedPositionVariance is Number)
-            throw TypeError("Expected a Number for 'AllowedPositionVariance'", -1, AllowedPositionVariance)
+        Validate.RequireTimeSpan(Wait, "Wait")
+        Validate.RequireNumberGreaterOrEqual(Wait.TotalMilliseconds, 25, "Wait")
+        Validate.RequireBoolean(DisableOnMove, "DisableOnMove")
+        Validate.RequireNumberGreaterOrEqual(AllowedPositionVariance, 0, "AllowedPositionVariance")
 
         ; Instantiate active only on first invocation of the method
         if (!IsSet(active)) {

@@ -5,6 +5,7 @@
 ;@region Includes
 #Include "%A_LineFile%\..\..\Lib\Internal\Classes\"
 #Include "Diablo.ahk"
+#Include "Validate.ahk"
 ;@endregion Includes
 
 ;@region Hotkeys
@@ -35,15 +36,20 @@ HotIfWinActive() ; End HotIfWinActive for Diablo 3
 ;@region Functions
 /**
  * Toggles, enables or disables a specific skill in the game Diablo 3.
- * @param {String} key
- * The in game key assigned to the skill.
- * @param {String} mode
- * The mode to use for the skill. Can be either `toggle`, `enable`, `disable`, or `disableAll`.
- * Modes are not case sensitive.
- * @param {Number} delay
- * The amount of time in milliseconds to wait between activations of the skill (when active).
+ * @param {String} key The in game key assigned to the skill.
+ * @param {String} mode The mode to use for the skill. Can be either `toggle`, `enable`, `disable`, or `disableAll`. Modes are not case sensitive.
+ * @param {Number} delay The amount of time in milliseconds to wait between activations of the skill (when active).
+ * @example
+ * D3Skill("Enable", "q", 100)
+ * D3Skill("Disable", "q", 2500)
+ * D3Skill("Toggle", "q", 5000)
+ * D3Skill("DisableAll")
 */
 D3Skill(mode, skill := "*", delay := 1000) {
+    Validate.RequireString(mode, "mode")
+    Validate.RequireString(skill, "skill")
+    Validate.RequireInteger(delay, "delay")
+
     static D3 := Diablo("Diablo III")
 
     switch mode, 0 { ; 0 enables case insensitive comparison.
@@ -55,7 +61,18 @@ D3Skill(mode, skill := "*", delay := 1000) {
     }
 }
 
+/**
+ * Enables all skills for a specific build in Diablo 3.
+ * @param {String} build The build identifier (e.g., "wwBarb", "pojMonk", "UeDh", "UeDhPush").
+ * @example
+ * D3EnableAll("wwBarb")
+ * D3EnableAll("pojMonk")
+ * D3EnableAll("UeDh")
+ * D3EnableAll("UeDhPush")
+ */
 D3EnableAll(build) {
+    Validate.RequireString(build, "build")
+
     Send("{Space 3}")  ; Clear any onscreen messages
     switch build, 0 {
         case "wwBarb":

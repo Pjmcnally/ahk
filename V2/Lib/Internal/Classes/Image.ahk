@@ -6,10 +6,10 @@
 #Include "%A_LineFile%\..\"
 #Include "Mouse.ahk"
 #Include "Keyboard.ahk"
+#Include "Validate.ahk"
 ;@endregion Includes
 
 ;@region Class Image
-; TODO: Polish and add validation for input parameters using Validate class
 /**
  * A class for searching for images on the screen.
  * This class is static and should not be instantiated. All methods and properties are static and can be accessed directly from the class.
@@ -17,31 +17,31 @@
 class image {
     /**
      * Clicks on an image on the screen.
-     * @param {Number} x1
-     * The x coordinate of the top left corner area to search for the image.
-     * @param {Number} y1
-     * The y coordinate of the top left corner area to search for the image.
-     * @param {Number} x2
-     * The x coordinate of the bottom right corner area to search for the image.
-     * @param {Number} y2
-     * The y coordinate of the bottom right corner area to search for the image.
-     * @param {String} imagePath
-     * The path to the image to search for.
-     * @param {Number} delay
-     * The delay in milliseconds to wait after clicking the image.
-     * @param {Number} maxTryCount
-     * The number of times to attempt to find the image before giving up.
-     * Default = 1
-     * @param {Boolean} mustFind
-     * Whether to throw an error if the image is not found.
-     * @return {Object}
-     * An object containing a boolean success property and the x and y coordinates of the image if found.
+     * @param {Number} X1 The x coordinate of the top left corner area to search for the image.
+     * @param {Number} Y1 The y coordinate of the top left corner area to search for the image.
+     * @param {Number} X2 The x coordinate of the bottom right corner area to search for the image.
+     * @param {Number} Y2 The y coordinate of the bottom right corner area to search for the image.
+     * @param {String} ImagePath The path to the image to search for.
+     * @param {Number} [Delay] The delay in milliseconds to wait after clicking the image.
+     * @param {Number} [MaxTryCount] The number of times to attempt to find the image before giving up. Default = 1
+     * @param {Boolean} [MustFind] Whether to throw an error if the image is not found.
+     * @return {Object} An object containing a boolean success property and the x and y coordinates of the image if found.
+     * @example Image.Click(0, 0, 1920, 1080, "C:\Temp\image.png", 100, 1, false)
      */
-    static Click(x1, y1, x2, y2, imagePath, delay := 100, maxTryCount := 1, mustFind := false) {
-        results := this.Find(x1, y1, x2, y2, imagePath, maxTryCount, mustFind)
+    static Click(X1, Y1, X2, Y2, ImagePath, Delay := 100, MaxTryCount := 1, MustFind := false) {
+        Validate.RequireInteger(X1, "X1")
+        Validate.RequireInteger(Y1, "Y1")
+        Validate.RequireInteger(X2, "X2")
+        Validate.RequireInteger(Y2, "Y2")
+        Validate.RequireExistingPath(ImagePath, "ImagePath")
+        Validate.RequireInteger(Delay, "Delay")
+        Validate.RequireInteger(MaxTryCount, "MaxTryCount")
+        Validate.RequireBoolean(MustFind, "MustFind")
+
+        results := this.Find(X1, Y1, X2, Y2, ImagePath, MaxTryCount, MustFind)
         if (results.success) {
             ; GlobalLogger.WriteDebug("Clicking image at X: " . results.x . " Y: " . results.y)
-            Mouse.ClickWait(results.x, results.y, 1, delay)
+            Mouse.ClickWait(results.x, results.y, 1, Delay)
         }
 
         return results
@@ -49,33 +49,27 @@ class image {
 
     /**
      * Finds an image on the screen.
-     * @param {Number} x1
-     * The x coordinate of the top left corner area to search for the image.
-     * @param {Number} y1
-     * The y coordinate of the top left corner area to search for the image.
-     * @param {Number} x2
-     * The x coordinate of the bottom right corner area to search for the image.
-     * @param {Number} y2
-     * The y coordinate of the bottom right corner area to search for the image.
-     * @param {String} imagePath
-     * The path to the image to search for.
-     * @param {Number} maxTryCount
-     * The maximum number of times to attempt to find the image before giving up.
-     * Default = 1
-     * @param {Boolean} mustFind
-     * Whether to throw an error if the image is not found.
-     * @return {Object}
-     * An object containing a boolean success property and the x and y coordinates of the image if found.
+     * @param {Number} X1 The x coordinate of the top left corner area to search for the image.
+     * @param {Number} Y1 The y coordinate of the top left corner area to search for the image.
+     * @param {Number} X2 The x coordinate of the bottom right corner area to search for the image.
+     * @param {Number} Y2 The y coordinate of the bottom right corner area to search for the image.
+     * @param {String} ImagePath The path to the image to search for.
+     * @param {Number} [MaxTryCount] The maximum number of times to attempt to find the image before giving up. Default = 1
+     * @param {Boolean} [MustFind] Whether to throw an error if the image is not found.
+     * @return {Object} An object containing a boolean success property and the x and y coordinates of the image if found.
+     * @example Image.Find(0, 0, 1920, 1080, "C:\Temp\image.png", 1, false)
      */
-    static Find(x1, y1, x2, y2, imagePath, maxTryCount := 1, mustFind := false) {
-        ; Check for valid and existing image path before attempting search
-        if (!FileExist(imagePath)) {
-            ; GlobalLogger.WriteFatal("Image path does not exist: " . imagePath)
-            throw Error("Image path does not exist: " . imagePath)
-        }
+    static Find(X1, Y1, X2, Y2, ImagePath, MaxTryCount := 1, MustFind := false) {
+        Validate.RequireInteger(X1, "X1")
+        Validate.RequireInteger(Y1, "Y1")
+        Validate.RequireInteger(X2, "X2")
+        Validate.RequireInteger(Y2, "Y2")
+        Validate.RequireExistingPath(ImagePath, "ImagePath")
+        Validate.RequireInteger(MaxTryCount, "MaxTryCount")
+        Validate.RequireBoolean(MustFind, "MustFind")
 
-        ; GlobalLogger.WriteDebug("Searching for image by path: " . imagePath)
-        ; GlobalLogger.WriteDebug("Searching area X1: " . x1 . " Y1: " . y1 . " X2: " . x2 . " Y2: " . y2)
+        ; GlobalLogger.WriteDebug("Searching for image by path: " . ImagePath)
+        ; GlobalLogger.WriteDebug("Searching area X1: " . X1 . " Y1: " . Y1 . " X2: " . X2 . " Y2: " . Y2)
 
         outX := unset
         outY := unset
@@ -83,11 +77,11 @@ class image {
 
         attemptCount := 1
         errorRetryCount := 0
-        while ((attemptCount <= maxTryCount) and !success) {
+        while ((attemptCount <= MaxTryCount) and !success) {
             ; GlobalLogger.WriteDebug("Attempt: " . attemptCount)
 
             try {
-                if (ImageSearch(&outX, &outY, x1, y1, x2, y2, "*50 " . imagePath)) {
+                if (ImageSearch(&outX, &outY, X1, Y1, X2, Y2, "*50 " . ImagePath)) {
                     ; GlobalLogger.WriteDebug("Image found at X: " . outX . " Y: " . outY)
                     success := true
                 } else {
@@ -100,7 +94,7 @@ class image {
                     ; GlobalLogger.WriteDebug("Retrying image search after error. Retry count: " . errorRetryCount)
                     Sleep(1000 * errorRetryCount) ; Wait before retrying in case of transient error
                 } else {
-                    ; GlobalLogger.WriteError("Max retry attempts reached for image search. Aborting search for: " . imagePath)
+                    ; GlobalLogger.WriteError("Max retry attempts reached for image search. Aborting search for: " . ImagePath)
                     ; GlobalLogger.WriteError("Final error: " . e.Message, e)
                     throw e
                 }
@@ -109,9 +103,9 @@ class image {
             Sleep(250 * attemptCount) ; Wait before next attempt, increasing with each try to allow for any transient issues to resolve
         }
 
-        if (!success && mustFind) {
-            ; GlobalLogger.WriteError("Image not found after [" . attemptCount . "] attempts. " . imagePath)
-            throw Error("Image not found after [" . attemptCount . "] attempts. " . imagePath)
+        if (!success && MustFind) {
+            ; GlobalLogger.WriteError("Image not found after [" . attemptCount . "] attempts. " . ImagePath)
+            throw Error("Image not found after [" . attemptCount . "] attempts. " . ImagePath)
         }
 
         return {success: success, x: outX, y: outY}

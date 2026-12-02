@@ -17,9 +17,10 @@ class System {
      * @param {String} [NameFilter] The file name filter use to search for files in the folder. Default is "*" (all).
      * @param {String} [Extension] The extension of files to include in the search. Default is "*" (all).
      * @returns {String} The path to the selected file
-     * @Example GetRandomFile("C:\Users\ahk\Desktop")
-     * @Example GetRandomFile(A_Desktop, "temp")
-     * @Example GetRandomFile(A_Desktop, "temp_*", "txt")
+     * @example
+     * GetRandomFile("C:\Users\ahk\Desktop")
+     * GetRandomFile(A_Desktop, "temp")
+     * GetRandomFile(A_Desktop, "temp_*", "txt")
     */
     static GetRandomFile(DirectoryPath, NameFilter := "*", Extension := "*") {
         Validate.RequireExistingPath(DirectoryPath, "DirectoryPath")
@@ -41,10 +42,11 @@ class System {
      * @param {String} [Extension] The extension of files to include in the search. Default is "*" (all).
      * @param {Integer} [Count] The max number of files to return. If no files match the provided criteria then an empty array is returned. Default is 1.
      * @returns {Array} An array of files.
-     * @Example GetRandomFiles("C:\Users\ahk\Desktop")
-     * @Example GetRandomFiles(A_Desktop, "temp")
-     * @Example GetRandomFiles(A_Desktop, "temp_*", "txt")
-     * @Example GetRandomFiles(A_Desktop, "temp_*", "txt", 5)
+     * @example
+     * GetRandomFiles("C:\Users\ahk\Desktop")
+     * GetRandomFiles(A_Desktop, "temp")
+     * GetRandomFiles(A_Desktop, "temp_*", "txt")
+     * GetRandomFiles(A_Desktop, "temp_*", "txt", 5)
     */
     static GetRandomFiles(DirectoryPath, NameFilter := "*", Extension := "*", Count := 1) {
         Validate.RequireExistingPath(DirectoryPath, "DirectoryPath")
