@@ -141,7 +141,7 @@ class Logger {
         output := timeString . " " . logLevel . " " . Text . "`r`n"
 
         this.FileObject.Write(output)
-        this.FileObject.Flush() ; Ensure the log is written to disk immediately for tailing and live observation
+        this.FileObject.Read(0) ; Flushes the file buffer to ensure the log is written to disk immediately
     }
 
     /**

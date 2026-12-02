@@ -39,8 +39,10 @@ class ExtensionBase {
                 if (propName = "__Init" || propName = "__New" || propName = "Prototype")
                     continue
 
-                if HasMethod(this.StaticMethods, propName) {
-                    defineProp(targetClass, propName, {Call: this.StaticMethods.%propName%})
+                methodObj := this.StaticMethods.%propName%
+                if HasMethod(methodObj) {
+                    boundMethod := methodObj.Bind(this.StaticMethods)
+                    defineProp(targetClass, propName, {Call: (self, args*) => boundMethod(args*)})
                 }
             }
         }
