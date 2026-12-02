@@ -7,6 +7,7 @@
 #Include "Validate.ahk"
 ;@endregion Includes
 
+;@region Class Diablo
 /**
  * @class Diablo This class is responsible for auto-casting skills in the Diablo series of games.
  * @property {String} Window The name of the game window. Use Window Spy to find.
@@ -57,7 +58,9 @@ class Diablo {
         return this.Skills[Key]
     }
 }
+;@endregion Class Diablo
 
+;@region Class DiabloSkill
 /**
  * @class DiabloSkill
  * This class represents a skill in the Diablo series of games.
@@ -145,3 +148,4 @@ class DiabloSkill {
         }
     }
 }
+;@endregion Class DiabloSkill

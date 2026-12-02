@@ -1,11 +1,14 @@
-; Directives
+;@region Directives
 #Requires AutoHotkey v2.0
+;@endregion Directives
 
-; Includes
+;@region Includes
 #Include "%A_LineFile%\..\..\Classes"
 #Include "ExtensionBase.ahk"
 #Include "Validate.ahk"
+;@endregion Includes
 
+;@region Class _ArrayExtensions
 ; Array.ahk - Extension methods for Array objects
 class _ArrayExtensions extends ExtensionBase {
     static Target := Array
@@ -236,3 +239,4 @@ class _ArrayExtensions extends ExtensionBase {
     }
     ;@endregion Instance Methods
 }
+;@endregion class _ArrayExtensions

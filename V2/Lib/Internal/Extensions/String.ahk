@@ -1,11 +1,14 @@
-; Directives
+;@region Directives
 #Requires AutoHotkey v2.0
+;@endregion Directives
 
-; Includes
+;@region Includes
 #Include "%A_LineFile%\..\..\Classes"
 #Include "ExtensionBase.ahk"
 #Include "Validate.ahk"
+;@endregion Includes
 
+;@region Class _StringExtensions
 ; String.ahk - Extension methods for String objects and the String class
 class _StringExtensions extends ExtensionBase {
     static Target := String
@@ -58,3 +61,4 @@ class _StringExtensions extends ExtensionBase {
     }
     ;@endregion Instance Methods
 }
+;@endregion class _StringExtensions
