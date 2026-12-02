@@ -141,6 +141,7 @@ class IdleWizard {
      * @example IdleWizard.UpdateDurationMult(2)
      */
     static UpdateDurationMult(DurationMult) {
+        ; TODO: This only takes effect for subsequent timing calculations. Update it so that existing timers are also adjusted accordingly. - I have no idea how to actually do this.
         Validate.RequireNumberPositive(DurationMult, "DurationMult")
 
         this.DurationMult := DurationMult
@@ -200,7 +201,9 @@ class IdleWizard {
         autoBuyFunc()
 
         ; Dynamic message supplier evaluated on every tooltip tick
-        getMessage := () => Message . ", ClearPopups = [" . String.FromBool(this.ClearPopups) . "]"
+        getMessage := () => Format("{} , ClearPopups = [{}], DurationMult = [{}]",
+            Message, String.FromBool(this.ClearPopups), this.DurationMult
+        )
 
         Timers.TooltipCountdown(
             Duration,
@@ -423,14 +426,15 @@ class IdleWizard {
 ;@region Hotkeys
 #HotIf WinExist(IdleWizard.WindowTitle) && IdleWizard.IsRunning
 ; Global hotkeys (work even if you Alt-Tab away from Idle Wizard) but only when the window exists
-^!p:: IdleWizard.TogglePause()  ; Ctrl+Alt+p to pause/resume
-^!e:: IdleWizard.StopPlan()    ; Ctrl+Alt+e to break out of the current plan
-^!u:: IdleWizard.ToggleClearPopups() ; Ctrl+Alt+u to toggle clearing popups
+^!p::IdleWizard.TogglePause()  ; Ctrl+Alt+p to pause/resume
+^!e::IdleWizard.StopPlan()    ; Ctrl+Alt+e to break out of the current plan
+^!u::IdleWizard.ToggleClearPopups() ; Ctrl+Alt+u to toggle clearing popups
+^!n::IdleWizard.UpdateDurationMult(50)
 
 #HotIf WinActive(IdleWizard.WindowTitle)
-`:: Timers.ToggleFunc(() => IdleWizard.AutoBuyAndUpgrade(), "AutoBuyAndUpgrade", TimeSpan.FromMilliseconds(100))
-F11:: IdleWizard.ExecutePlan("Archon", "Full", 20, false)
-F12:: IdleWizard.ExecutePlan("Archon", "FullNoExile", 20, false)
+`::Timers.ToggleFunc(() => IdleWizard.AutoBuyAndUpgrade(), "AutoBuyAndUpgrade", TimeSpan.FromMilliseconds(100))
+F11::IdleWizard.ExecutePlan("Archon", "Full", 20, false)
+F12::IdleWizard.ExecutePlan("Archon", "FullNoExile", 20, false)
 
 Loop 10 {
     setKey := String(Mod(A_Index, 10)) ; Maps F1..F9 -> "1".."9", F10 -> "0"
