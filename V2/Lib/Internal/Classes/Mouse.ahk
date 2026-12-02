@@ -88,7 +88,6 @@ class Mouse {
         ; Create static variables to track state and timer
         static active
         static fastClickTimer
-        static minClickDelay := TimeSpan.FromMilliseconds(25)
 
         Validate.RequireTimeSpan(Wait, "Wait")
         Validate.RequireNumberGreaterOrEqual(Wait.TotalMilliseconds, 25, "Wait")

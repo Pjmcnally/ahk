@@ -9,8 +9,7 @@
 class Validate {
     ;@region TypeValidation
     /**
-     * Requires a strict AHK boolean (0/false or 1/true).
-     * In AHK v2, booleans are represented as 0 or 1. There is no true Boolean type.
+     * Requires a value of 0/false or 1/true. In AHK v2, there is no true Boolean instead 1 and 0 are used.
      * @param {Any} Value The value to validate.
      * @param {String} Name The name of the value.
      */

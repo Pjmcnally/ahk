@@ -47,7 +47,7 @@ class _StringExtensions extends ExtensionBase {
     /**
      * Checks if the string contains a specified substring.
      * @param {String} Needle The substring to search for.
-     * @param {Boolean} CaseSense Whether the search is case-sensitive.
+     * @param {Boolean} [CaseSense] Whether the search is case-sensitive. Default is false.
      * @returns {Boolean} True if found, false otherwise.
      * @example
      * "hello".Contains("e") ; -> true

@@ -93,7 +93,7 @@ class DiabloSkill {
      * @param {Number} Freq The frequency in milliseconds between activations.
      * @example diabloSkillInstance.Toggle(1000) ; Enables the skill at 1000ms intervals, or disables it if already active.
      */
-    Toggle(Freq) {
+    Toggle(Freq := this.DefaultFreq) {
         (this.Active) ? this.Disable() : this.Enable(Freq)
     }
 
@@ -104,15 +104,13 @@ class DiabloSkill {
      * diabloSkillInstance.Enable(1000) ; Enables the skill at 1000ms intervals.
      * diabloSkillInstance.Enable() ; Uses the default 1000ms interval.
      */
-    Enable(Freq := "") {
+    Enable(Freq := this.DefaultFreq) {
+        Validate.RequireInteger(Freq, "Freq")
+        Validate.RequireNumberPositive(Freq, "Freq")
+
         if (!this.Active) {
             this.Active := True
             this.UseSkill()  ; Trigger immediately
-
-            ; Set frequency to default value if not provided
-            if (!Freq) {
-                Freq := this.DefaultFreq
-            }
 
             ; Activate timer
             timer := this.Timer  ; Not sure why this line is necessary but it is.

@@ -1,5 +1,4 @@
-﻿; TODO: Polish and add validation for input parameters using Validate class
-; TODO: Review this for any ideas to implement: https://www.autohotkey.com/boards/viewtopic.php?t=59127
+﻿; TODO: Review this for any ideas to implement: https://www.autohotkey.com/boards/viewtopic.php?t=59127
 
 ;@region Directives
 #Requires AutoHotkey v2.0
@@ -142,7 +141,7 @@ class Logger {
         output := timeString . " " . logLevel . " " . Text . "`r`n"
 
         this.FileObject.Write(output)
-        this.FileObject.Read(0) ; Flush the file buffer to ensure the log is written to disk immediately
+        this.FileObject.Flush() ; Ensure the log is written to disk immediately for tailing and live observation
     }
 
     /**
@@ -251,7 +250,7 @@ class Logger {
         if (E.Extra) {
             this._WriteLine("Extra " . E.Extra, Level)
         }
-        if (E.File  E.Line) {
+        if (E.File && E.Line) {
             this._WriteLine(E.File . " " . E.Line, Level)
         }
     }

@@ -166,7 +166,7 @@ class TimeSpan {
 
     ;@region UtilityMethods
     /**
-     * Calculates the duration between two YYYYMMDDHH24MISS timestamps (Date2 - Date1).
+     * Calculates the duration between two YYYYMMDDHH24MISS timestamps (Date2 - Date1) with a resolution of seconds.
      * @param {String} Date1 Start timestamp in YYYYMMDDHH24MISS format.
      * @param {String} Date2 End timestamp in YYYYMMDDHH24MISS format.
      * @returns {TimeSpan} The difference between the timestamps.

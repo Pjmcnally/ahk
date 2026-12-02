@@ -57,6 +57,8 @@ class _ArrayExtensions extends ExtensionBase {
          */
         static Fill(Count, Value := "") {
             Validate.RequireInteger(Count, "Count")
+            Validate.RequireNumberPositive(Count, "Count")
+
             result := []
             result.Capacity := Count
             loop Count {
@@ -213,6 +215,7 @@ class _ArrayExtensions extends ExtensionBase {
     static SortObjects(Prop, Ascending := true) {
         Validate.RequireString(Prop, "Prop")
         Validate.RequireBoolean(Ascending, "Ascending")
+
         if (this.Length <= 1)
             return
 

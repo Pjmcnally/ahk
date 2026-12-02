@@ -15,7 +15,7 @@
  * A class for searching for images on the screen.
  * This class is static and should not be instantiated. All methods and properties are static and can be accessed directly from the class.
  */
-class image {
+class Image {
     /**
      * Clicks on an image on the screen.
      * Coordinates use the current Pixel coordinate mode. The Mouse coordinate mode is temporarily matched to it for the click.
