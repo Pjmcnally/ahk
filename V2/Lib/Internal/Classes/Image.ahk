@@ -24,9 +24,9 @@ class image {
      * @param {Number} Y2 The y coordinate of the bottom right corner area to search for the image.
      * @param {String} ImagePath The path to the image to search for.
      * @param {Integer} [Delay] The delay in milliseconds after clicking the image. Must be at least 25ms. Default is 100ms.
-     * @param {Integer} [MaxTryCount] The number of times to attempt to find the image before giving up. Default is 1.
+     * @param {Integer} [MaxTryCount] The number of times to attempt to find the image before giving up. Must be greater than 0. Default is 1.
      * @param {Boolean} [MustFind] Whether to throw an error if the image is not found. Default is false.
-     * @returns {Object} An object with a `success` Boolean and, when found, the image's `x` and `y` coordinates.
+     * @returns {Object} An object with a `success` Boolean and, when found, the image's `x` and `y` coordinates. Coordinates are empty strings when no image is found.
      * @example Image.Click(0, 0, 1920, 1080, "C:\Temp\image.png") ; -> {success: true, x: 100, y: 200}
      */
     static Click(X1, Y1, X2, Y2, ImagePath, Delay := 100, MaxTryCount := 1, MustFind := false) {
@@ -37,6 +37,7 @@ class image {
         Validate.RequireExistingPath(ImagePath, "ImagePath")
         Validate.RequireInteger(Delay, "Delay")
         Validate.RequireInteger(MaxTryCount, "MaxTryCount")
+        Validate.RequireNumberPositive(MaxTryCount, "MaxTryCount")
         Validate.RequireBoolean(MustFind, "MustFind")
 
         results := this.Find(X1, Y1, X2, Y2, ImagePath, MaxTryCount, MustFind)
@@ -55,9 +56,9 @@ class image {
      * @param {Number} X2 The x coordinate of the bottom right corner area to search for the image.
      * @param {Number} Y2 The y coordinate of the bottom right corner area to search for the image.
      * @param {String} ImagePath The path to the image to search for.
-     * @param {Integer} [MaxTryCount] The maximum number of times to attempt to find the image before giving up. Default is 1.
+     * @param {Integer} [MaxTryCount] The maximum number of times to attempt to find the image before giving up. Must be greater than 0. Default is 1.
      * @param {Boolean} [MustFind] Whether to throw an error if the image is not found. Default is false.
-     * @returns {Object} An object with a `success` Boolean and, when found, the image's `x` and `y` coordinates.
+     * @returns {Object} An object with a `success` Boolean and, when found, the image's `x` and `y` coordinates. Coordinates are empty strings when no image is found.
      * @example Image.Find(0, 0, 1920, 1080, "C:\Temp\image.png") ; -> {success: true, x: 100, y: 200}
      */
     static Find(X1, Y1, X2, Y2, ImagePath, MaxTryCount := 1, MustFind := false) {
@@ -67,13 +68,14 @@ class image {
         Validate.RequireInteger(Y2, "Y2")
         Validate.RequireExistingPath(ImagePath, "ImagePath")
         Validate.RequireInteger(MaxTryCount, "MaxTryCount")
+        Validate.RequireNumberPositive(MaxTryCount, "MaxTryCount")
         Validate.RequireBoolean(MustFind, "MustFind")
 
         ; GlobalLogger.WriteDebug("Searching for image by path: " . ImagePath)
         ; GlobalLogger.WriteDebug("Searching area X1: " . X1 . " Y1: " . Y1 . " X2: " . X2 . " Y2: " . Y2)
 
-        outX := unset
-        outY := unset
+        outX := ""
+        outY := ""
         success := false
 
         attemptCount := 1

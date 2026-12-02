@@ -15,7 +15,7 @@
  * @property {String} DateFormat
  * The format for dates in the log. This uses the same format specifiers as the {@link https://www.autohotkey.com/docs/v2/lib/FormatTime.htm|FormatTime} function.
  * @property {String} MinimumLogLevel
- * The minimum level of messages to log. The levels are (in order of severity): "TRACE", "DEBUG", "INFO", "WARN", "ERROR", "FATAL".
+ * The minimum level of messages to log. The levels are (in order of severity): "TRACE", "DEBUG", "INFO", "WARN", "ERROR", "FATAL", "OVER".
  * Any messages with a log level that has a numeric value less than the numeric value of the MinimumLogLevel will not be logged.
  */
 class LoggerSettings {
@@ -80,7 +80,8 @@ class Logger {
     static Init(Settings) {
         if (Settings and (Settings is LoggerSettings)) {
             this._ReadSettings(Settings)
-            this._CreateLogFile()
+            if (this.IsEnabled)
+                this._CreateLogFile()
         } else {
             this.IsEnabled := false
         }
@@ -124,8 +125,8 @@ class Logger {
         if (this.FileObject and (logDateDiff > 0)) {
             this.FileObject.Close()
             this.FileObject := "" ; Release closed file object reference
+            this._CreateLogFile()
         }
-        this._CreateLogFile()
     }
 
     /**

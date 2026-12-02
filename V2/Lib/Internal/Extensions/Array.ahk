@@ -139,7 +139,7 @@ class _ArrayExtensions extends ExtensionBase {
     /**
      * Returns an array containing a randomly selected subset of the original array.
      * Order of the returned elements most likely will not match the original order.
-     * @param {Integer} Count The number of items to select. If `Count` is greater than the length of the array, all items in the array will be returned.
+     * @param {Integer} Count The non-negative integer number of items to select. If `Count` is greater than the length of the array, all items in the array will be returned.
      * @returns {Array} An array containing a randomly selected subset of the original array.
      * @example
      * values := [1, 2, 3]
@@ -148,6 +148,7 @@ class _ArrayExtensions extends ExtensionBase {
      */
     static GetRandomSample(Count) {
         Validate.RequireInteger(Count, "Count")
+        Validate.RequireNumberNonNegative(Count, "Count")
         tempArray := this.clone()
         tempArray.Shuffle()
 

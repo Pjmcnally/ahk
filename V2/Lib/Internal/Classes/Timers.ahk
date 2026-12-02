@@ -132,6 +132,7 @@ class Timers {
 
     /**
      * Toggles a repeating timer on or off by name, or runs a one-shot timer if RepeatInterval is negative.
+     * Named one-shot timers remain tracked until they run and can be cancelled by calling this method with the same name or by using {@link Timers.StopAll}.
      * @param {Callable} Function Callable object (Func, Closure, BoundFunc, or object with Call).
      * @param {String} Name Unique identifier for tracking and toggling the timer.
      * @param {TimeSpan} RepeatInterval The repeat interval as a {@link TimeSpan}. Positive repeats. Negative runs once after the absolute delay.
@@ -185,7 +186,9 @@ class Timers {
         ; One-shot timer
         } else if (RepeatInterval.TotalMilliseconds < 0) {
             delay := Abs(RepeatInterval.TotalMilliseconds)
-            SetTimer(Function, RepeatInterval.TotalMilliseconds)
+            oneShotFn := (*) => this._RunOneShot(Function, Name)
+            this.ActiveTimers[Name] := oneShotFn
+            SetTimer(oneShotFn, RepeatInterval.TotalMilliseconds)
             if ShowTooltip {
                 ToolTip("Scheduled once: " . Name, this.StatusTooltipX, this.StatusTooltipY, this.StatusTooltipSlot)
                 SetTimer(() => this._UpdateStatusTooltip(), -1500)
@@ -225,6 +228,16 @@ class Timers {
     ;@endregion TimerFunctions
 
     ;@region InternalHelpers
+    /**
+     * Removes a one-shot timer from tracking before running its callback.
+     * @param {Callable} Function The callback to run.
+     * @param {String} Name The timer name to remove from tracking.
+     */
+    static _RunOneShot(Function, Name) {
+        this._StopTimer(Name)
+        Function()
+    }
+
     /**
      * Stops a specific timer by name.
      * @param {String} Name The name of the timer to stop.
