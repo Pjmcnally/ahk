@@ -19,11 +19,19 @@
  * Any messages with a log level that has a numeric value less than the numeric value of the MinimumLogLevel will not be logged.
  */
 class LoggerSettings {
-    __New(enabled, folderPath, dateFormat, minimumLogLevel) {
-        this.Enabled := enabled
-        this.FolderPath := folderPath
-        this.DateFormat := dateFormat
-        this.MinimumLogLevel := minimumLogLevel
+    /**
+     * Creates settings for the Logger.
+     * @param {Boolean} Enabled Whether logging is enabled.
+     * @param {String} FolderPath The folder where log files will be stored.
+     * @param {String} DateFormat The date format to use in log entries.
+     * @param {String} MinimumLogLevel The minimum severity to write: "TRACE", "DEBUG", "INFO", "WARN", "ERROR", "FATAL", or "OVER".
+     * @example settings := LoggerSettings(true, A_ScriptDir . "\logs\", "yyyy-MM-dd HH:mm:ss", "INFO") ; -> LoggerSettings instance
+     */
+    __New(Enabled, FolderPath, DateFormat, MinimumLogLevel) {
+        this.Enabled := Enabled
+        this.FolderPath := FolderPath
+        this.DateFormat := DateFormat
+        this.MinimumLogLevel := MinimumLogLevel
     }
 }
 ;@endregion Class LoggerSettings
@@ -67,12 +75,11 @@ class Logger {
 
     /**
      * Static method to initialize the logger with the specified settings. See {@link LoggerSettings} for the settings that can be used to configure the Logger.
-     * @param {LoggerSettings} settings
-     * The settings for the logger.
+     * @param {LoggerSettings} Settings The settings for the logger.
      */
-    static Init(settings) {
-        if (settings and (settings is LoggerSettings)) {
-            this._ReadSettings(settings)
+    static Init(Settings) {
+        if (Settings and (Settings is LoggerSettings)) {
+            this._ReadSettings(Settings)
             this._CreateLogFile()
         } else {
             this.IsEnabled := false
@@ -83,15 +90,13 @@ class Logger {
 
     /**
      * Static internal method to read the settings for the logger. See {@link LoggerSettings} for the settings that can be used to configure the Logger.
-     * @param {LoggerSettings} settings
-     * The settings for the logger.
-     * If settings are not provided or are invalid the logger is disabled.
+     * @param {LoggerSettings} Settings The settings for the logger.
      */
-    static _ReadSettings(settings) {
-        this.IsEnabled := settings.HasProp("Enabled") ? settings.Enabled : false
-        this.DateFormat := settings.HasProp("DateFormat") ? settings.DateFormat : ""
-        this.LogFolderPath := settings.HasProp("FolderPath") ? settings.FolderPath : ""
-        this.MinimumLogLevel := settings.HasProp("MinimumLogLevel") ? settings.MinimumLogLevel : ""
+    static _ReadSettings(Settings) {
+        this.IsEnabled := Settings.HasProp("Enabled") ? Settings.Enabled : false
+        this.DateFormat := Settings.HasProp("DateFormat") ? Settings.DateFormat : ""
+        this.LogFolderPath := Settings.HasProp("FolderPath") ? Settings.FolderPath : ""
+        this.MinimumLogLevel := Settings.HasProp("MinimumLogLevel") ? Settings.MinimumLogLevel : ""
     }
 
     /**
@@ -99,15 +104,15 @@ class Logger {
      */
     static _CreateLogFile() {
         ; Setup folder and file for logging
-        this.logFileName := FormatTime(A_Now, "yyyy-MM-dd") . ".log"
-        this.logFullPath := this.logFolderPath . this.logFileName
-        if (!DirExist(this.logFolderPath)) {
-            DirCreate(this.logFolderPath)
+        this.LogFileName := FormatTime(A_Now, "yyyy-MM-dd") . ".log"
+        this.LogFullPath := this.LogFolderPath . this.LogFileName
+        if (!DirExist(this.LogFolderPath)) {
+            DirCreate(this.LogFolderPath)
         }
 
         ; Create file object
-        this.FileObject := FileOpen(this.logFullPath, "a", "UTF-8-RAW")
-        this._WriteLine("Log started. Minimum Log level=[" . this.MinimumLogLevel . "]. Log Location=[" . this.logFullPath . "]", "OVER")
+        this.FileObject := FileOpen(this.LogFullPath, "a", "UTF-8-RAW")
+        this._WriteLine("Log started. Minimum Log level=[" . this.MinimumLogLevel . "]. Log Location=[" . this.LogFullPath . "]", "OVER")
     }
 
     /**
@@ -115,7 +120,7 @@ class Logger {
      */
     static _RollLogFile() {
         ; Rotate log files if the date has changed since the last log entry. This will create a new log file for the new date and close the old log file.
-        logDateDiff := DateDiff(A_Now, FileGetTime(this.logFullPath), "D")
+        logDateDiff := DateDiff(A_Now, FileGetTime(this.LogFullPath), "D")
         if (this.FileObject and (logDateDiff > 0)) {
             this.FileObject.Close()
             this.FileObject := "" ; Release closed file object reference
@@ -125,17 +130,15 @@ class Logger {
 
     /**
      * Static internal method to add a line to the log file. This is only used internally. For public use try {@link Logger.WriteLog}.
-     * @param {String} text
-     * The text to add to the log file
-     * @param {String} level
-     * The log level of the line to add.
+     * @param {String} Text The text to add to the log file.
+     * @param {String} Level The log level of the line to add.
      * Because this method writes directly to the log it will add lines even if the log level is below the MinimumLogLevel.
      * That is one reason why this should not be used publicly. Instead use `WriteLog`
      */
-    static _WriteLine(text, level) {
+    static _WriteLine(Text, Level) {
         timeString := FormatTime(A_Now, this.DateFormat)
-        logLevel := Format("{:-5}", level)
-        output := timeString . " " . logLevel . " " . text . "`r`n"
+        logLevel := Format("{:-5}", Level)
+        output := timeString . " " . logLevel . " " . Text . "`r`n"
 
         this.FileObject.Write(output)
         this.FileObject.Read(0) ; Flush the file buffer to ensure the log is written to disk immediately
@@ -143,16 +146,14 @@ class Logger {
 
     /**
      * Writes data to the log file.
-     * @param {String} text
-     * The text to add to the log file
-     * @param {String} level
-     * The log level of the line to add. If the log level is less than the MinimumLogLevel the call will be disregarded and nothing will be written to the log file.
+     * @param {String} Text The text to add to the log file.
+     * @param {String} Level The log level to write. If it is below `MinimumLogLevel`, the message is ignored.
      * If the logger is not enabled the call will be disregarded and nothing will be written to the log file.
      */
-    static WriteLog(text, level) {
-        if (this.IsEnabled && (this.logLevels[level] >= this.logLevels[this.MinimumLogLevel])) {
+    static WriteLog(Text, Level) {
+        if (this.IsEnabled && (this.LogLevels[Level] >= this.LogLevels[this.MinimumLogLevel])) {
             this._RollLogFile()
-            this._WriteLine(text, level)
+            this._WriteLine(Text, Level)
         }
     }
 
@@ -160,99 +161,96 @@ class Logger {
      * Writes data to the log file with an log level of "TRACE".
      * If this log level is less than the minimum log level the call will be disregarded and nothing will be written to the log.
      * If the logger is not enabled the call will be disregarded and nothing will be written to the log file.
-     * @param {String} text
-     * The text to add to the log file
+     * @param {String} Text The text to add to the log file.
      */
-    static WriteTrace(text) {
-        this.WriteLog(text, "TRACE")
+    static WriteTrace(Text) {
+        this.WriteLog(Text, "TRACE")
     }
 
     /**
      * Writes data to the log file with an log level of "DEBUG".
      * If this log level is less than the minimum log level the call will be disregarded and nothing will be written to the log.
      * If the logger is not enabled the call will be disregarded and nothing will be written to the log file.
-     * @param {String} text
-     * The text to add to the log file
+     * @param {String} Text The text to add to the log file.
      */
-    static WriteDebug(text) {
-        this.WriteLog(text, "DEBUG")
+    static WriteDebug(Text) {
+        this.WriteLog(Text, "DEBUG")
     }
 
     /**
      * Writes data to the log file with an log level of "INFO".
      * If this log level is less than the minimum log level the call will be disregarded and nothing will be written to the log.
      * If the logger is not enabled the call will be disregarded and nothing will be written to the log file.
-     * @param {String} text
-     * The text to add to the log file
+     * @param {String} Text The text to add to the log file.
      */
-    static WriteInfo(text) {
-        this.WriteLog(text, "INFO")
+    static WriteInfo(Text) {
+        this.WriteLog(Text, "INFO")
     }
 
     /**
      * Writes data to the log file with an log level of "WARN".
      * If this log level is less than the minimum log level the call will be disregarded and nothing will be written to the log.
      * If the logger is not enabled the call will be disregarded and nothing will be written to the log file.
-     * @param {String} text
-     * The text to add to the log file
+     * @param {String} Text The text to add to the log file.
      */
-    static WriteWarn(text) {
-        this.WriteLog(text, "WARN")
+    static WriteWarn(Text) {
+        this.WriteLog(Text, "WARN")
     }
 
     /**
      * Writes data to the log file with an log level of "ERROR".
      * If this log level is less than the minimum log level the call will be disregarded and nothing will be written to the log.
      * If the logger is not enabled the call will be disregarded and nothing will be written to the log file.
-     * @param {String} text
-     * The text to add to the log file
+     * @param {String} Text The text to add to the log file.
+     * @param {Error} [E] Optional AutoHotkey error whose details are also written when ERROR messages are enabled.
      */
-    static WriteError(text, e := "") {
-        this.WriteLog(text, "ERROR")
+    static WriteError(Text, E := "") {
+        this.WriteLog(Text, "ERROR")
+        if (E && this.IsEnabled && (this.LogLevels["ERROR"] >= this.LogLevels[this.MinimumLogLevel])) {
+            this._WriteErrorDetail(E)
+        }
     }
 
     /**
      * Writes data to the log file with an log level of "FATAL".
      * If this log level is less than the minimum log level the call will be disregarded and nothing will be written to the log.
      * If the logger is not enabled the call will be disregarded and nothing will be written to the log file.
-     * @param {String} text
-     * The text to add to the log file
+     * @param {String} Text The text to add to the log file.
+     * @param {Error} [E] Optional AutoHotkey error whose details are also written when FATAL messages are enabled.
      */
-    static WriteFatal(text, e := "") {
-        this.WriteLog(text, "FATAL")
+    static WriteFatal(Text, E := "") {
+        this.WriteLog(Text, "FATAL")
 
-        if (e) {
-            this._WriteErrorDetail(e)
+        if (E && this.IsEnabled && (this.LogLevels["FATAL"] >= this.LogLevels[this.MinimumLogLevel])) {
+            this._WriteErrorDetail(E)
         }
     }
 
     /**
      * Writes data to the log file with an log level of "OVER".
      * This log level is special and will always be written to the log as long as the logger is enabled.
-     * @param {String} text
-     * The text to add to the log file
+     * @param {String} Text The text to add to the log file.
      */
-    static WriteOver(text) {
-        this.WriteLog(text, "OVER")
+    static WriteOver(Text) {
+        this.WriteLog(Text, "OVER")
     }
 
     /**
      * Internal static function that writes AutoHotkey errors (with all internal parts) to the log file.
-     * @param {String} text
-     * The text to add to the log file
+     * @param {Error} E The AutoHotkey error whose details should be written.
      */
-    static _WriteErrorDetail(e) {
-        if (e.Message) {
-            this._WriteLine("Message " . e.Message, "ERROR")
+    static _WriteErrorDetail(E) {
+        if (E.Message) {
+            this._WriteLine("Message " . E.Message, "ERROR")
         }
-        if (e.What) {
-            this._WriteLine("What " . e.What, "ERROR")
+        if (E.What) {
+            this._WriteLine("What " . E.What, "ERROR")
         }
-        if (e.Extra) {
-            this._WriteLine("Extra " . e.Extra, "ERROR")
+        if (E.Extra) {
+            this._WriteLine("Extra " . E.Extra, "ERROR")
         }
-        if (e.File  e.Line) {
-            this._WriteLine(e.File . " " . e.Line, "ERROR")
+        if (E.File  E.Line) {
+            this._WriteLine(E.File . " " . E.Line, "ERROR")
         }
     }
 

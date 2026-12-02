@@ -13,12 +13,12 @@ class _StringExtensions extends ExtensionBase {
     ;@region Static Methods
     class StaticMethods {
         /**
-         * Converts a boolean (1/0 or truthy/falsy value) into "true" or "false".
+         * Converts a strict AHK boolean (0 or 1) into "true" or "false".
          * @param {Boolean} Value The boolean value to convert.
          * @returns {String} "true" or "false".
          * @example
-         * String.FromBool(1) -> "true"
-         * String.FromBool(0) -> "false"
+         * String.FromBool(1) ; -> "true"
+         * String.FromBool(0) ; -> "false"
          */
         static FromBool(Value) {
             Validate.RequireBoolean(Value, "Value")
@@ -32,8 +32,8 @@ class _StringExtensions extends ExtensionBase {
      * Capitalizes the first character of the string and lowercases the rest.
      * @returns {String} The capitalized string.
      * @example
-     * "hello".Capitalize() -> "Hello"
-     * "".Capitalize() -> ""
+     * "hello".Capitalize() ; -> "Hello"
+     * "".Capitalize() ; -> ""
      */
     static Capitalize() {
         if (this = "")
@@ -47,9 +47,9 @@ class _StringExtensions extends ExtensionBase {
      * @param {Boolean} CaseSense Whether the search is case-sensitive.
      * @returns {Boolean} True if found, false otherwise.
      * @example
-     * "hello".Contains("e") -> true
-     * "hello".Contains("E", true) -> false
-     * "hello".Contains("E", false) -> true
+     * "hello".Contains("e") ; -> true
+     * "hello".Contains("E", true) ; -> false
+     * "hello".Contains("E", false) ; -> true
      */
     static Contains(Needle, CaseSense := false) {
         Validate.RequireString(Needle, "Needle")

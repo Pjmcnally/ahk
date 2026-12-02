@@ -19,9 +19,9 @@ class _ArrayExtensions extends ExtensionBase {
          * @param {Integer} Step The increment/decrement amount (defaults to 1 or -1).
          * @returns {Array} An array of integers.
          * @example
-         * Array.Range(1, 5)       -> [1, 2, 3, 4, 5]
-         * Array.Range(5, 1)       -> [5, 4, 3, 2, 1]
-         * Array.Range(2, 10, 2)   -> [2, 4, 6, 8, 10]
+         * Array.Range(1, 5)       ; -> [1, 2, 3, 4, 5]
+         * Array.Range(5, 1)       ; -> [5, 4, 3, 2, 1]
+         * Array.Range(2, 10, 2)   ; -> [2, 4, 6, 8, 10]
          */
         static Range(Start, Stop, Step := 0) {
             Validate.RequireInteger(Start, "Start")
@@ -49,8 +49,8 @@ class _ArrayExtensions extends ExtensionBase {
          * @param {Any} Value The default value for each element (defaults to an empty string).
          * @returns {Array} A new array filled with the specified value.
          * @example
-         * Array.Fill(3)        -> ["", "", ""]
-         * Array.Fill(3, 0)     -> [0, 0, 0]
+         * Array.Fill(3)        ; -> ["", "", ""]
+         * Array.Fill(3, 0)     ; -> [0, 0, 0]
          */
         static Fill(Count, Value := "") {
             Validate.RequireInteger(Count, "Count")
@@ -67,8 +67,8 @@ class _ArrayExtensions extends ExtensionBase {
          * @param {Array} Arrays* The arrays to merge.
          * @returns {Array} A new array containing all elements from the input arrays.
          * @example
-         * Array.Concat([1, 2], [3, 4])   -> [1, 2, 3, 4]
-         * Array.Concat([1], [2], [3])    -> [1, 2, 3]
+         * Array.Concat([1, 2], [3, 4])   ; -> [1, 2, 3, 4]
+         * Array.Concat([1], [2], [3])    ; -> [1, 2, 3]
          */
         static Concat(Arrays*) {
             result := []
@@ -86,11 +86,12 @@ class _ArrayExtensions extends ExtensionBase {
     ;@region Instance Methods
     /**
      * Joins the elements of an array into a string, separated by a specified delimiter.
-     * @param {String} Delimiter The string to use as a separator.
+     * @param {String} [Delimiter] The string to use as a separator. Default is ",".
      * @returns {String} The joined string.
      * @example
-     * Array.Join([1, 2, 3], "-")   -> "1-2-3"
-     * Array.Join([1, 2, 3])        -> "1,2,3"
+     * values := [1, 2, 3]
+     * values.Join("-") ; -> "1-2-3"
+     * values.Join()    ; -> "1,2,3"
      */
     static Join(Delimiter := ",") {
         Validate.RequireString(Delimiter, "Delimiter")
@@ -106,8 +107,9 @@ class _ArrayExtensions extends ExtensionBase {
      * @param {Any} Value The value to search for.
      * @returns {Boolean} True if the value exists in the array, false otherwise.
      * @example
-     * Array.Includes([1, 2, 3], 2)   -> true
-     * Array.Includes([1, 2, 3], 4)   -> false
+     * values := [1, 2, 3]
+     * values.Includes(2) ; -> true
+     * values.Includes(4) ; -> false
      */
     static Includes(Value) {
         for index, element in this {
@@ -120,9 +122,10 @@ class _ArrayExtensions extends ExtensionBase {
 
     /**
      * Returns a random item from the array.
-     * @returns {Any} A random item from the array.
+     * @returns {Any} A random item from the array, or an empty string if the array is empty.
      * @example
-     * Array.GetRandomItem([1, 2, 3])   -> 1 (or 2, or 3)
+     * values := [1, 2, 3]
+     * values.GetRandomItem() ; -> 1 (or 2, or 3)
      */
     static GetRandomItem() {
         if (this.Length = 0) {
@@ -139,8 +142,9 @@ class _ArrayExtensions extends ExtensionBase {
      * @param {Integer} Count The number of items to select. If `Count` is greater than the length of the array, all items in the array will be returned.
      * @returns {Array} An array containing a randomly selected subset of the original array.
      * @example
-     * Array.GetRandomSample([1, 2, 3], 2)   -> [1, 3] (or any other combination of 2 elements)
-     * Array.GetRandomSample([1, 2, 3], 5)   -> [1, 2, 3]
+     * values := [1, 2, 3]
+     * values.GetRandomSample(2) ; -> [1, 3] (or any other 2-element subset)
+     * values.GetRandomSample(5) ; -> all 3 elements in a random order
      */
     static GetRandomSample(Count) {
         Validate.RequireInteger(Count, "Count")
@@ -161,9 +165,11 @@ class _ArrayExtensions extends ExtensionBase {
     }
 
     /**
-     * Shuffles an array in place using the Fischer-Yates algorithm
+     * Shuffles an array in place using the Fisher-Yates algorithm.
+     * Does not return a value.
      * @example
-     * Array.Shuffle([1, 2, 3])   -> [2, 1, 3] (or any other permutation)
+     * values := [1, 2, 3]
+     * values.Shuffle() ; values is now [2, 1, 3] (or any other permutation)
      */
     static Shuffle() {
         i := this.Length
@@ -176,10 +182,12 @@ class _ArrayExtensions extends ExtensionBase {
 
     /**
      * Swaps the specified elements of an array in place.
-     * @param {Integer} i The index of the first element to swap
-     * @param {Integer} j The index of the second element to swap
+     * @param {Integer} i The one-based index of the first element to swap.
+     * @param {Integer} j The one-based index of the second element to swap.
+     * Does not return a value.
      * @example
-     * Array.Swap([4, 5, 6], 1, 3)   -> [6, 5, 4]
+     * values := [4, 5, 6]
+     * values.Swap(1, 3) ; values is now [6, 5, 4]
      */
     static Swap(i, j) {
         Validate.RequireInteger(i, "i")
@@ -192,10 +200,11 @@ class _ArrayExtensions extends ExtensionBase {
     /**
      * Sorts an array of objects or maps using the Insertion Sort algorithm.
      * @param {String} Prop The property name (for objects) or key name (for Maps).
-     * @param {Boolean} Ascending True for A-Z/0-9, False for Z-A/9-0.
+     * @param {Boolean} [Ascending] True for ascending order, false for descending. Default is true.
+     * Sorts the array in place and does not return a value.
      * @example
-     * Array.SortObjects([{Name: "Alice"}, {Name: "Bob"}], "Name", true)  ; -> [{Name: "Alice"}, {Name: "Bob"}]
-     * Array.SortObjects([{Name: "Alice"}, {Name: "Bob"}], "Name", false) ; -> [{Name: "Bob"}, {Name: "Alice"}]
+     * people := [{Name: "Bob"}, {Name: "Alice"}]
+     * people.SortObjects("Name") ; people is now [{Name: "Alice"}, {Name: "Bob"}]
      */
     static SortObjects(Prop, Ascending := true) {
         Validate.RequireString(Prop, "Prop")

@@ -41,12 +41,15 @@ class Timers {
      * @param {String|Callable} [Message] Tooltip template string or a callable returning the template string containing {} for the remaining time.
      * @param {TimeSpan} [UpdateFrequency] Time between updates as a {@link TimeSpan}. Must be at least 25ms. Default is 100ms.
      * @param {Boolean} [Wait] Whether to wait until the countdown and callback finish. Default is false.
-     * @param {Function} [Callback] Callable invoked when the countdown reaches zero. Default is (*) => "".
-     * @param {Number} [ToolTip_x] Tooltip X-coordinate. Default is 0.
-     * @param {Number} [ToolTip_y] Tooltip Y-coordinate. Default is 0.
-     * @param {Number} [WhichToolTip] Tooltip slot from 1 to 20; use distinct slots for simultaneous tooltips. Default is 1.
-     * @param {Function} [CancelCheck] Callable that returns true if the countdown should be cancelled. Default is (*) => false.
-     * @param {Function} [PauseCheck] Callable that returns true if the countdown should be paused. Default is (*) => false.
+     * @param {Callable} [Callback] Callable invoked when the countdown completes or is cancelled. Default is (*) => "".
+     * @param {Integer} [ToolTip_x] Tooltip X-coordinate. Default is 0.
+     * @param {Integer} [ToolTip_y] Tooltip Y-coordinate. Default is 0.
+     * @param {Integer} [WhichToolTip] Tooltip slot from 1 to 20; use distinct slots for simultaneous tooltips. Default is 1.
+     * @param {Callable} [CancelCheck] Callable that returns true if the countdown should be cancelled. Default is (*) => false.
+     * @param {Callable} [PauseCheck] Callable that returns true if the countdown should be paused. Default is (*) => false.
+     * If `Wait` is true and the countdown is cancelled, throws an Error with message "CountdownCancelled".
+     * @example
+     * Timers.TooltipCountdown(TimeSpan.FromSeconds(3)) ; Shows a tooltip countdown for 3 seconds, then clears it.
      */
         static TooltipCountdown(
             Duration,
@@ -129,13 +132,15 @@ class Timers {
 
     /**
      * Toggles a repeating timer on or off by name, or runs a one-shot timer if RepeatInterval is negative.
-     * @param {Function} Function Callable object (Func, Closure, BoundFunc, or object with Call).
+     * @param {Callable} Function Callable object (Func, Closure, BoundFunc, or object with Call).
      * @param {String} Name Unique identifier for tracking and toggling the timer.
      * @param {TimeSpan} RepeatInterval The repeat interval as a {@link TimeSpan}. Positive repeats. Negative runs once after the absolute delay.
      * @param {TimeSpan} [Duration] Maximum repeating timer runtime as a {@link TimeSpan}; 0 means no automatic stop. Default is 0ms.
      * @param {Boolean} [Wait] Whether to wait until the repeating timer stops or the one-shot delay expires. Default is false.
      * @param {Boolean} [ShowTooltip] Whether to show this timer's status; the starting setting also applies when stopping. Default is true.
-     * @example Timers.ToggleFunc(MyFunction, "My timer", TimeSpan.FromMilliseconds(100), , , false)
+     * @example
+     * Timers.ToggleFunc(MyFunction, "My timer", TimeSpan.FromMilliseconds(100), , , false) ; Starts without showing the status tooltip.
+     * Timers.ToggleFunc(MyFunction, "My timer", TimeSpan.FromMilliseconds(100), , , false) ; Calling again with the same name stops it.
      */
     static ToggleFunc(Function, Name, RepeatInterval, Duration := TimeSpan.FromMilliseconds(0), Wait := false, ShowTooltip := true) {
         Validate.RequireCallable(Function, "Function")
@@ -201,7 +206,8 @@ class Timers {
 
     /**
      * Returns a Map of names and types for all currently active timers.
-     * @returns {Map} Map of active timer names to their types ("Active" or "ActiveStop").
+     * @returns {Map} A map from timer names to their status: "Active", "Active (Auto-Stop)", or "ActiveStop".
+     * @example Timers.ListAll() ; -> Map("Example timer", "Active")
      */
     static ListAll() {
         names := Map()

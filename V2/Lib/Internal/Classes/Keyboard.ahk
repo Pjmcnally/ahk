@@ -20,8 +20,8 @@ class Keyboard {
      * If `false`, the keystrokes will be sent as normal. Some symbols have special meanings in normal mode and will be interpreted as such.
      * For example, `!` will be interpreted as the Alt key, `^` will be interpreted as the Control key, and `+` will be interpreted as the Shift key.
      * @example
-     * Keyboard.SendWait("Hello World", TimeSpan.FromMilliseconds(100))
-     * Keyboard.SendWait("!^+{Enter}", TimeSpan.FromMilliseconds(50), true)
+     * Keyboard.SendWait("Hello World", TimeSpan.FromMilliseconds(100)) ; Sends the keystrokes, then waits 100ms.
+     * Keyboard.SendWait("!^+{Enter}", TimeSpan.FromMilliseconds(50), true) ; Sends the characters literally, then waits 50ms.
      */
     static SendWait(Keys, Wait, Literal := false) {
         Validate.RequireString(Keys, "Keys")

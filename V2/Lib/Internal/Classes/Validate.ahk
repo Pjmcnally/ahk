@@ -3,6 +3,9 @@
 ;@endregion Directives
 
 ;@region Class Validate
+/**
+ * Provides input-validation helpers. Methods return no value; they throw TypeError for type mismatches and ValueError for invalid values or constraints.
+ */
 class Validate {
     ;@region TypeValidation
     /**

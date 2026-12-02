@@ -19,8 +19,8 @@ class Mouse {
      * @param {TimeSpan} Wait The time to wait after performing the clicks, as a {@link TimeSpan} object. Must be at least 25ms.
      * @param {String} [Options] Additional options for the click, such as "Right" for a right-click. {@link https://www.autohotkey.com/docs/v2/commands/Click.htm|Click Options}
      * @example
-     * Mouse.ClickWait(100, 200, 1, TimeSpan.FromMilliseconds(100))
-     * Mouse.ClickWait(100, 200, 2, TimeSpan.FromMilliseconds(200), "Right")
+     * Mouse.ClickWait(100, 200, 1, TimeSpan.FromMilliseconds(100)) ; Moves, clicks once, then waits 100ms.
+     * Mouse.ClickWait(100, 200, 2, TimeSpan.FromMilliseconds(200), "Right") ; Moves, right-clicks twice, then waits 200ms.
      */
     static ClickWait(X, Y, ClickCount, Wait, Options := "") {
         ; Validate input types and values
@@ -79,10 +79,10 @@ class Mouse {
      * @param {Boolean} [DisableOnMove] Whether to disable fast clicking when the mouse is moved. Default is false.
      * @param {Number} [AllowedPositionVariance] The allowed variance in position (by pixels) for the cursor before terminating the process. Only used when disableOnMove is set to true. Default is 100 pixels.
      * @example
-     * Mouse.ToggleFastClick()
-     * Mouse.ToggleFastClick(TimeSpan.FromMilliseconds(50))
-     * Mouse.ToggleFastClick(TimeSpan.FromMilliseconds(50), true)
-     * Mouse.ToggleFastClick(TimeSpan.FromMilliseconds(50), true, 50)
+     * Mouse.ToggleFastClick() ; Toggles fast clicking using the default 100ms interval.
+     * Mouse.ToggleFastClick(TimeSpan.FromMilliseconds(50)) ; Toggles fast clicking using a 50ms interval.
+     * Mouse.ToggleFastClick(TimeSpan.FromMilliseconds(50), true) ; Also disables clicking if the mouse moves.
+     * Mouse.ToggleFastClick(TimeSpan.FromMilliseconds(50), true, 50) ; Uses a 50px movement tolerance.
      */
     static ToggleFastClick(Wait := TimeSpan.FromMilliseconds(100), DisableOnMove := false, AllowedPositionVariance := 100) {
         ; Create static variables to track state and timer

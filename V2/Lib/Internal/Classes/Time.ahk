@@ -11,7 +11,7 @@
 /**
  * Represents a time interval (duration) with utilities for unit conversion,
  * arithmetic, string parsing, and custom string formatting.
- * @property {Integer} TotalMilliseconds Duration in milliseconds, initialized as an integer.
+ * @property {Integer} TotalMilliseconds Duration in milliseconds. This value can be changed after construction.
  * @property {Float} TotalSeconds Duration in seconds, including fractional part.
  * @property {Float} TotalMinutes Duration in minutes, including fractional part.
  * @property {Float} TotalHours Duration in hours, including fractional part.
@@ -22,24 +22,24 @@
  * @property {Integer} Hours The hours component of the time interval.
  * @property {Integer} Days The whole days component of the time interval.
  * @example
- * TimeSpan.FromMilliseconds(500)
- * TimeSpan.FromSeconds(1)
- * TimeSpan.FromMinutes(1)
- * TimeSpan.FromHours(1)
- * TimeSpan.FromDays(1)
+ * TimeSpan.FromMilliseconds(500) ; -> TotalMilliseconds = 500
+ * TimeSpan.FromSeconds(1)        ; -> TotalMilliseconds = 1000
+ * TimeSpan.FromMinutes(1)        ; -> TotalMilliseconds = 60000
+ * TimeSpan.FromHours(1)          ; -> TotalMilliseconds = 3600000
+ * TimeSpan.FromDays(1)           ; -> TotalMilliseconds = 86400000
  */
 class TimeSpan {
     ;@region ConstructorMethods
     /**
      * Initializes a new instance of the TimeSpan class.
-     * @param {Number} [Milliseconds] Duration in milliseconds Default is 0.
+     * @param {Number} [Milliseconds] Duration in milliseconds. Default is 0.
      */
     __New(Milliseconds := 0) {
         Validate.RequireNumber(Milliseconds, "Milliseconds")
 
         /**
-         * Gets or sets the duration in milliseconds.
-         * @type {Number}
+         * Gets or sets the duration in milliseconds, rounded to the nearest integer.
+         * @type {Integer}
          */
         this.TotalMilliseconds := Integer(Round(Milliseconds))
     }
@@ -112,7 +112,7 @@ class TimeSpan {
      * Returns a TimeSpan that represents a specified number of milliseconds.
      * @param {Number} Milliseconds Duration in milliseconds
      * @returns {TimeSpan} The resulting duration.
-     * @example TimeSpan.FromMilliseconds(500) // returns a TimeSpan representing 500 milliseconds
+     * @example TimeSpan.FromMilliseconds(500) ; -> TimeSpan with TotalMilliseconds = 500
      */
     static FromMilliseconds(Milliseconds) {
         Validate.RequireNumber(Milliseconds, "Milliseconds")
@@ -123,7 +123,7 @@ class TimeSpan {
      * Returns a TimeSpan that represents a specified number of seconds.
      * @param {Number} Seconds Duration in seconds
      * @returns {TimeSpan} The resulting duration.
-     * @example TimeSpan.FromSeconds(5) // returns a TimeSpan representing 5 seconds
+     * @example TimeSpan.FromSeconds(5) ; -> TimeSpan with TotalMilliseconds = 5000
      */
     static FromSeconds(Seconds) {
         Validate.RequireNumber(Seconds, "Seconds")
@@ -134,7 +134,7 @@ class TimeSpan {
      * Returns a TimeSpan that represents a specified number of minutes.
      * @param {Number} Minutes Duration in minutes
      * @returns {TimeSpan} The resulting duration.
-     * @example TimeSpan.FromMinutes(5) // returns a TimeSpan representing 5 minutes
+     * @example TimeSpan.FromMinutes(5) ; -> TimeSpan with TotalMilliseconds = 300000
      */
     static FromMinutes(Minutes) {
         Validate.RequireNumber(Minutes, "Minutes")
@@ -145,7 +145,7 @@ class TimeSpan {
      * Returns a TimeSpan that represents a specified number of hours.
      * @param {Number} Hours Duration in hours
      * @returns {TimeSpan} The resulting duration.
-     * @example TimeSpan.FromHours(5) // returns a TimeSpan representing 5 hours
+     * @example TimeSpan.FromHours(5) ; -> TimeSpan with TotalMilliseconds = 18000000
      */
     static FromHours(Hours) {
         Validate.RequireNumber(Hours, "Hours")
@@ -156,7 +156,7 @@ class TimeSpan {
      * Returns a TimeSpan that represents a specified number of days.
      * @param {Number} Days Duration in days
      * @returns {TimeSpan} The resulting duration.
-     * @example TimeSpan.FromDays(5) // returns a TimeSpan representing 5 days
+     * @example TimeSpan.FromDays(5) ; -> TimeSpan with TotalMilliseconds = 432000000
      */
     static FromDays(Days) {
         Validate.RequireNumber(Days, "Days")
@@ -170,7 +170,7 @@ class TimeSpan {
      * @param {String} Date1 Start timestamp in YYYYMMDDHH24MISS format.
      * @param {String} Date2 End timestamp in YYYYMMDDHH24MISS format.
      * @returns {TimeSpan} The difference between the timestamps.
-     * @example TimeSpan.Between("20240101000000", "20240101050000") // returns a TimeSpan representing 5 hours
+     * @example TimeSpan.Between("20240101000000", "20240101050000") ; -> TimeSpan with TotalMilliseconds = 18000000
      */
     static Between(Date1, Date2) {
         Validate.RequireString(Date1, "Date1")
@@ -185,10 +185,10 @@ class TimeSpan {
 
     /**
      * Parses a duration string into a TimeSpan instance.
-     * Supported formats: "[-][d.|d ]hh:mm:ss[.fff]", "[-]mm:ss[.fff]", or "[-]ss[.fff]".
+     * Supports an optional sign and day count before "hh:mm:ss[.fff]"; separate the day count with "." or a literal "d" (optionally followed by whitespace). Also supports "[-]mm:ss[.fff]" and "[-]ss[.fff]".
      * @param {String} IntervalString String representation of the time interval.
      * @returns {TimeSpan} The parsed duration.
-     * @example TimeSpan.Parse("1.05:30:15.250") // returns a TimeSpan representing 1 day, 5 hours, 30 minutes, 15 seconds, and 250 milliseconds
+     * @example TimeSpan.Parse("1.05:30:15.250") ; -> TimeSpan with TotalMilliseconds = 106215250
      */
     static Parse(IntervalString) {
         Validate.RequireString(IntervalString, "IntervalString")
@@ -239,11 +239,8 @@ class TimeSpan {
      * @param {String} Str The string to parse.
      * @param {VarRef} Result Receives the parsed TimeSpan if successful, or "" on failure.
      * @returns {Boolean} True if parsing succeeded; otherwise, false.
-     * @example success := TimeSpan.TryParse("1.05:30:15.250", result)
-     * if (success)
-     *     ; result contains the parsed TimeSpan
-     * else
-     *     ; parsing failed
+     * @example
+     * success := TimeSpan.TryParse("1.05:30:15.250", &result) ; success -> true, result.TotalMilliseconds -> 106215250
      */
     static TryParse(Str, &Result) {
         try {
@@ -260,9 +257,9 @@ class TimeSpan {
      * @param {TimeSpan} Other Duration to compare as a {@link TimeSpan}.
      * @returns {Integer} -1 if this < Other, 0 if equal, or 1 if this > Other.
      * @example
-     * result := TimeSpan("1.05:30:15.250").CompareTo(TimeSpan("1.05:30:15.250")) ; returns 0
-     * result := TimeSpan("1.05:30:15.250").CompareTo(TimeSpan("0.05:30:15.250")) ; returns 1
-     * result := TimeSpan("0.05:30:15.250").CompareTo(TimeSpan("1.05:30:15.250")) ; returns -1
+     * result := TimeSpan.Parse("1.05:30:15.250").CompareTo(TimeSpan.Parse("1.05:30:15.250")) ; -> 0
+     * result := TimeSpan.Parse("1.05:30:15.250").CompareTo(TimeSpan.Parse("0.05:30:15.250")) ; -> 1
+     * result := TimeSpan.Parse("0.05:30:15.250").CompareTo(TimeSpan.Parse("1.05:30:15.250")) ; -> -1
      */
     CompareTo(Other) {
         Validate.RequireTimeSpan(Other, "Other")

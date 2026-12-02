@@ -4,6 +4,7 @@
 
 ;@region Includes
 #Include "%A_LineFile%\..\"
+#Include "Time.ahk"
 #Include "Mouse.ahk"
 #Include "Keyboard.ahk"
 #Include "Validate.ahk"
@@ -22,11 +23,11 @@ class image {
      * @param {Number} X2 The x coordinate of the bottom right corner area to search for the image.
      * @param {Number} Y2 The y coordinate of the bottom right corner area to search for the image.
      * @param {String} ImagePath The path to the image to search for.
-     * @param {Number} [Delay] The delay in milliseconds to wait after clicking the image.
-     * @param {Number} [MaxTryCount] The number of times to attempt to find the image before giving up. Default = 1
-     * @param {Boolean} [MustFind] Whether to throw an error if the image is not found.
-     * @return {Object} An object containing a boolean success property and the x and y coordinates of the image if found.
-     * @example Image.Click(0, 0, 1920, 1080, "C:\Temp\image.png", 100, 1, false)
+     * @param {Integer} [Delay] The delay in milliseconds after clicking the image. Must be at least 25ms. Default is 100ms.
+     * @param {Integer} [MaxTryCount] The number of times to attempt to find the image before giving up. Default is 1.
+     * @param {Boolean} [MustFind] Whether to throw an error if the image is not found. Default is false.
+     * @returns {Object} An object with a `success` Boolean and, when found, the image's `x` and `y` coordinates.
+     * @example Image.Click(0, 0, 1920, 1080, "C:\Temp\image.png") ; -> {success: true, x: 100, y: 200}
      */
     static Click(X1, Y1, X2, Y2, ImagePath, Delay := 100, MaxTryCount := 1, MustFind := false) {
         Validate.RequireInteger(X1, "X1")
@@ -41,7 +42,7 @@ class image {
         results := this.Find(X1, Y1, X2, Y2, ImagePath, MaxTryCount, MustFind)
         if (results.success) {
             ; GlobalLogger.WriteDebug("Clicking image at X: " . results.x . " Y: " . results.y)
-            Mouse.ClickWait(results.x, results.y, 1, Delay)
+            Mouse.ClickWait(results.x, results.y, 1, TimeSpan.FromMilliseconds(Delay))
         }
 
         return results
@@ -54,10 +55,10 @@ class image {
      * @param {Number} X2 The x coordinate of the bottom right corner area to search for the image.
      * @param {Number} Y2 The y coordinate of the bottom right corner area to search for the image.
      * @param {String} ImagePath The path to the image to search for.
-     * @param {Number} [MaxTryCount] The maximum number of times to attempt to find the image before giving up. Default = 1
-     * @param {Boolean} [MustFind] Whether to throw an error if the image is not found.
-     * @return {Object} An object containing a boolean success property and the x and y coordinates of the image if found.
-     * @example Image.Find(0, 0, 1920, 1080, "C:\Temp\image.png", 1, false)
+     * @param {Integer} [MaxTryCount] The maximum number of times to attempt to find the image before giving up. Default is 1.
+     * @param {Boolean} [MustFind] Whether to throw an error if the image is not found. Default is false.
+     * @returns {Object} An object with a `success` Boolean and, when found, the image's `x` and `y` coordinates.
+     * @example Image.Find(0, 0, 1920, 1080, "C:\Temp\image.png") ; -> {success: true, x: 100, y: 200}
      */
     static Find(X1, Y1, X2, Y2, ImagePath, MaxTryCount := 1, MustFind := false) {
         Validate.RequireInteger(X1, "X1")

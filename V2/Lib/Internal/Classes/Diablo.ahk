@@ -9,26 +9,26 @@
 
 /**
  * @class Diablo This class is responsible for auto-casting skills in the Diablo series of games.
- * @property {String} window The name of the game window. Use Window Spy to find.
+ * @property {String} Window The name of the game window. Use Window Spy to find.
  * @property {Map} Skills A map of skills associated with the Diablo instance. Keys are skill identifiers and values are DiabloSkill objects.
- * @example new Diablo("DiabloWindowTitle")
+ * @example diabloInstance := Diablo("DiabloWindowTitle") ; Creates an instance for that game window.
  */
 class Diablo {
     /**
      * Instantiate Diablo class object
-     * @param {String} window The name of the game window. Use Window Spy to find.
-     * @example new Diablo("DiabloWindowTitle")
+     * @param {String} Window The name of the game window. Use Window Spy to find.
+     * @example diabloInstance := Diablo("DiabloWindowTitle") ; Creates an instance for that game window.
      */
-    __New(window) {
-        Validate.String(window, "window")
+    __New(Window) {
+        Validate.RequireString(Window, "Window")
 
-        this.Window := window
+        this.Window := Window
         this.Skills := Map()
     }
 
     /**
      * Disables automation for all skills.
-     * @example diabloInstance.DisableAll()
+     * @example diabloInstance.DisableAll() ; Stops automation for every skill in this instance.
      */
     DisableAll() {
         for _, val in this.Skills {
@@ -38,23 +38,23 @@ class Diablo {
 
     /**
      * Gets a skill from the skill map. If the skill is not found it is initialized.
-     * @param {String} key  The key of the skill to get.
-     * @param {String} preReqKey The key of the skill that must be active before the requested skill can be activated.
+     * @param {String} Key The key of the skill to get.
+     * @param {String} [PreReqKey] The key that must be active before this skill can be activated. Default is "" (no prerequisite).
      * @returns {DiabloSkill} The requested skill.
      * @example
-     * diabloInstance.GetSkill("q")
-     * diabloInstance.GetSkill("q", "w")
+     * diabloInstance.GetSkill("q") ; -> DiabloSkill for "q"
+     * diabloInstance.GetSkill("q", "w") ; -> DiabloSkill for "q" with "w" as a prerequisite
      */
-    GetSkill(key, preReqKey:="") {
-        Validate.String(key, "key")
-        Validate.String(preReqKey, "preReqKey")
+    GetSkill(Key, PreReqKey := "") {
+        Validate.RequireString(Key, "Key")
+        Validate.RequireString(PreReqKey, "PreReqKey")
 
         ; If skill isn't found initialize it
-        if (!(this.Skills.Has(key))) {
-            this.Skills[key] := DiabloSkill(key, this.Window, preReqKey)
+        if (!(this.Skills.Has(Key))) {
+            this.Skills[Key] := DiabloSkill(Key, this.Window, PreReqKey)
         }
 
-        return this.Skills[key]
+        return this.Skills[Key]
     }
 }
 
@@ -71,53 +71,55 @@ class Diablo {
 class DiabloSkill {
     /**
      * Instantiate DiabloSkill class object
-     * @param {String} key The key of the skill to activate.
-     * @param {String} window The name of the game window. Use Window Spy to find.
-     * @param {String} preReqKey The key of the skill that must be active before the requested skill can be activated.
-     * @example diabloSkillInstance := DiabloSkill("q", "DiabloWindow", "w")
+     * @param {String} Key The key of the skill to activate.
+     * @param {String} Window The name of the game window. Use Window Spy to find.
+     * @param {String} PreReqKey The key of the skill that must be active before the requested skill can be activated.
+     * @example diabloSkillInstance := DiabloSkill("q", "DiabloWindow", "w") ; Creates the skill with "w" as a prerequisite.
      */
-    __New(key, window, preReqKey) {
+    __New(Key, Window, PreReqKey) {
         this.Active := false
-        this.Key := key
+        this.Key := Key
         this.DefaultFreq := 1000
         this.Timer := ObjBindMethod(this, "UseSkill")
-        this.Window := window
-        this.PreReqKey := preReqKey
+        this.Window := Window
+        this.PreReqKey := PreReqKey
     }
 
     /**
      * Toggles skill automation between active and inactive.
-     * @param {Number} freq The frequency in milliseconds between activations in milliseconds.
-     * @example diabloSkillInstance.Toggle(1000)
+     * @param {Number} Freq The frequency in milliseconds between activations.
+     * @example diabloSkillInstance.Toggle(1000) ; Enables the skill at 1000ms intervals, or disables it if already active.
      */
-    Toggle(freq) {
-        (this.Active) ? this.Disable() : this.Enable(freq)
+    Toggle(Freq) {
+        (this.Active) ? this.Disable() : this.Enable(Freq)
     }
 
     /**
      * Enables automation for the skill.
-     * @param {Number} freq The frequency in milliseconds between activations in milliseconds.
-     * @example diabloSkillInstance.Enable(1000)
+     * @param {Number} [Freq] The frequency in milliseconds between activations. Defaults to `DefaultFreq` (1000ms) when omitted or zero.
+     * @example
+     * diabloSkillInstance.Enable(1000) ; Enables the skill at 1000ms intervals.
+     * diabloSkillInstance.Enable() ; Uses the default 1000ms interval.
      */
-    Enable(freq := "") {
+    Enable(Freq := "") {
         if (!this.Active) {
             this.Active := True
             this.UseSkill()  ; Trigger immediately
 
             ; Set frequency to default value if not provided
-            if (!freq) {
-                freq := this.defaultFreq
+            if (!Freq) {
+                Freq := this.DefaultFreq
             }
 
             ; Activate timer
             timer := this.Timer  ; Not sure why this line is necessary but it is.
-            SetTimer(timer,freq)
+            SetTimer(timer, Freq)
         }
     }
 
     /**
      * Disables automation for the skill.
-     * @example diabloSkillInstance.Disable()
+     * @example diabloSkillInstance.Disable() ; Stops automation for this skill.
      */
     Disable() {
         if (this.Active) {
@@ -130,9 +132,9 @@ class DiabloSkill {
     }
 
     /**
-     * Uses the skill. Presses the button in the active window.
-     * If the game windows is not active or the prerequisite key is not pressed the skill will not be used.
-     * @example diabloSkillInstance.UseSkill()
+     * Uses the skill by pressing its key in the active game window.
+     * Does nothing if the game window is inactive or the prerequisite key is not pressed.
+     * @example diabloSkillInstance.UseSkill() ; Sends the skill key if the window and prerequisite are active.
      */
     UseSkill() {
         if (WinActive(this.Window)) {
