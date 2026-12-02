@@ -18,10 +18,11 @@
 class image {
     /**
      * Clicks on an image on the screen.
-     * @param {Number} X1 The x coordinate of the top left corner area to search for the image.
-     * @param {Number} Y1 The y coordinate of the top left corner area to search for the image.
-     * @param {Number} X2 The x coordinate of the bottom right corner area to search for the image.
-     * @param {Number} Y2 The y coordinate of the bottom right corner area to search for the image.
+     * Coordinates use the current Pixel coordinate mode. The Mouse coordinate mode is temporarily matched to it for the click.
+     * @param {Integer} X1 The x coordinate of the top left corner area to search for the image.
+     * @param {Integer} Y1 The y coordinate of the top left corner area to search for the image.
+     * @param {Integer} X2 The x coordinate of the bottom right corner area to search for the image.
+     * @param {Integer} Y2 The y coordinate of the bottom right corner area to search for the image.
      * @param {String} ImagePath The path to the image to search for.
      * @param {Integer} [Delay] The delay in milliseconds after clicking the image. Must be at least 25ms. Default is 100ms.
      * @param {Integer} [MaxTryCount] The number of times to attempt to find the image before giving up. Must be greater than 0. Default is 1.
@@ -36,6 +37,7 @@ class image {
         Validate.RequireInteger(Y2, "Y2")
         Validate.RequireExistingPath(ImagePath, "ImagePath")
         Validate.RequireInteger(Delay, "Delay")
+        Validate.RequireNumberGreaterOrEqual(Delay, 25, "Delay")
         Validate.RequireInteger(MaxTryCount, "MaxTryCount")
         Validate.RequireNumberPositive(MaxTryCount, "MaxTryCount")
         Validate.RequireBoolean(MustFind, "MustFind")
@@ -43,7 +45,9 @@ class image {
         results := this.Find(X1, Y1, X2, Y2, ImagePath, MaxTryCount, MustFind)
         if (results.success) {
             ; GlobalLogger.WriteDebug("Clicking image at X: " . results.x . " Y: " . results.y)
-            Mouse.ClickWait(results.x, results.y, 1, TimeSpan.FromMilliseconds(Delay))
+            previousMouseMode := CoordMode("Mouse", A_CoordModePixel)
+            try Mouse.ClickWait(results.x, results.y, 1, TimeSpan.FromMilliseconds(Delay))
+            finally CoordMode("Mouse", previousMouseMode)
         }
 
         return results
@@ -51,10 +55,11 @@ class image {
 
     /**
      * Finds an image on the screen.
-     * @param {Number} X1 The x coordinate of the top left corner area to search for the image.
-     * @param {Number} Y1 The y coordinate of the top left corner area to search for the image.
-     * @param {Number} X2 The x coordinate of the bottom right corner area to search for the image.
-     * @param {Number} Y2 The y coordinate of the bottom right corner area to search for the image.
+     * Coordinates use the current Pixel coordinate mode.
+     * @param {Integer} X1 The x coordinate of the top left corner area to search for the image.
+     * @param {Integer} Y1 The y coordinate of the top left corner area to search for the image.
+     * @param {Integer} X2 The x coordinate of the bottom right corner area to search for the image.
+     * @param {Integer} Y2 The y coordinate of the bottom right corner area to search for the image.
      * @param {String} ImagePath The path to the image to search for.
      * @param {Integer} [MaxTryCount] The maximum number of times to attempt to find the image before giving up. Must be greater than 0. Default is 1.
      * @param {Boolean} [MustFind] Whether to throw an error if the image is not found. Default is false.
@@ -78,24 +83,23 @@ class image {
         outY := ""
         success := false
 
-        attemptCount := 1
+        attemptCount := 0
         errorRetryCount := 0
-        while ((attemptCount <= MaxTryCount) and !success) {
-            ; GlobalLogger.WriteDebug("Attempt: " . attemptCount)
+        while (attemptCount < MaxTryCount and !success) {
+            ; GlobalLogger.WriteDebug("Attempt: " . (attemptCount + 1))
 
             try {
                 if (ImageSearch(&outX, &outY, X1, Y1, X2, Y2, "*50 " . ImagePath)) {
                     ; GlobalLogger.WriteDebug("Image found at X: " . outX . " Y: " . outY)
                     success := true
-                } else {
-                    attemptCount += 1
-                    ; GlobalLogger.WriteDebug("Image not found")
                 }
+                attemptCount += 1
             } catch OSError as e {
                 if (errorRetryCount < 3) {
                     errorRetryCount += 1
                     ; GlobalLogger.WriteDebug("Retrying image search after error. Retry count: " . errorRetryCount)
                     Sleep(1000 * errorRetryCount) ; Wait before retrying in case of transient error
+                    continue
                 } else {
                     ; GlobalLogger.WriteError("Max retry attempts reached for image search. Aborting search for: " . ImagePath)
                     ; GlobalLogger.WriteError("Final error: " . e.Message, e)
@@ -103,7 +107,8 @@ class image {
                 }
             }
 
-            Sleep(250 * attemptCount) ; Wait before next attempt, increasing with each try to allow for any transient issues to resolve
+            if (!success && attemptCount < MaxTryCount)
+                Sleep(250 * (attemptCount + 1))
         }
 
         if (!success && MustFind) {

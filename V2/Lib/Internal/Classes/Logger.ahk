@@ -11,7 +11,7 @@
  * @property {Boolean} Enabled
  * Whether logging is enabled. If false, the Logger will not write any log entries and will ignore all calls to write to the log. This can be used to disable logging without having to change the log level or other settings.
  * @property {String} FolderPath
- * The path to the folder where log files will be stored.
+ * The path to the folder where log files will be stored. A trailing separator is optional.
  * @property {String} DateFormat
  * The format for dates in the log. This uses the same format specifiers as the {@link https://www.autohotkey.com/docs/v2/lib/FormatTime.htm|FormatTime} function.
  * @property {String} MinimumLogLevel
@@ -22,7 +22,7 @@ class LoggerSettings {
     /**
      * Creates settings for the Logger.
      * @param {Boolean} Enabled Whether logging is enabled.
-     * @param {String} FolderPath The folder where log files will be stored.
+     * @param {String} FolderPath The folder where log files will be stored. A trailing separator is optional.
      * @param {String} DateFormat The date format to use in log entries.
      * @param {String} MinimumLogLevel The minimum severity to write: "TRACE", "DEBUG", "INFO", "WARN", "ERROR", "FATAL", or "OVER".
      * @example settings := LoggerSettings(true, A_ScriptDir . "\logs\", "yyyy-MM-dd HH:mm:ss", "INFO") ; -> LoggerSettings instance
@@ -106,7 +106,7 @@ class Logger {
     static _CreateLogFile() {
         ; Setup folder and file for logging
         this.LogFileName := FormatTime(A_Now, "yyyy-MM-dd") . ".log"
-        this.LogFullPath := this.LogFolderPath . this.LogFileName
+        this.LogFullPath := RTrim(this.LogFolderPath, "\/") . "\" . this.LogFileName
         if (!DirExist(this.LogFolderPath)) {
             DirCreate(this.LogFolderPath)
         }
@@ -117,12 +117,10 @@ class Logger {
     }
 
     /**
-     * Static internal method to roll over log file in the date has changed since the last entry.
+     * Static internal method to roll over the log file when the calendar date changes.
      */
     static _RollLogFile() {
-        ; Rotate log files if the date has changed since the last log entry. This will create a new log file for the new date and close the old log file.
-        logDateDiff := DateDiff(A_Now, FileGetTime(this.LogFullPath), "D")
-        if (this.FileObject and (logDateDiff > 0)) {
+        if (this.FileObject and this.LogFileName != FormatTime(A_Now, "yyyy-MM-dd") . ".log") {
             this.FileObject.Close()
             this.FileObject := "" ; Release closed file object reference
             this._CreateLogFile()

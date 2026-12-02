@@ -40,7 +40,7 @@ class Mouse {
      * Internal method for performing fast clicks. Not intended to be called directly. Use `ToggleFastClick()` instead.
      * @param {TimeSpan} Wait The time to wait after performing the click as a {@link TimeSpan}. Must be at least 25ms.
      * @param {Boolean} DisableOnMove Whether to disable fast clicking when the mouse is moved.
-     * @param {Number} AllowedPositionVariance The maximum allowed movement in pixels before terminating the process. Must be non-negative. Only used when DisableOnMove is set to true.
+     * @param {Number} AllowedPositionVariance The maximum allowed movement in pixels before terminating the process. Must be greater than 0. Only used when DisableOnMove is set to true.
      * @param {Number} StartX The initial x-coordinate of the mouse.
      * @param {Number} StartY The initial y-coordinate of the mouse.
      * @param {String} Window The window to check before clicking. If window is not active, the process will be terminated.
@@ -77,7 +77,7 @@ class Mouse {
      * Toggles fast clicking on or off.
      * @param {TimeSpan} [Wait] The delay between clicks as a {@link TimeSpan}. Default is 100ms. Must be at least 25ms.
      * @param {Boolean} [DisableOnMove] Whether to disable fast clicking when the mouse is moved. Default is false.
-     * @param {Number} [AllowedPositionVariance] The maximum allowed movement in pixels before terminating the process. Must be non-negative. Only used when disableOnMove is set to true. Default is 100 pixels.
+     * @param {Number} [AllowedPositionVariance] The maximum allowed movement in pixels before terminating the process. Must be greater than 0. Only used when DisableOnMove is set to true. Default is 100 pixels.
      * @example
      * Mouse.ToggleFastClick() ; Toggles fast clicking using the default 100ms interval.
      * Mouse.ToggleFastClick(TimeSpan.FromMilliseconds(50)) ; Toggles fast clicking using a 50ms interval.
@@ -93,7 +93,7 @@ class Mouse {
         Validate.RequireTimeSpan(Wait, "Wait")
         Validate.RequireNumberGreaterOrEqual(Wait.TotalMilliseconds, 25, "Wait")
         Validate.RequireBoolean(DisableOnMove, "DisableOnMove")
-        Validate.RequireNumberNonNegative(AllowedPositionVariance, "AllowedPositionVariance")
+        Validate.RequireNumberPositive(AllowedPositionVariance, "AllowedPositionVariance")
 
         ; Instantiate active only on first invocation of the method
         if (!IsSet(active)) {

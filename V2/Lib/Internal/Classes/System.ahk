@@ -5,6 +5,8 @@
 ;@region Includes
 #Include "%A_LineFile%\..\"
 #Include "Validate.ahk"
+#Include "%A_LineFile%\..\..\Extensions\"
+#Include "Array.ahk"
 ;@endregion Includes
 
 ;@region Class System

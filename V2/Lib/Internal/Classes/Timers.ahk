@@ -135,9 +135,9 @@ class Timers {
      * Named one-shot timers remain tracked until they run and can be cancelled by calling this method with the same name or by using {@link Timers.StopAll}.
      * @param {Callable} Function Callable object (Func, Closure, BoundFunc, or object with Call).
      * @param {String} Name Unique identifier for tracking and toggling the timer.
-     * @param {TimeSpan} RepeatInterval The repeat interval as a {@link TimeSpan}. Positive repeats. Negative runs once after the absolute delay.
-     * @param {TimeSpan} [Duration] Maximum repeating timer runtime as a {@link TimeSpan}; 0 means no automatic stop. Default is 0ms.
-     * @param {Boolean} [Wait] Whether to wait until the repeating timer stops or the one-shot delay expires. Default is false.
+     * @param {TimeSpan} RepeatInterval The repeat interval as a {@link TimeSpan}. Positive repeats. Negative runs once after the absolute delay. Its absolute value must not exceed 4294967295ms.
+     * @param {TimeSpan} [Duration] Maximum repeating timer runtime as a {@link TimeSpan}; 0 means no automatic stop. Must not exceed 4294967295ms. Default is 0ms.
+     * @param {Boolean} [Wait] Whether to wait until the repeating timer stops or the one-shot callback finishes or is cancelled. Default is false.
      * @param {Boolean} [ShowTooltip] Whether to show this timer's status; the starting setting also applies when stopping. Default is true.
      * @example
      * Timers.ToggleFunc(MyFunction, "My timer", TimeSpan.FromMilliseconds(100), , , false) ; Starts without showing the status tooltip.
@@ -148,8 +148,10 @@ class Timers {
         Validate.RequireString(Name, "Name")
         Validate.RequireTimeSpan(RepeatInterval, "RepeatInterval")
         Validate.RequireNumberNonZero(RepeatInterval.TotalMilliseconds, "RepeatInterval")
+        Validate.RequireNumberLessOrEqual(Abs(RepeatInterval.TotalMilliseconds), 4294967295, "RepeatInterval")
         Validate.RequireTimeSpan(Duration, "Duration")
         Validate.RequireNumberNonNegative(Duration.TotalMilliseconds, "Duration")
+        Validate.RequireNumberLessOrEqual(Duration.TotalMilliseconds, 4294967295, "Duration")
         Validate.RequireBoolean(Wait, "Wait")
         Validate.RequireBoolean(ShowTooltip, "ShowTooltip")
 
@@ -161,17 +163,31 @@ class Timers {
 
         ; Repeating timer
         if (RepeatInterval.TotalMilliseconds > 0) {
-            this.ActiveTimers[Name] := Function
+            timerFn := (*) => Function()
+            this.ActiveTimers[Name] := timerFn
             if ShowTooltip
                 this.StatusTooltipTimers[Name] := true
-            SetTimer(Function, RepeatInterval.TotalMilliseconds)
-            Function() ; Run once immediately
+            try {
+                SetTimer(timerFn, RepeatInterval.TotalMilliseconds)
+                Function() ; Run once immediately
+            } catch {
+                if (this.ActiveTimers.Has(Name) && this.ActiveTimers[Name] = timerFn)
+                    this._StopTimer(Name)
+                throw
+            }
+
+            if (!this.ActiveTimers.Has(Name) || this.ActiveTimers[Name] != timerFn)
+                return
 
             ; Schedule automatic toggle if a positive Duration was provided
             if (Duration.TotalMilliseconds > 0) {
                 stopFn := () => this._StopTimer(Name)
                 this.ActiveStopTimers[Name] := stopFn
-                SetTimer(stopFn, -Duration.TotalMilliseconds) ; SetTimer with a negative interval to run once after the specified duration
+                try SetTimer(stopFn, -Duration.TotalMilliseconds)
+                catch {
+                    this._StopTimer(Name)
+                    throw
+                }
             }
 
             if ShowTooltip
@@ -179,23 +195,30 @@ class Timers {
 
             ; Block current thread while still allowing timers and hotkeys to interrupt
             if (Wait) {
-                while this.ActiveTimers.Has(Name)
+                while (this.ActiveTimers.Has(Name) && this.ActiveTimers[Name] = timerFn)
                     Sleep(10)
             }
 
         ; One-shot timer
         } else if (RepeatInterval.TotalMilliseconds < 0) {
-            delay := Abs(RepeatInterval.TotalMilliseconds)
-            oneShotFn := (*) => this._RunOneShot(Function, Name)
+            started := false
+            finished := false
+            oneShotFn := (*) => this._RunOneShot(Function, Name, &started, &finished)
             this.ActiveTimers[Name] := oneShotFn
-            SetTimer(oneShotFn, RepeatInterval.TotalMilliseconds)
+            try SetTimer(oneShotFn, RepeatInterval.TotalMilliseconds)
+            catch {
+                this.ActiveTimers.Delete(Name)
+                throw
+            }
             if ShowTooltip {
                 ToolTip("Scheduled once: " . Name, this.StatusTooltipX, this.StatusTooltipY, this.StatusTooltipSlot)
                 SetTimer(() => this._UpdateStatusTooltip(), -1500)
             }
 
-            if (Wait)
-                Sleep(delay)
+            if (Wait) {
+                while (!finished && (started || (this.ActiveTimers.Has(Name) && this.ActiveTimers[Name] = oneShotFn)))
+                    Sleep(10)
+            }
         }
     }
 
@@ -232,10 +255,14 @@ class Timers {
      * Removes a one-shot timer from tracking before running its callback.
      * @param {Callable} Function The callback to run.
      * @param {String} Name The timer name to remove from tracking.
+     * @param {VarRef} Started Receives true when the callback starts.
+     * @param {VarRef} Finished Receives true when the callback finishes.
      */
-    static _RunOneShot(Function, Name) {
+    static _RunOneShot(Function, Name, &Started, &Finished) {
+        Started := true
         this._StopTimer(Name)
-        Function()
+        try Function()
+        finally Finished := true
     }
 
     /**
