@@ -1,6 +1,6 @@
 /*  SQL functions, hotstrings, and hotkeys used at BHIP.
 */
-#IfWinActive ahk_exe SSMS.exe ;
+#IfWinActive ahk_exe Code.exe
 
 ; Functions
 ; ==============================================================================
@@ -73,7 +73,6 @@ Return
     Send, {Tab}^a                       ; move to next field and select all
     SendRaw,        $1'$2',                    ; overwrite with results
 Return
-
 
 ; Hotkeys || ^ = Ctrl, ! = Alt, + = Shift
 ; ==============================================================================

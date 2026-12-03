@@ -45,7 +45,6 @@ windowManager := New WindowManagerInterface([pandora, New WindowInterface("ahk_e
 ; Include Work Modules
 #Include %A_ScriptDir%\..\work\bhip\local.ahk
 #Include %A_ScriptDir%\..\work\bhip\core.ahk
-#Include %A_ScriptDir%\..\work\bhip\devops.ahk
 #Include %A_ScriptDir%\..\work\bhip\fip.ahk
 #Include %A_ScriptDir%\..\work\bhip\flexicapture.ahk
 #Include %A_ScriptDir%\..\work\bhip\iptools.ahk
