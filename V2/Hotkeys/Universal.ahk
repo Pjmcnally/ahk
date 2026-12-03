@@ -1,11 +1,16 @@
-; Directives
+;@region Directives
 #Requires AutoHotkey v2.0
+;@endregion Directives
 
-; Includes
-#Include "%A_LineFile%\..\..\Lib\Internal"
-#Include "Mouse.ahk"
-#Include "%A_LineFile%\..\..\Lib\External\"
+;@region Includes
+#Include "%A_LineFile%\..\..\Lib"
 #Include "Uia.ahk"
+#Include "%A_LineFile%\..\..\Lib\Internal\Classes"
+#Include "Mouse.ahk"
+;@endregion Includes
+
+;@region Hotkeys
+HotIf() ; Clear any potential HotIf restrictions. The hotkeys belows are designed to work in any context.
 
 ; Hotkeys
 Hotkey("^!l", (*) => ListHotkeys()) ; Ctrl+Alt+L to list hotkeys
@@ -14,6 +19,23 @@ Hotkey("^!r", (*) => Reload())      ; Ctrl+Alt+R to reload script
 Hotkey("^!s", (*) => Suspend())     ; Ctrl+Alt+S to toggle suspend
 Hotkey("^!v", (*) => Uia.Viewer())     ; Ctrl+Alt+V to open UIA viewer
 Hotkey("XButton1", (*) => Mouse.ToggleFastClick(100)) ; Ctrl+Alt+F to toggle fast click
+;@endregion Hotkeys
+
+/* TO DO:
+The #HotIf directive and the HotIf function in AutoHotkey v2 both create context-sensitive hotkeys and hotstrings, but they operate at different times and serve distinct structural purposes.
+#HotIf
+    Directive: Evaluated and applied at runtime (when the script starts up).
+    Positional: It affects all physical hotkeys and hotstrings written beneath it in the script until a new #HotIf appears (an empty #HotIf closes the context).
+    Optimized: Built-in simple expressions like WinActive() or WinExist() are pre-compiled and optimized to prevent input lag.
+HotIf
+    Function: Evaluated and applied dynamically at runtime. Used in conjunction with the dynamic Hotkey() function to create, modify, or turn off hotkeys conditionally while the script is actively running.
+    Positional: It affects all dynamic hotkeys and hotstrings written beneath it in the script until a new HotIf appears (an empty HotIf closes the context).
+    Unoptimized: Runs in realtime without significant optimizations.
+        While this is unoptimized and technically ~1000 times slower it still executes in 10 to 500 microseconds (.01 to .5 milliseconds)
+        This can become a problem if there are a significant amount of HotIf functions as they all need to be evaluated in sequence to identify the right one.
+*/
+
+
 /*
 Idea 1:
 To log all activated hotkeys in AutoHotkey v2, you can use a custom wrapper function that dynamically defines hotkeys, routes them to your handler, and appends the triggered key and timestamp to a log file.The following snippet logs your hotkeys both to the console (OutputDebug) and to a text file.
@@ -93,7 +115,7 @@ MsgBox(Text, Title?, Options?) {
     MyCustomLogFunction("MsgBox was called with text: " Text)
 
     ; Redirect to the standard built-in MsgBox
-    if IsSet(Title) and IsSet(Options)
+    if IsSet(Title) && IsSet(Options)
         return MsgBox(Text, Title, Options)
     else if IsSet(Title)
         return MsgBox(Text, Title)

@@ -1,0 +1,31 @@
+#Requires AutoHotkey v2.0
+#SingleInstance Off
+#Include "%A_LineFile%\..\..\Lib\Internal\Classes\Logger.ahk"
+
+global cleanupCount := 0
+
+class FakeLogFile {
+    Close() {
+        global cleanupCount
+        cleanupCount += 1
+    }
+}
+
+SkipFileCreation(This) {
+}
+
+CheckCleanup(*) {
+    global cleanupCount
+    if (cleanupCount != 1) {
+        FileAppend("Expected one exit cleanup; got " cleanupCount "`n", "**")
+        ExitApp(1)
+    }
+    FileAppend("Logger exit cleanup passed`n", "*")
+}
+
+Logger.DefineProp("_CreateLogFile", {Call: SkipFileCreation})
+Logger.Init(LoggerSettings(true, "unused", "yyyy", "INFO"))
+Logger.Init(LoggerSettings(true, "unused", "yyyy", "INFO"))
+Logger.FileObject := FakeLogFile()
+OnExit(CheckCleanup)
+ExitApp()

@@ -59,6 +59,7 @@
             "milli",
             "Nally",
             "noinput",
+            "NTFS",
             "numlock",
             "Numpad",
             "pdfs",
@@ -67,6 +68,7 @@
             "Skyrim",
             "spaceversery",
             "SSMS",
+            "Trimps",
             "UPDB",
             "USPTO",
             "varchar",
@@ -75,6 +77,6 @@
             "yaig",
             "yyyymmdd",
             "yyyymmddhh"
-        ],
+        ]
     }
 }

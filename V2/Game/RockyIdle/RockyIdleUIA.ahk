@@ -26,12 +26,9 @@ F5::Reload() ; Stop all automation
 
 ; Functions
 /**
- * @description `RunRockyIdle`
  * Runs the Rocky Idle automation with the specified tasks.
- * @param {(Array)} taskList
+ * @param {Array} taskList
  * The list of tasks to run.
- * @returns {(String)}
- * Always returns an empty string.
  */
 RunRockyIdle(taskList) {
     static rockyObj := RockyIdle()
@@ -41,7 +38,7 @@ RunRockyIdle(taskList) {
     } catch Error as e {
         throw e
     } finally {
-        if(IsSet(rockyObj) and IsObject(rockyObj)) {
+        if(IsSet(rockyObj) && IsObject(rockyObj)) {
             rockyObj.Dispose()
         }
     }
@@ -63,12 +60,9 @@ class RockyIdle {
     }
 
     /**
-     * @description `Run`
      * Runs the Rocky Idle automation with the specified tasks.
-     * @param {(Array)} taskList
+     * @param {Array} taskList
      * The list of tasks to run.
-     * @returns {(String)}
-     * Always returns an empty string.
      */
     Run(TaskList) {
         this.TaskList := TaskList
@@ -95,21 +89,17 @@ class RockyIdle {
     }
 
     /**
-     * @description `DisplayToolTip`
      * Displays a tooltip with the current status of the automation.
-     * @param {(String)} Status
+     * @param {String} Status
      * The current status of the automation.
-     * @returns {(Void)}
+     * @returns {Void}
      */
     DisplayToolTip(Status) {
         ToolTip("Automation Active with mode(s): [" . this.TaskList.Join(", ") . "]. Current Status: [" . Status . "]", 10, 10)
     }
 
     /**
-     * @description `HideToolTip`
      * Hides the tooltip.
-     * @returns {(String)}
-     * Always returns an empty string.
      */
     HideToolTip() {
         ToolTip()
@@ -117,10 +107,7 @@ class RockyIdle {
 
     ;#region Farming
     /**
-     * @description `RunFarm`
      * Runs the farming automation.
-     * @returns {(String)}
-     * Always returns an empty string.
      */
     RunFarm() {
         this.DisplayToolTip("Running AutoFarm")
@@ -140,9 +127,8 @@ class RockyIdle {
     }
 
     /**
-     * @description `CheckForAvailableHarvest`
      * Checks if there are any available harvests.
-     * @returns {(Boolean)}
+     * @returns {Boolean}
      * Returns true if there are available harvests, false otherwise.
      */
     CheckForAvailableHarvest() {
@@ -151,10 +137,7 @@ class RockyIdle {
     }
 
     /**
-     * @description `CycleFarm`
      * Cycles the farm by harvesting and replanting.
-     * @returns {(String)}
-     * Always returns an empty string.
      */
     CycleFarm() {
         Logger.WriteInfo("Harvesting and replanting farm.")
@@ -163,10 +146,7 @@ class RockyIdle {
     }
 
     /**
-     * @description `HarvestFromSideBar`
      * Harvests all available harvests from the side bar.
-     * @returns {(String)}
-     * Always returns an empty string.
      */
     HarvestFromSideBar() {
         this.UiaElement.ElementFromPath({Name:"Done"}).Click()
@@ -177,12 +157,9 @@ class RockyIdle {
     }
 
     /**
-     * @description `PlantFarm`
      * Plants the specified types of farm.
-     * @param {(Array)} types
+     * @param {Array} types
      * The types of farm to plant. Allowed values are "Bush" and "Tree".
-     * @returns {(String)}
-     * Always returns an empty string.
      */
     PlantFarm(types) {
         if (types.Includes("Bush")) {
@@ -195,9 +172,8 @@ class RockyIdle {
     }
 
     /**
-     * @description `CheckInactiveFarm`
      * Checks the sidebar for any inactive farming types.
-     * @returns {(Array)}
+     * @returns {Array}
      * Returns an array of inactive farming types. If no inactive types are found, an empty array is returned.
      */
     CheckInactiveFarm() {
@@ -218,12 +194,9 @@ class RockyIdle {
     }
 
     /**
-     * @description `GoToFarmingPage`
      * Goes to the farming page.
-     * @param {(String)} type
+     * @param {String} type
      * The type of farming to access. If not specified, the default farming page is accessed.
-     * @returns {(String)}
-     * Always returns an empty string.
      */
     GoToFarmingPage(type := "") {
         Logger.WriteDebug("Activating farming page")
@@ -241,10 +214,7 @@ class RockyIdle {
     }
 
     /**
-     * @description `PlantBushes`
      * Plants bushes. The planted bushes are randomly selected from a list of active bushes.
-     * @returns {(String)}
-     * Always returns an empty string.
      */
     PlantBushes() {
         activeBushes := [
@@ -264,10 +234,7 @@ class RockyIdle {
     }
 
     /**
-     * @description `PlantTrees`
      * Plants trees. The planted trees are randomly selected from a list of active trees.
-     * @returns {(String)}
-     * Always returns an empty string.
      */
     PlantTrees() {
         activeTrees := [
@@ -289,10 +256,7 @@ class RockyIdle {
 
     ;#region Slayer
     /**
-     * @description `RunSlayer`
      * Runs the slayer automation.
-     * @returns {(String)}
-     * Always returns an empty string.
      */
     RunSlayer() {
         this.DisplayToolTip("Running AutoSlayer - Tasks Completed: [" . this.SlayerTaskCount . "]")
@@ -309,9 +273,8 @@ class RockyIdle {
     }
 
     /**
-     * @description `CheckSlayerActive`
      * Checks if there is an active slayer task.
-     * @returns {(Boolean)}
+     * @returns {Boolean}
      * Returns true if an active slayer task is found, false otherwise.
      */
     CheckSlayerActive() {
@@ -328,10 +291,7 @@ class RockyIdle {
     }
 
     /**
-     * @description `CheckForStaleSlayerTask`
      * Checks if there is a stale slayer task. A task is considered stale if it has been running for longer than the timeout.
-     * @returns {(String)}
-     * Always returns an empty string.
      */
     CheckForStaleSlayerTask() {
         currentTick := A_TickCount
@@ -355,10 +315,7 @@ class RockyIdle {
     }
 
     /**
-     * @description `GetNewSlayerTask`
      * Gets a new slayer task.
-     * @returns {(String)}
-     * Always returns an empty string.
      */
     GetNewSlayerTask() {
         Logger.WriteInfo("Getting new slayer task.")
@@ -375,10 +332,7 @@ class RockyIdle {
     }
 
     /**
-     * @description `GoToMonsterPage`
      * Goes to the monster page.
-     * @returns {(String)}
-     * Always returns an empty string.
      */
     GoToMonsterPage() {
         Logger.WriteDebug("Accessing monster page")
@@ -387,10 +341,7 @@ class RockyIdle {
     }
 
     /**
-     * @description `GoToSlayerPage`
      * Goes to the slayer page.
-     * @returns {(String)}
-     * Always returns an empty string.
      */
     GoToSlayerPage() {
         Logger.WriteDebug("Accessing slayer page")
@@ -399,9 +350,8 @@ class RockyIdle {
     }
 
     /**
-     * @description `StartCombat`
      * Starts combat.
-     * @returns {(Boolean)}
+     * @returns {Boolean}
      * Returns true if combat is started, false otherwise.
      */
     StartCombat() {
@@ -413,10 +363,7 @@ class RockyIdle {
     }
 
     /**
-     * @description `StartSlayerTaskCombat`
      * Starts the slayer task combat.
-     * @returns {(String)}
-     * Always returns an empty string.
      */
     StartSlayerTaskCombat() {
         Logger.WriteInfo("Starting slayer task combat")
@@ -428,10 +375,7 @@ class RockyIdle {
     }
 
     /**
-     * @description `AccessSlayerTaskMinionList`
      * Accesses the slayer task minion list.
-     * @returns {(String)}
-     * Always returns an empty string.
      */
     AccessSlayerTaskMinionList() {
         Logger.WriteDebug("Clicking task type to get list of task minions")
@@ -447,10 +391,7 @@ class RockyIdle {
 
     ;#region Boosts
     /**
-     * @description `ActivateSkillBoost`
      * Activates the skill boost.
-     * @returns {(String)}
-     * Always returns an empty string.
      */
     ActivateSkillBoost() {
         Logger.WriteInfo("Activating Skill Boost")
@@ -458,10 +399,7 @@ class RockyIdle {
     }
 
     /**
-     * @description `ActivateCombatBoost`
      * Activates the combat boost.
-     * @returns {(String)}
-     * Always returns an empty string.
      */
     ActivateCombatBoost() {
         Logger.WriteInfo("Activating Combat Boost")
@@ -469,10 +407,7 @@ class RockyIdle {
     }
 
     /**
-     * @description `ActivateBoosts`
      * Activates both the skill and combat boosts.
-     * @returns {(String)}
-     * Always returns an empty string.
      */
     ActivateBoosts() {
         this.DisplayToolTip("Activating Boosts")
@@ -483,10 +418,7 @@ class RockyIdle {
     ;#endregion
 
     /**
-     * @description `Dispose`
      * Disposes of the Rocky Idle automation.
-     * @returns {(String)}
-     * Always returns an empty string.
      */
     Dispose() {
         this.HideToolTip()

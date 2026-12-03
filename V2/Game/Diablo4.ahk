@@ -1,10 +1,14 @@
-﻿; Directives
+﻿;@region Directives
 #Requires AutoHotkey v2.0
+;@endregion Directives
 
-; Includes
-#Include "%A_LineFile%\..\..\Lib\Internal"
+;@region Includes
+#Include "%A_LineFile%\..\..\Lib\Internal\Classes"
 #Include "Diablo.ahk"
+#Include "Validate.ahk"
+;@endregion Includes
 
+;@region Hotkeys
 ; Hotkeys
 #HotIf WinActive("Diablo IV")
 ; Basic hotkeys
@@ -31,20 +35,25 @@ Space::D4Skill("Toggle", "{Space}", 250)    ; Space (evade)
 ~i::D4Skill("DisableAll") ; Inventory
 ~6::D4Skill("DisableAll") ; Mount
 #HotIf ; End #IfWinActive for Diablo 4
+;@endregion Hotkeys
 
-; Functions
+;@region Functions
 /**
- * @description `D3Skill()`
  * Toggles, enables or disables a specific skill in the game Diablo 4.
- * @param {(String)} key
- * The in game key assigned to the skill.
- * @param {(String)} mode
- * The mode to use for the skill. Can be either `toggle`, `enable`, `disable`, or `disableAll`.
- * Modes are not case sensitive.
- * @param {(Number)} delay
- * The amount of time in milliseconds to wait between activations of the skill (when active).
+ * @param {String} key The in game key assigned to the skill.
+ * @param {String} mode The mode to use for the skill. Can be either `toggle`, `enable`, `disable`, or `disableAll`. Modes are not case sensitive.
+ * @param {Number} delay The amount of time in milliseconds to wait between activations of the skill (when active).
+ * @example
+ * D4Skill("Enable", "{Numpad0}", 100)
+ * D4Skill("Disable", "{Numpad0}", 250)
+ * D4Skill("Toggle", "{Numpad0}", 2500)
+ * D4Skill("DisableAll")
 */
 D4Skill(mode, skill := "*", delay := 1000) {
+    Validate.RequireString(mode, "mode")
+    Validate.RequireString(skill, "skill")
+    Validate.RequireInteger(delay, "delay")
+
     static D4 := Diablo("Diablo IV")
 
     switch mode, 0 { ; 0 enables case insensitive comparison.
@@ -55,3 +64,4 @@ D4Skill(mode, skill := "*", delay := 1000) {
         default: throw("Invalid mode specified.")
     }
 }
+;@endregion Functions

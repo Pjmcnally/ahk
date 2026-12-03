@@ -4,8 +4,11 @@
 local/
 local*
 
-# External files so I don't duplicate other peoples modules
-external/
+# External files so I don't duplicate other peoples modules. The external files are stored directly in the Lib directory.
+# This is so they are not scanned for errors (which is default behavior for AHK v2 and Vs Code)
+*/Lib/*
+# Unignore the Internal directory within Lib as those are my libraries which I want committed to git.
+!*/Lib/Internal/
 
 # Specific Files
 *.lnk
