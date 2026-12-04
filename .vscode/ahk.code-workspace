@@ -14,6 +14,9 @@
         "files.insertFinalNewline": true,
         "files.trimFinalNewlines": true,
         "files.trimTrailingWhitespace": true,
+        "files.watcherExclude": {
+            "**/lib/external/**": true
+    }   ,
 
         // CSpell Rules
         // Spell check settings and dictionaries below.
@@ -82,4 +85,5 @@
         ],
         "unwantedRecommendations": [],
     },
+
 }

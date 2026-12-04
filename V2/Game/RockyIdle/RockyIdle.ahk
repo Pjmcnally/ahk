@@ -2,7 +2,7 @@
 #Requires AutoHotkey v2.0
 
 ; Includes
-#Include "%A_LineFile%\..\..\..\Lib\Internal"
+#Include "%A_LineFile%\..\..\..\Lib\Internal\Classes"
 #Include "Keyboard.ahk"
 #Include "Logger.ahk"
 #Include "Mouse.ahk"
@@ -49,9 +49,9 @@ class RockyIdle {
         Logger.WriteInfo("Initializing Rocky Idle automation with tasks: [" . TaskList.Join(", ") . "]")
 
         TaskArray := Map(
-            "Boosts", this.ActivateBoosts.Bind(this),
-            "Slayer", this.RunSlayer.Bind(this),
-            "Farming", this.RunFarm.Bind(this)
+            "Boosts", this.ActivateBoosts.Bind(),
+            "Slayer", this.RunSlayer.Bind(),
+            "Farming", this.RunFarm.Bind()
         )
 
         while (WinActive("ahk_exe Rocky Idle.exe")) {
