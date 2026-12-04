@@ -21,7 +21,7 @@
         // Github Copilot Settings
         "github.copilot.nextEditSuggestions.enabled": true,
         "github.copilot.enable": {
-            "*": false,
+            "*": true,
             "plaintext": false,
             "markdown": false,
             // This is for github suggestions in the commit message box
