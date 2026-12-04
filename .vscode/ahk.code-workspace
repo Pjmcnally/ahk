@@ -1,30 +1,51 @@
 {
     "folders": [
         {
-            "path": ".."
-        }
+            "path": "..",
+        },
     ],
     "settings": {
-        // VS Code Application Settings
-        // Editor Settings
-        "editor.tabSize": 4,
-        "editor.rulers": [120],
+        // Github Copilot Settings
+        "github.copilot.nextEditSuggestions.enabled": true,
+        "github.copilot.enable": {
+            "*": false,
+            "plaintext": false,
+            "markdown": false,
+            // This is for github suggestions in the commit message box
+            "scminput": false,
+        },
 
-        // Files
-        "files.insertFinalNewline": true,
-        "files.trimFinalNewlines": true,
-        "files.trimTrailingWhitespace": true,
+        // Color config to indentify this workspace by sight
+        "workbench.colorCustomizations": {
+            "statusBar.background": "#112813",
+            "statusBar.noFolderBackground": "#0c1e0e",
+            "statusBar.inactiveBackground": "#0c1e0e",
+            "titleBar.activeBackground": "#112813",
+            "titleBar.inactiveBackground": "#0c1e0e",
+            "activityBar.background": "#143016",
+            "activityBar.activeBackground": "#1e4521",
+            "modernActivityBarItem.hoverBackground": "#1a3c1c",
+            "modernActivityBarItem.hoverForeground": "#35a53e",
+        },
 
-        // Language Settings
-        // AutoHotKey
-        "AHK++.v1.file": {
-            "interpreterPath": "C:/Program Files/AutoHotkey/v1.1.37.02/AutoHotkeyU64.exe"
+        "extensions": {
+            "recommendations": [
+                "dotjoshjohnson.xml",
+                "alefragnani.project-manager",
+                "davidanson.vscode-markdownlint",
+                "ms-vscode.powershell",
+                "esbenp.prettier-vscode",
+                "mechatroner.rainbow-csv",
+                "streetsidesoftware.code-spell-checker",
+                "zero-plusplus.vscode-autohotkey-debug",
+                "thqby.vscode-autohotkey2-lsp",
+            ],
         },
 
         // CSpell Rules
         // Spell check settings and dictionaries below.
         "cSpell.enabledFileTypes": {
-            "*": true
+            "*": true,
         },
         "cSpell.ignoreRegExpList": [
             "^:.*:.*::", // Ignore HotString Definition in AHK
@@ -76,7 +97,7 @@
             "Xmit",
             "yaig",
             "yyyymmdd",
-            "yyyymmddhh"
-        ]
-    }
+            "yyyymmddhh",
+        ],
+    },
 }
