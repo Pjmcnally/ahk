@@ -4,6 +4,19 @@
             "path": "..",
         },
     ],
+    "extensions": {
+        "recommendations": [
+            "dotjoshjohnson.xml",
+            "alefragnani.project-manager",
+            "davidanson.vscode-markdownlint",
+            "ms-vscode.powershell",
+            "esbenp.prettier-vscode",
+            "mechatroner.rainbow-csv",
+            "streetsidesoftware.code-spell-checker",
+            "zero-plusplus.vscode-autohotkey-debug",
+            "thqby.vscode-autohotkey2-lsp",
+        ],
+    },
     "settings": {
         // Github Copilot Settings
         "github.copilot.nextEditSuggestions.enabled": true,
@@ -26,20 +39,6 @@
             "activityBar.activeBackground": "#1e4521",
             "modernActivityBarItem.hoverBackground": "#1a3c1c",
             "modernActivityBarItem.hoverForeground": "#35a53e",
-        },
-
-        "extensions": {
-            "recommendations": [
-                "dotjoshjohnson.xml",
-                "alefragnani.project-manager",
-                "davidanson.vscode-markdownlint",
-                "ms-vscode.powershell",
-                "esbenp.prettier-vscode",
-                "mechatroner.rainbow-csv",
-                "streetsidesoftware.code-spell-checker",
-                "zero-plusplus.vscode-autohotkey-debug",
-                "thqby.vscode-autohotkey2-lsp",
-            ],
         },
 
         // Exclude "External" folder as those are imported libraries that I don't want scanned for errors.
