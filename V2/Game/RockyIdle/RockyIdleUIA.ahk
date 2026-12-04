@@ -9,9 +9,10 @@ other projects.
 #Requires AutoHotkey v2.0
 
 ; Includes
-#Include "%A_LineFile%\..\..\..\Lib\Internal"
-#Include "Array.ahk"
+#Include "%A_LineFile%\..\..\..\Lib\Internal\Classes\"
 #Include "Logger.ahk"
+#Include "%A_LineFile%\..\..\..\Lib\Internal\Extensions\"
+#Include "Array.ahk"
 #Include "%A_LineFile%\..\..\..\Lib\External"
 #Include "UIA.ahk"
 
@@ -69,9 +70,9 @@ class RockyIdle {
         Logger.WriteInfo("Initializing Rocky Idle automation with tasks: [" . TaskList.Join(", ") . "]")
 
         TaskArray := Map(
-            "Boosts", this.ActivateBoosts.Bind(this),
-            "Slayer", this.RunSlayer.Bind(this),
-            "Farming", this.RunFarm.Bind(this)
+            "Boosts", this.ActivateBoosts.Bind(),
+            "Slayer", this.RunSlayer.Bind(),
+            "Farming", this.RunFarm.Bind()
         )
 
         while (WinExist("ahk_exe Rocky Idle.exe")) {

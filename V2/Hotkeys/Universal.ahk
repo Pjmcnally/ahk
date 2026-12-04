@@ -7,6 +7,7 @@
 #Include "Uia.ahk"
 #Include "%A_LineFile%\..\..\Lib\Internal\Classes"
 #Include "Mouse.ahk"
+#Include "Time.ahk"
 ;@endregion Includes
 
 ;@region Hotkeys
@@ -18,7 +19,7 @@ Hotkey("^!p", (*) => Pause(-1))     ; Ctrl+Alt+P to toggle pause
 Hotkey("^!r", (*) => Reload())      ; Ctrl+Alt+R to reload script
 Hotkey("^!s", (*) => Suspend())     ; Ctrl+Alt+S to toggle suspend
 Hotkey("^!v", (*) => Uia.Viewer())     ; Ctrl+Alt+V to open UIA viewer
-Hotkey("XButton1", (*) => Mouse.ToggleFastClick(100)) ; Ctrl+Alt+F to toggle fast click
+Hotkey("XButton1", (*) => Mouse.ToggleFastClick(TimeSpan.FromMilliseconds(100))) ; Ctrl+Alt+F to toggle fast click
 ;@endregion Hotkeys
 
 /* TO DO:

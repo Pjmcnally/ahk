@@ -42,6 +42,11 @@
             ],
         },
 
+        // Exclude "External" folder as those are imported libraries that I don't want scanned for errors.
+        "files.watcherExclude": {
+            "**/lib/external/**": true,
+        },
+
         // CSpell Rules
         // Spell check settings and dictionaries below.
         "cSpell.enabledFileTypes": {

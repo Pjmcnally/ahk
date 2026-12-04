@@ -7,6 +7,7 @@
 #Include "%A_LineFile%\..\..\Lib\Internal\Classes"
 #Include "Mouse.ahk"
 #Include "Keyboard.ahk"
+#Include "Timers.ahk"
 ;@endregion Includes
 
 ;@region Zodiac
@@ -124,7 +125,7 @@ RefineMinerals(wait) {
 AutoRefine(refineDelay, wait) {
     UpgradePolish(wait)
 
-    ToolTipCountDown(refineDelay, "Time until Refine: {:d}s", () => RefineMinerals(wait))
+    Timers.ToolTipCountDown(refineDelay, "Time until Refine: {:d}s", () => RefineMinerals(wait))
 }
 
 AutoRefineLoop(refineDelay := 0, wait := 250) {
