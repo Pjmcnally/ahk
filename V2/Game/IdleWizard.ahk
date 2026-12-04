@@ -33,11 +33,8 @@ class IdleWizard {
         Archon: {
             Phases: {
                 Exile: () => this.Exile(),
-                SelectCharacter: () => this.SelectCharacter([
-                    { X: 1275, Y: 135, Option: "Right" },
-                    { X: 1400, Y: 215 },
-                    { X: 750, Y: 1275 }
-                ]),
+                SelectCharacter: () => this.SelectCharacter(1400, 215, TimeSpan.FromSeconds(10)),
+                SelectPsychicCacophony: () => this.SelectPet(1850, 400, TimeSpan.FromSeconds(1)),
                 QuickRotation: () => this.CycleSets(
                     this.BuildQuickRotation(8, TimeSpan.FromSeconds(10), (_) => 1, "Phase = [Quick cycle]")
                 ),
@@ -53,17 +50,23 @@ class IdleWizard {
                     IdleWizard.UseSetInfo("8", TimeSpan.FromSeconds(10), (_) => 1, 'Phase = [PreBurst - Burst]')
                 ]),
                 PetXp: () => this.CycleSets([
-                    IdleWizard.UseSetInfo("5", TimeSpan.FromMinutes(5), Sqrt, 'Phase = [PetXp]')
+                    IdleWizard.UseSetInfo("5", TimeSpan.FromMinutes(4), (mult) => mult, 'Phase = [PetXp]')
                 ]),
                 Burst: () => this.CycleSets([
                     IdleWizard.UseSetInfo("6", TimeSpan.FromSeconds(10), (_) => 1, 'Phase = [Burst - Charge Weapon]'),
                     IdleWizard.UseSetInfo("7", TimeSpan.FromSeconds(30), (_) => 1, 'Phase = [Burst - Void Mana]'),
                     IdleWizard.UseSetInfo("8", TimeSpan.FromSeconds(30), (_) => 1, 'Phase = [Burst - Burst]')
+                ]),
+                FixMana: () => this.CycleSets([
+                    IdleWizard.UseSetInfo("3", TimeSpan.FromSeconds(10), (_) => 1, 'Phase = [Quick fix mana]'),
                 ])
             },
             Plans: {
-                Full: ["Exile", "SelectCharacter", "QuickRotation", "BuildUp", "PreBurst", "PetXp", "Burst"],
-                FullNoExile: ["QuickRotation", "BuildUp", "PreBurst", "PetXp", "Burst"]
+                FullWithSs: ["Exile", "SelectCharacter", "QuickRotation", "BuildUp", "PreBurst", "PetXp", "Burst"],
+                FullWithPc: ["Exile", "SelectCharacter", "QuickRotation", "SelectPsychicCacophony", "FixMana", "BuildUp", "PreBurst", "PetXp", "Burst"],
+                FullNoExile: ["QuickRotation", "BuildUp", "PreBurst", "PetXp", "Burst"],
+                BurstWithPetXp: ["PreBurst", "PetXp", "Burst"],
+                BurstOnly: ["Burst"]
             }
         }
     }
@@ -260,15 +263,15 @@ class IdleWizard {
     }
 
     /**
-     * Handles the Character Select phase by clicking through a sequence of coordinates.
+     * Handles the selection of any actor. Called by SelectPet and SelectCharacter methods.
      * @param {Array<{X: Integer, Y: Integer, Option?: Any}>} Sequence An array of coordinate objects.
-     * @param {TimeSpan} [SelectDelay] Delay to wait for character to level before selecting as a {@link TimeSpan}. Default is 10s.
-     * @param {TimeSpan} [ClickDelay] The delay between clicks as a {@link TimeSpan}. Default is 250ms.
+     * @param {TimeSpan} SelectDelay Delay to wait for character to level before selecting as a {@link TimeSpan}.
+     * @param {TimeSpan} ClickDelay The delay between clicks as a {@link TimeSpan}.
      * @example
-     * IdleWizard.SelectCharacter([{X: 100, Y: 200}], TimeSpan.FromSeconds(10), TimeSpan.FromMilliseconds(250))
-     * IdleWizard.SelectCharacter([{X: 100, Y: 200, Option: "Right"}], TimeSpan.FromSeconds(10), TimeSpan.FromMilliseconds(250))
+     * IdleWizard.SelectActor([{X: 100, Y: 200}], TimeSpan.FromSeconds(10), TimeSpan.FromMilliseconds(500))
+     * IdleWizard.SelectActor([{X: 100, Y: 200, Option: "Right"}, {X: 150, Y: 250}], TimeSpan.FromSeconds(10), TimeSpan.FromMilliseconds(500))
      */
-    static SelectCharacter(Sequence, SelectDelay := TimeSpan.FromSeconds(10), ClickDelay := TimeSpan.FromMilliseconds(500)) {
+    static SelectActor(Sequence, SelectDelay, ClickDelay) {
         Validate.RequireType(Sequence, Array, "Sequence")
         Validate.RequireTimeSpan(SelectDelay, "SelectDelay")
         Validate.RequireTimeSpan(ClickDelay, "ClickDelay")
@@ -276,6 +279,7 @@ class IdleWizard {
         this.RunWithAutoBuy(SelectDelay, "Phase = [Select Character], Time remaining: [{}]")
 
         for _, coords in Sequence {
+            ; TODO: Add a Validate.ObjectHasProperties method to check for required properties
             if !(coords.HasProp("X") && coords.HasProp("Y"))
                 throw ValueError("Each sequence object must have 'X' and 'Y' properties.")
             Validate.RequireInteger(coords.X, "coords.X")
@@ -287,6 +291,56 @@ class IdleWizard {
                 Mouse.ClickWait(coords.X, coords.Y, 1, ClickDelay)
             }
         }
+    }
+
+    /**
+     * Handles the Character Select phase by clicking through a sequence of coordinates.
+     * @param {Integer} X The X coordinate.
+     * @param {Integer} Y The Y coordinate.
+     * @param {TimeSpan} [SelectDelay] Delay to wait for character to level before selecting as a {@link TimeSpan}.
+     * @param {TimeSpan} [ClickDelay] The delay between clicks as a {@link TimeSpan}. Default is 250ms.
+     * @example
+     * IdleWizard.SelectCharacter(100, 200, TimeSpan.FromSeconds(10), TimeSpan.FromMilliseconds(250))
+     */
+    static SelectCharacter(X, Y, SelectDelay := TimeSpan.FromSeconds(10), ClickDelay := TimeSpan.FromMilliseconds(500)) {
+        Validate.RequireInteger(X, "X")
+        Validate.RequireInteger(Y, "Y")
+        Validate.RequireTimeSpan(SelectDelay, "SelectDelay")
+        Validate.RequireTimeSpan(ClickDelay, "ClickDelay")
+
+        ; TODO add Object for all character select coordinates so that only the name need be passed in.
+        newSequence := [
+            { X: 1275, Y: 135, Option: "Right" }, ; Right Click Character portrait to bring up character select menu
+            { X: X, Y: Y }, ; Click the specified character coordinates
+            { X: 750, Y: 1275 } ; Click Confirm button to finalize character selection
+        ]
+
+        this.SelectActor(newSequence, SelectDelay, ClickDelay)
+    }
+
+    /**
+     * Handles the Pet Select phase by clicking through a sequence of coordinates.
+     * @param {Integer} X The X coordinate.
+     * @param {Integer} Y The Y coordinate.
+     * @param {TimeSpan} [SelectDelay] Delay to wait for character to level before selecting as a {@link TimeSpan}.
+     * @param {TimeSpan} [ClickDelay] The delay between clicks as a {@link TimeSpan}. Default is 250ms.
+     * @example
+     * IdleWizard.SelectPet(100, 200, TimeSpan.FromSeconds(10), TimeSpan.FromMilliseconds(500))
+     */
+    static SelectPet(X, Y, SelectDelay := TimeSpan.FromSeconds(10), ClickDelay := TimeSpan.FromMilliseconds(500)) {
+        Validate.RequireInteger(X, "X")
+        Validate.RequireInteger(Y, "Y")
+        Validate.RequireTimeSpan(SelectDelay, "SelectDelay")
+        Validate.RequireTimeSpan(ClickDelay, "ClickDelay")
+
+        ; TODO add Object for all pet select coordinates so that only the name need be passed in.
+        newSequence := [
+            { X: 1500, Y: 95, Option: "Right" }, ; Right Click Pet portrait to bring up pet select menu
+            { X: X, Y: Y }, ; Select desired pet
+            { X: 1000, Y: 1212 } ; Click Confirm button to finalize pet selection
+        ]
+
+        this.SelectActor(newSequence, SelectDelay, ClickDelay)
     }
 
     /**
@@ -429,17 +483,19 @@ class IdleWizard {
 ^!p::IdleWizard.TogglePause()  ; Ctrl+Alt+p to pause/resume
 ^!e::IdleWizard.StopPlan()    ; Ctrl+Alt+e to break out of the current plan
 ^!u::IdleWizard.ToggleClearPopups() ; Ctrl+Alt+u to toggle clearing popups
-^!n::IdleWizard.UpdateDurationMult(50)
+^!n::IdleWizard.UpdateDurationMult(1)
 
 #HotIf WinActive(IdleWizard.WindowTitle)
-`::Timers.ToggleFunc(() => IdleWizard.AutoBuyAndUpgrade(), "AutoBuyAndUpgrade", TimeSpan.FromMilliseconds(100))
-F11::IdleWizard.ExecutePlan("Archon", "Full", 45, false)
-; F12::IdleWizard.ExecutePlan("Archon", "FullNoExile", 20, false)
-
+; Create hotkeys for selecting sets (F1..F10)
 Loop 10 {
     setKey := String(Mod(A_Index, 10)) ; Maps F1..F9 -> "1".."9", F10 -> "0"
     Hotkey("F" A_Index, ((k, *) => IdleWizard.SelectSet(k)).Bind(setKey))
 }
+
+; Regular hotkeys
+`::Timers.ToggleFunc(() => IdleWizard.AutoBuyAndUpgrade(), "AutoBuyAndUpgrade", TimeSpan.FromMilliseconds(100))
+F11::IdleWizard.ExecutePlan("Archon", "FullWithPc", 20, false)
+F12::IdleWizard.ExecutePlan("Archon", "BurstWithPetXp", 10, false)
 
 #HotIf
 ;@endregion Hotkeys

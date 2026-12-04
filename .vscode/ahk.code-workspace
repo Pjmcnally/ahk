@@ -1,8 +1,8 @@
 {
     "folders": [
         {
-            "path": ".."
-        }
+            "path": "..",
+        },
     ],
     "settings": {
         // VS Code Application Settings
@@ -15,16 +15,10 @@
         "files.trimFinalNewlines": true,
         "files.trimTrailingWhitespace": true,
 
-        // Language Settings
-        // AutoHotKey
-        "AHK++.v1.file": {
-            "interpreterPath": "C:/Program Files/AutoHotkey/v1.1.37.02/AutoHotkeyU64.exe"
-        },
-
         // CSpell Rules
         // Spell check settings and dictionaries below.
         "cSpell.enabledFileTypes": {
-            "*": true
+            "*": true,
         },
         "cSpell.ignoreRegExpList": [
             "^:.*:.*::", // Ignore HotString Definition in AHK
@@ -76,7 +70,16 @@
             "Xmit",
             "yaig",
             "yyyymmdd",
-            "yyyymmddhh"
-        ]
-    }
+            "yyyymmddhh",
+        ],
+    },
+    //Extensions
+    "extensions": {
+        "recommendations": [
+            "streetsidesoftware.code-spell-checker",
+            "zero-plusplus.vscode-autohotkey-debug",
+            "thqby.vscode-autohotkey2-lsp",
+        ],
+        "unwantedRecommendations": [],
+    },
 }
