@@ -32,9 +32,9 @@ send_outlook_email(subject, body, recipients := "", cc_recipients := "") {
 :co:b1::BACKLOG 001
 
 ; Signature/Ticket Hotstrings
-:co:ifq::If there are any questions, or if there is anything more we can do to help, please let us know.
-:co:ifqwe::If there are any questions, or if there is anything more we can do to help, please let us know.
-:co:ifqme::If there are any questions, or if there is anything more I can do to help, please let me know.
+:co:ifq::If you have any questions or need further help, please let us know.
+:co:ifqwe::If you have any questions or need further help, please let us know.
+:co:ifqme::If you have any questions or need further help, please let me know.
 :Xo:psig::SendLines(["Patrick McNally", "IP Technology Specialist 3", get_my_bhip_email()])
 
 ; Excel Hotstring

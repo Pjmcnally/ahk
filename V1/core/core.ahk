@@ -35,6 +35,9 @@ GroupAdd, consoles, ahk_exe powershell_ise.exe
 GroupAdd, consoles, ahk_exe Code.exe
 GroupAdd, consoles, ahk_exe WindowsTerminal.exe
 
+GroupAdd, claude, ahk_exe Code.exe
+GroupAdd, claude, ahk_exe claude.exe
+
 ; check_update_ahk()
 
 Return  ; End of Auto-Execute Section
@@ -177,7 +180,17 @@ clear_and_send(str) {
 ^!w::Run AutoHotkey "C:\Program Files\AutoHotkey\WindowSpy.ahk"
 ^!b::Run ms-settings:bluetooth
 ^!c::Run "calc"  ; Windows calculator
-XButton1::QuickClick.ToggleFastClick(true, 10, 0)
+XButton1::Send ^c
+XButton2::Send ^v
+
+; Experimental section.
+#IfWinActive ahk_group claude
+; Make plain Enter insert a newline (Shift+Enter)
+Enter::Send % "+{Enter}"
+
+; Make Ctrl+Enter send a plain Enter (which submits Claude)
+^Enter::Send % "{Enter}"
+#IfWinActive
 
 ; Testing Section:
 ; ==============================================================================
@@ -188,14 +201,4 @@ test_func() {
 
 ^!t::  ; Ctrl-Alt-T for temp function/hotkeys (one-offs uses or testing)
     MsgBox, % test_func()
-Return
-
-^!+q::
-    while (true) {
-        Click, Down
-        Sleep 50
-        Click, Up
-        Sleep 50
-
-    }
 Return
