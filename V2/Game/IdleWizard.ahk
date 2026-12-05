@@ -125,7 +125,7 @@ class IdleWizard {
          *  - Use `Log` for logarithmic scaling
          *  - Use `Sqrt` for square root scaling
          *  - Use `(mult) => mult` for linear scaling
-         * @param {String} [MessagePrefix] Message prefix to store. Default is "".
+         * @param {String} [MessagePrefix=""] Message prefix to store.
          */
         __New(Set, Duration, ScalingFunc, MessagePrefix := "") {
             Validate.RequireString(Set, "Set")
@@ -197,7 +197,7 @@ class IdleWizard {
      * @param {Integer} Count Number of sets to include (1-based).
      * @param {TimeSpan} Duration Duration for each set as a {@link TimeSpan}.
      * @param {Function} ScalingFunc Scaling function. Modifies scaling of duration multiplier.
-     * @param {String} [MessagePrefix] Optional message prefix. Default is "".
+     * @param {String} [MessagePrefix=""] Optional message prefix.
      * @returns {IdleWizard.UseSetInfo[]}
      * @example IdleWizard.BuildQuickRotation(3, TimeSpan.FromSeconds(10), (_) => 1, 'Phase = [Quick Rotation]')
      */
@@ -278,7 +278,7 @@ class IdleWizard {
 
     /**
      * Handles the Exile phase by sending the appropriate key and clicking the necessary buttons.
-     * @param {TimeSpan} [Delay] The delay between actions as a {@link TimeSpan}. Default is 250ms.
+     * @param {TimeSpan} [Delay=TimeSpan.FromMilliseconds(250)] The delay between actions as a {@link TimeSpan}.
      * @example
      * IdleWizard.Exile(TimeSpan.FromMilliseconds(250))
      * IdleWizard.Exile()
@@ -327,10 +327,10 @@ class IdleWizard {
      * Handles the Character Select phase by clicking through a sequence of coordinates.
      * @param {Integer} X The X coordinate.
      * @param {Integer} Y The Y coordinate.
-     * @param {TimeSpan} [SelectDelay] Delay to wait for character to level before selecting as a {@link TimeSpan}.
-     * @param {TimeSpan} [ClickDelay] The delay between clicks as a {@link TimeSpan}. Default is 250ms.
+     * @param {TimeSpan} [SelectDelay=TimeSpan.FromSeconds(10)] Delay to wait for character to level before selecting as a {@link TimeSpan}.
+     * @param {TimeSpan} [ClickDelay=TimeSpan.FromMilliseconds(500)] The delay between clicks as a {@link TimeSpan}.
      * @example
-     * IdleWizard.SelectCharacter(100, 200, TimeSpan.FromSeconds(10), TimeSpan.FromMilliseconds(250))
+     * IdleWizard.SelectCharacter(100, 200, TimeSpan.FromSeconds(10), TimeSpan.FromMilliseconds(500))
      */
     static SelectCharacter(X, Y, SelectDelay := TimeSpan.FromSeconds(10), ClickDelay := TimeSpan.FromMilliseconds(500)) {
         Validate.RequireInteger(X, "X")
@@ -362,8 +362,8 @@ class IdleWizard {
      * Handles the Pet Select phase by clicking through a sequence of coordinates.
      * @param {Integer} X The X coordinate.
      * @param {Integer} Y The Y coordinate.
-     * @param {TimeSpan} [SelectDelay] Delay to wait for character to level before selecting as a {@link TimeSpan}.
-     * @param {TimeSpan} [ClickDelay] The delay between clicks as a {@link TimeSpan}. Default is 250ms.
+     * @param {TimeSpan} [SelectDelay=TimeSpan.FromSeconds(10)] Delay to wait for character to level before selecting as a {@link TimeSpan}.
+     * @param {TimeSpan} [ClickDelay=TimeSpan.FromMilliseconds(500)] The delay between clicks as a {@link TimeSpan}.
      * @example
      * IdleWizard.SelectPet(100, 200, TimeSpan.FromSeconds(10), TimeSpan.FromMilliseconds(500))
      */
@@ -422,7 +422,7 @@ class IdleWizard {
     /**
      * Selects a set of equipment and spells by sending the appropriate key combination.
      * @param {String} Key The key corresponding to the set.
-     * @param {TimeSpan} [Wait] Delay between key presses as a {@link TimeSpan}. Default is 50ms.
+     * @param {TimeSpan} [Wait=TimeSpan.FromMilliseconds(50)] Delay between key presses as a {@link TimeSpan}.
      * @example
      * IdleWizard.SelectSet("1", TimeSpan.FromMilliseconds(50))
      * IdleWizard.SelectSet("2")
@@ -441,7 +441,7 @@ class IdleWizard {
      * Uses a set of equipment and spells for a specified duration.
      * @param {String} Key The key corresponding to the set.
      * @param {TimeSpan} Duration The duration to use the set as a {@link TimeSpan}.
-     * @param {String} [MessagePrefix] Message prefix to display while using the set. Default is "".
+     * @param {String} [MessagePrefix=""] Message prefix to display while using the set.
      * @example
      * IdleWizard.UseSet("1", TimeSpan.FromMinutes(5), "Phase = [5m]")
      * IdleWizard.UseSet("2", TimeSpan.FromMinutes(10))
@@ -469,8 +469,8 @@ class IdleWizard {
      * @param {String} Class The class to execute the plan for.
      * @param {String} PlanName The name of the plan to execute.
      * @param {Number} DurationMult Multiplier for the duration of each step in the plan.
-     * @param {Boolean} [ClearPopups] Whether to click to clear popups during execution. Default is false.
-     * @param {Boolean} [Repeat] Whether to repeat the plan after it completes. Default is true.
+     * @param {Boolean} [ClearPopups=false] Whether to click to clear popups during execution.
+     * @param {Boolean} [Repeat=true] Whether to repeat the plan after it completes.
      * @example
      * IdleWizard.ExecutePlan("Mage", "QuickRotation", 1)
      * IdleWizard.ExecutePlan("Warrior", "FullRotation", 2, true)

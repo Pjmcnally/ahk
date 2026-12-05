@@ -90,7 +90,7 @@ class DiabloSkill {
 
     /**
      * Toggles skill automation between active and inactive.
-     * @param {Number} Freq The frequency in milliseconds between activations.
+     * @param {Number} [Freq=this.DefaultFreq] The frequency in milliseconds between activations.
      * @example diabloSkillInstance.Toggle(1000) ; Enables the skill at 1000ms intervals, or disables it if already active.
      */
     Toggle(Freq := this.DefaultFreq) {

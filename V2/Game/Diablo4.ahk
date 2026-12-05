@@ -40,9 +40,9 @@ Space::D4Skill("Toggle", "{Space}", 250)    ; Space (evade)
 ;@region Functions
 /**
  * Toggles, enables or disables a specific skill in the game Diablo 4.
- * @param {String} key The in game key assigned to the skill.
  * @param {String} mode The mode to use for the skill. Can be either `toggle`, `enable`, `disable`, or `disableAll`. Modes are not case sensitive.
- * @param {Number} delay The amount of time in milliseconds to wait between activations of the skill (when active).
+ * @param {String} [skill="*"] The in game key assigned to the skill. `"*"` applies to all skills.
+ * @param {Number} [delay=1000] The amount of time in milliseconds to wait between activations of the skill (when active).
  * @example
  * D4Skill("Enable", "{Numpad0}", 100)
  * D4Skill("Disable", "{Numpad0}", 250)

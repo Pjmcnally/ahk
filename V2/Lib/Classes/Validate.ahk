@@ -28,7 +28,7 @@ class Validate {
      * @param {Any} Value The value to validate.
      * @param {Class} ExpectedType The expected class.
      * @param {String} Name The name of the value.
-     * @param {String} TypeName The expected type name for the error message.
+     * @param {String} [TypeName=ExpectedType.Prototype.__Class] The expected type name for the error message.
      */
     static RequireType(Value, ExpectedType, Name, TypeName := ExpectedType.Prototype.__Class) {
         if !(Value is ExpectedType) {
@@ -52,7 +52,7 @@ class Validate {
      * @param {Any} Value The value to validate.
      * @param {Class} ExpectedType The expected class.
      * @param {String} Name The name of the value.
-     * @param {String} TypeName The expected type name for the error message.
+     * @param {String} [TypeName=ExpectedType.Prototype.__Class] The expected type name for the error message.
      */
     static RequireTypeOrCallable(Value, ExpectedType, Name, TypeName := ExpectedType.Prototype.__Class) {
         if !(Value is ExpectedType || HasMethod(Value, "Call")) {
