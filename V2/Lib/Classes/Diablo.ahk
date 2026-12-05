@@ -40,7 +40,7 @@ class Diablo {
     /**
      * Gets a skill from the skill map. If the skill is not found it is initialized.
      * @param {String} Key The key of the skill to get.
-     * @param {String} [PreReqKey] The key that must be active before a newly created skill can be activated. Ignored for an existing skill. Default is "" (no prerequisite).
+     * @param {String} [PreReqKey=""] The key that must be active before a newly created skill can be activated. Ignored for an existing skill.
      * @returns {DiabloSkill} The requested skill.
      * @example
      * diabloInstance.GetSkill("q") ; -> DiabloSkill for "q"
@@ -99,7 +99,7 @@ class DiabloSkill {
 
     /**
      * Enables automation for the skill.
-     * @param {Number} [Freq] The frequency in milliseconds between activations. Defaults to `DefaultFreq` (1000ms) when omitted or zero.
+     * @param {Number} [Freq=this.DefaultFreq] The frequency in milliseconds between activations.
      * @example
      * diabloSkillInstance.Enable(1000) ; Enables the skill at 1000ms intervals.
      * diabloSkillInstance.Enable() ; Uses the default 1000ms interval.
@@ -128,7 +128,7 @@ class DiabloSkill {
 
             ; Deactivate time
             timer := this.Timer
-            SetTimer(timer,0)
+            SetTimer(timer, 0)
         }
     }
 

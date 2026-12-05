@@ -232,7 +232,7 @@ class Validate {
      * Requires a string to be a syntactically valid Windows file or directory path
      * (the path does not need to exist yet).
      * @param {Any} Path The path to validate.
-     * @param {String} [Name] The name of the value. Default is "Path".
+     * @param {String} [Name="Path"] The name of the value.
      */
     static RequireValidPath(Path, Name := "Path") {
         this.RequireString(Path, Name)
@@ -260,7 +260,10 @@ class Validate {
 
         ; Validate each path segment for reserved Windows device names (CON, PRN, AUX, NUL, COM1-9, LPT1-9)
         ; and trailing spaces/dots (which Windows silently strips or rejects)
-        for _, segment in StrSplit(checkPath, ["\", "/"]) {
+        for _, segment in StrSplit(checkPath, [
+            "\",
+            "/"
+        ]) {
             if (segment = "" || segment = "." || segment = "..")
                 continue
             if RegExMatch(segment, "i)^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(\..*)?$")
@@ -273,8 +276,8 @@ class Validate {
     /**
      * Requires a path to be valid and exist on disk.
      * @param {Any} Path The path to validate.
-     * @param {String} [Name] The name of the value. Default is "Path".
-     * @param {String} [ExpectedType] Optional constraint: "File", "Dir", or "" for either. Default is "".
+     * @param {String} [Name="Path"] The name of the value.
+     * @param {String} [ExpectedType=""] Optional constraint: "File", "Dir", or "" for either.
      */
     static RequireExistingPath(Path, Name := "Path", ExpectedType := "") {
         this.RequireValidPath(Path, Name)

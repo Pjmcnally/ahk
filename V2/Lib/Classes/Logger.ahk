@@ -43,12 +43,9 @@ class LoggerSettings {
  * If the log file already exists, it will be appended to. If it does not exist, it will be created.
  * If the class is not initialized, calls to write to the log will be ignored and no logging will occur. Any failures will happen silently.
  * See {@link LoggerSettings} for the settings that can be used to configure the Logger.
- * @property {Boolean} IsEnabled
- * Indicates whether logging is enabled.
- * Default = False
- * @property {Map} LogLevels
+ * @property {Boolean} [IsEnabled=false] Indicates whether logging is enabled.
+ * @property {Map} [LogLevels=Map("TRACE", 1, "DEBUG", 2, "INFO", 3, "WARN", 4, "ERROR", 5, "FATAL", 6, "OVER", 7)]
  * A map of log levels to their corresponding numeric values for comparison. Higher numeric values indicate higher severity.
- * The levels are: "TRACE"=1, "DEBUG"=2, "INFO"=3, "WARN"=4, "ERROR"=5, "FATAL"=6, "OVER"=7.
  * OVER (short for "Override") is a special log level that is above all other levels and will always be logged regardless of the MinimumLogLevel setting.
  * It can be used for important messages that should always be logged but are not errors, such as startup messages or critical configuration information.
  */
@@ -57,11 +54,11 @@ class Logger {
     static LogLevels := Map(
         "TRACE", 1,
         "DEBUG", 2,
-        "INFO",  3,
-        "WARN",  4,
+        "INFO", 3,
+        "WARN", 4,
         "ERROR", 5,
         "FATAL", 6,
-        "OVER",  7
+        "OVER", 7
     )
 
     __Call() {
@@ -202,7 +199,7 @@ class Logger {
      * If this log level is less than the minimum log level the call will be disregarded and nothing will be written to the log.
      * If the logger is not enabled the call will be disregarded and nothing will be written to the log file.
      * @param {String} Text The text to add to the log file.
-     * @param {Error} [E] Optional AutoHotkey error whose details are also written when ERROR messages are enabled.
+     * @param {Error} [E=""] Optional AutoHotkey error whose details are also written when ERROR messages are enabled.
      */
     static WriteError(Text, E := "") {
         this.WriteLog(Text, "ERROR")
@@ -216,7 +213,7 @@ class Logger {
      * If this log level is less than the minimum log level the call will be disregarded and nothing will be written to the log.
      * If the logger is not enabled the call will be disregarded and nothing will be written to the log file.
      * @param {String} Text The text to add to the log file.
-     * @param {Error} [E] Optional AutoHotkey error whose details are also written when FATAL messages are enabled.
+     * @param {Error} [E=""] Optional AutoHotkey error whose details are also written when FATAL messages are enabled.
      */
     static WriteFatal(Text, E := "") {
         this.WriteLog(Text, "FATAL")
@@ -259,7 +256,7 @@ class Logger {
      * Static method to release the file handler from the logger class. This is typically called as a Callback to the OnExit function.
      */
     static Cleanup(*) {
-        try{
+        try {
             this.FileObject.Close()
         } catch Error as e {
             ; If we fail to close the file, there's not much we can do about it at this point since we're already exiting. Just swallow the error to prevent any unhandled exceptions during script exit.
