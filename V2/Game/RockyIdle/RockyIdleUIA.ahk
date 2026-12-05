@@ -9,14 +9,16 @@ other projects.
 #Requires AutoHotkey v2.0
 
 ; Includes
-#Include "%A_LineFile%\..\..\..\Lib\Internal\Classes\"
+#Include "%A_LineFile%\..\..\..\Lib\Classes\"
 #Include "Logger.ahk"
-#Include "%A_LineFile%\..\..\..\Lib\Internal\Extensions\"
+#Include "%A_LineFile%\..\..\..\Lib\Extensions\"
 #Include "Array.ahk"
-#Include "%A_LineFile%\..\..\..\Lib\External"
-#Include "UIA.ahk"
+; TODO: Incorporate new way to access UIA
+; #Include "%A_LineFile%\..\..\..\Lib\External"
+; #Include "UIA.ahk"
 
 ; Hotkeys
+;@format-disable ; Keep hotkey task lists on a single line.
 #HotIf WinActive("ahk_exe Rocky Idle.exe")
 F1::RunRockyIdle(["Boosts"])
 F2::RunRockyIdle(["Boosts", "Slayer"])
@@ -24,6 +26,7 @@ F3::RunRockyIdle(["Boosts", "Farming"])
 F4::RunRockyIdle(["Boosts", "Slayer", "Farming"])
 F5::Reload() ; Stop all automation
 #HotIf ; Clear HotIf
+;@format-enable
 
 ; Functions
 /**
@@ -39,7 +42,7 @@ RunRockyIdle(taskList) {
     } catch Error as e {
         throw e
     } finally {
-        if(IsSet(rockyObj) && IsObject(rockyObj)) {
+        if (IsSet(rockyObj) && IsObject(rockyObj)) {
             rockyObj.Dispose()
         }
     }
@@ -52,7 +55,8 @@ RunRockyIdle(taskList) {
  */
 class RockyIdle {
     __New() {
-        this.UiaElement := UIA.ElementFromChromium("ahk_exe Rocky Idle.exe")
+        ; this.UiaElement := UIA.ElementFromChromium("ahk_exe Rocky Idle.exe")
+        this.UiaElement := ''
         this.TaskList := []
         this.SlayerTaskCount := 0
         this.SlayerTaskStartTick := 0
@@ -121,7 +125,9 @@ class RockyIdle {
         inactive := this.CheckInactiveFarm()
         for (farmType in inactive) {
             this.GoToFarmingPage(farmType)
-            this.PlantFarm([farmType])
+            this.PlantFarm([
+                farmType
+            ])
         }
 
         Logger.WriteInfo("AutoFarm process complete")
@@ -134,7 +140,9 @@ class RockyIdle {
      */
     CheckForAvailableHarvest() {
         Logger.WriteInfo("Checking for available harvests.")
-        return this.UiaElement.ElementExist({Name:"Done"})
+        return this.UiaElement.ElementExist({
+            Name: "Done"
+        })
     }
 
     /**
@@ -143,17 +151,24 @@ class RockyIdle {
     CycleFarm() {
         Logger.WriteInfo("Harvesting and replanting farm.")
         this.HarvestFromSideBar()
-        this.PlantFarm(["Bush", "Tree"])
+        this.PlantFarm([
+            "Bush",
+            "Tree"
+        ])
     }
 
     /**
      * Harvests all available harvests from the side bar.
      */
     HarvestFromSideBar() {
-        this.UiaElement.ElementFromPath({Name:"Done"}).Click()
+        this.UiaElement.ElementFromPath({
+            Name: "Done"
+        }).Click()
         Sleep(1000)
 
-        this.UiaElement.ElementFromPath({Name:"Claim All"}).Click()
+        this.UiaElement.ElementFromPath({
+            Name: "Claim All"
+        }).Click()
         Sleep(1000)
     }
 
@@ -181,12 +196,18 @@ class RockyIdle {
         Logger.WriteInfo("Checking sidebar for missing farming types.")
         inactive := []
 
-        if (!this.UiaElement.ElementExist({Name: "Bushes", T:20})) {
+        if (!this.UiaElement.ElementExist({
+            Name: "Bushes",
+            T: 20
+        })) {
             Logger.WriteWarn("No active bushes found. Adding to inactive list.")
             inactive.Push("Bush")
         }
 
-        if (!this.UiaElement.ElementExist({Name: "Trees", T:20})) {
+        if (!this.UiaElement.ElementExist({
+            Name: "Trees",
+            T: 20
+        })) {
             Logger.WriteWarn("No active trees found. Adding to inactive list.")
             inactive.Push("Tree")
         }
@@ -201,16 +222,29 @@ class RockyIdle {
      */
     GoToFarmingPage(type := "") {
         Logger.WriteDebug("Activating farming page")
-        this.UiaElement.FindElement({T:26}, {T:26}, {T:5, i:10}).Click()
+        this.UiaElement.FindElement({
+            T: 26
+        }, {
+            T: 26
+        }, {
+            T: 5,
+            i: 10
+        }).Click()
 
         if (type) {
             Logger.WriteDebug("Access page for type: " . type)
         }
 
         if (type = "Bush") {
-            this.UiaElement.FindElement({T:0, i:38}).Click()
+            this.UiaElement.FindElement({
+                T: 0,
+                i: 38
+            }).Click()
         } else if (type = "Tree") {
-            this.UiaElement.FindElement({T:0, i:39}).Click()
+            this.UiaElement.FindElement({
+                T: 0,
+                i: 39
+            }).Click()
         }
     }
 
@@ -228,9 +262,15 @@ class RockyIdle {
 
         randomBush := activeBushes.GetRandomItem()
 
-        if (this.UiaElement.ElementExist({T:20, I:randomBush})) {
+        if (this.UiaElement.ElementExist({
+            T: 20,
+            I: randomBush
+        })) {
             Logger.WriteDebug("Planting bush with ID: " . randomBush)
-            this.UiaElement.FindElement({T:20, I:randomBush}).Click()
+            this.UiaElement.FindElement({
+                T: 20,
+                I: randomBush
+            }).Click()
         }
     }
 
@@ -248,9 +288,15 @@ class RockyIdle {
 
         randomTree := activeTrees.GetRandomItem()
 
-        if (this.UiaElement.ElementExist({T:20, I:randomTree})) {
+        if (this.UiaElement.ElementExist({
+            T: 20,
+            I: randomTree
+        })) {
             Logger.WriteDebug("Planting tree with ID: " . randomTree)
-            this.UiaElement.FindElement({T:20, I:randomTree}).Click()
+            this.UiaElement.FindElement({
+                T: 20,
+                I: randomTree
+            }).Click()
         }
     }
     ;#endregion Farming
@@ -280,7 +326,9 @@ class RockyIdle {
      */
     CheckSlayerActive() {
         Logger.WriteDebug("Checking if Slayer is active")
-        slayerActive := this.UiaElement.ElementExist({Name:"Slayer Monster Category"})
+        slayerActive := this.UiaElement.ElementExist({
+            Name: "Slayer Monster Category"
+        })
 
         if (slayerActive) {
             Logger.WriteDebug("Slayer is active.")
@@ -322,7 +370,10 @@ class RockyIdle {
         Logger.WriteInfo("Getting new slayer task.")
         this.GoToSlayerPage()
 
-        this.UiaElement.ElementFromPath({T:0, i:43}).Click() ; Click "Get New Task" button.
+        this.UiaElement.ElementFromPath({
+            T: 0,
+            i: 43
+        }).Click() ; Click "Get New Task" button.
         if (this.SlayerTaskCount > 0) {
             durationString := Format("{1:i}", (A_TickCount - this.SlayerTaskStartTick) / 1000)
             Logger.WriteInfo("Slayer task completed. Count: [" . this.SlayerTaskCount . "] Completed After: [" . durationString . "] seconds.")
@@ -337,7 +388,10 @@ class RockyIdle {
      */
     GoToMonsterPage() {
         Logger.WriteDebug("Accessing monster page")
-        this.UiaElement.ElementFromPath({T:20, i:19}).Click()
+        this.UiaElement.ElementFromPath({
+            T: 20,
+            i: 19
+        }).Click()
         Sleep(1000)
     }
 
@@ -346,7 +400,14 @@ class RockyIdle {
      */
     GoToSlayerPage() {
         Logger.WriteDebug("Accessing slayer page")
-        this.UiaElement.ElementFromPath({T:26}, {T:26}, {T:5, i:13}).Click()
+        this.UiaElement.ElementFromPath({
+            T: 26
+        }, {
+            T: 26
+        }, {
+            T: 5,
+            i: 13
+        }).Click()
         Sleep(1000)
     }
 
@@ -357,7 +418,9 @@ class RockyIdle {
      */
     StartCombat() {
         Logger.WriteDebug("Attempting to start combat.")
-        this.UiaElement.FindElement({Name:"Fight"}).Click() ; Find first button with name "Fight" and click it.
+        this.UiaElement.FindElement({
+            Name: "Fight"
+        }).Click() ; Find first button with name "Fight" and click it.
         Sleep(1000)
 
         return true
@@ -380,8 +443,12 @@ class RockyIdle {
      */
     AccessSlayerTaskMinionList() {
         Logger.WriteDebug("Clicking task type to get list of task minions")
-        if (this.UiaElement.ElementExist({Name:"Slayer Monster Category"})) {
-            this.UiaElement.ElementExist({Name:"Slayer Monster Category"}).Click()
+        if (this.UiaElement.ElementExist({
+            Name: "Slayer Monster Category"
+        })) {
+            this.UiaElement.ElementExist({
+                Name: "Slayer Monster Category"
+            }).Click()
             Sleep(1000)
         } else {
             Logger.WriteError("Slayer task type button not found. Unable to continue.")
@@ -396,7 +463,10 @@ class RockyIdle {
      */
     ActivateSkillBoost() {
         Logger.WriteInfo("Activating Skill Boost")
-        this.UiaElement.ElementFromPath({T:6, i:10}).Click()
+        this.UiaElement.ElementFromPath({
+            T: 6,
+            i: 10
+        }).Click()
     }
 
     /**
@@ -404,7 +474,10 @@ class RockyIdle {
      */
     ActivateCombatBoost() {
         Logger.WriteInfo("Activating Combat Boost")
-        this.UiaElement.ElementFromPath({T:6, i:11}).Click()
+        this.UiaElement.ElementFromPath({
+            T: 6,
+            i: 11
+        }).Click()
     }
 
     /**

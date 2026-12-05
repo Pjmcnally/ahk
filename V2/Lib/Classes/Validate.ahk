@@ -2,6 +2,11 @@
 #Requires AutoHotkey v2.0
 ;@endregion Directives
 
+;@region Includes
+#Include "%A_LineFile%\..\"
+#Include "Time.ahk"
+;@endregion Includes
+
 ;@region Class Validate
 /**
  * Provides input-validation helpers. Methods return no value; they throw TypeError for type mismatches and ValueError for invalid values or constraints.

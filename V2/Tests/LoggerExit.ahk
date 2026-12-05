@@ -1,6 +1,6 @@
 #Requires AutoHotkey v2.0
 #SingleInstance Off
-#Include "%A_LineFile%\..\..\Lib\Internal\Classes\Logger.ahk"
+#Include "%A_LineFile%\..\..\Lib\Classes\Logger.ahk"
 
 global cleanupCount := 0
 
@@ -23,7 +23,7 @@ CheckCleanup(*) {
     FileAppend("Logger exit cleanup passed`n", "*")
 }
 
-Logger.DefineProp("_CreateLogFile", {Call: SkipFileCreation})
+Logger.DefineProp("_CreateLogFile", { Call: SkipFileCreation })
 Logger.Init(LoggerSettings(true, "unused", "yyyy", "INFO"))
 Logger.Init(LoggerSettings(true, "unused", "yyyy", "INFO"))
 Logger.FileObject := FakeLogFile()

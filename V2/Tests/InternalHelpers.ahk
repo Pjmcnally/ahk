@@ -1,8 +1,8 @@
 #Requires AutoHotkey v2.0
 #SingleInstance Off
-#Include "%A_LineFile%\..\..\Lib\Internal\Classes\System.ahk"
-#Include "%A_LineFile%\..\..\Lib\Internal\Classes\Image.ahk"
-#Include "%A_LineFile%\..\..\Lib\Internal\Classes\Logger.ahk"
+#Include "%A_LineFile%\..\..\Lib\Classes\System.ahk"
+#Include "%A_LineFile%\..\..\Lib\Classes\Image.ahk"
+#Include "%A_LineFile%\..\..\Lib\Classes\Logger.ahk"
 
 Assert(Condition, Message) {
     if !Condition
@@ -69,7 +69,7 @@ FailOnSecondCheck() {
 }
 
 FakeFind(This, X1, Y1, X2, Y2, ImagePath, MaxTryCount, MustFind) {
-    return {success: true, x: 10, y: 20}
+    return { success: true, x: 10, y: 20 }
 }
 
 FakeClickWait(This, X, Y, ClickCount, Wait) {
@@ -223,8 +223,8 @@ try {
     }
     Assert(failed, "A countdown callback error must reach the waiting caller")
 
-    Image.DefineProp("Find", {Call: FakeFind})
-    Mouse.DefineProp("ClickWait", {Call: FakeClickWait})
+    Image.DefineProp("Find", { Call: FakeFind })
+    Mouse.DefineProp("ClickWait", { Call: FakeClickWait })
     CoordMode("Pixel", "Screen")
     CoordMode("Mouse", "Client")
     Image.Click(0, 0, 1, 1, imagePath)

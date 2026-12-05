@@ -3,13 +3,13 @@
 ;@endregion Directives
 
 ;@region Includes
-#Include "%A_LineFile%\..\..\Lib\Internal\Classes"
+#Include "%A_LineFile%\..\..\Lib\Classes"
 #Include "Keyboard.ahk"
 #Include "Mouse.ahk"
 #Include "Time.ahk"
 #Include "Timers.ahk"
 #Include "Validate.ahk"
-#Include "%A_LineFile%\..\..\Lib\Internal\Extensions\"
+#Include "%A_LineFile%\..\..\Lib\Extensions\"
 #Include "Array.ahk"
 #Include "String.ahk"
 ;@endregion Includes
@@ -62,11 +62,41 @@ class IdleWizard {
                 ])
             },
             Plans: {
-                FullWithSs: ["Exile", "SelectCharacter", "QuickRotation", "BuildUp", "PreBurst", "PetXp", "Burst"],
-                FullWithPc: ["Exile", "SelectCharacter", "QuickRotation", "SelectPsychicCacophony", "FixMana", "BuildUp", "PreBurst", "PetXp", "Burst"],
-                FullNoExile: ["QuickRotation", "BuildUp", "PreBurst", "PetXp", "Burst"],
-                BurstWithPetXp: ["PreBurst", "PetXp", "Burst"],
-                BurstOnly: ["Burst"]
+                FullWithSs: [
+                    "Exile",
+                    "SelectCharacter",
+                    "QuickRotation",
+                    "BuildUp",
+                    "PreBurst",
+                    "PetXp",
+                    "Burst"
+                ],
+                FullWithPc: [
+                    "Exile",
+                    "SelectCharacter",
+                    "QuickRotation",
+                    "SelectPsychicCacophony",
+                    "FixMana",
+                    "BuildUp",
+                    "PreBurst",
+                    "PetXp",
+                    "Burst"
+                ],
+                FullNoExile: [
+                    "QuickRotation",
+                    "BuildUp",
+                    "PreBurst",
+                    "PetXp",
+                    "Burst"
+                ],
+                BurstWithPetXp: [
+                    "PreBurst",
+                    "PetXp",
+                    "Burst"
+                ],
+                BurstOnly: [
+                    "Burst"
+                ]
             }
         }
     }
@@ -112,7 +142,7 @@ class IdleWizard {
     ;@endregion InternalClasses
 
     ;@region HelperFunctions
-     /**
+    /**
      * Toggles pausing the running plan and updates the tooltip.
      * @example IdleWizard.TogglePause()
      */
@@ -310,9 +340,19 @@ class IdleWizard {
 
         ; TODO add Object for all character select coordinates so that only the name need be passed in.
         newSequence := [
-            { X: 1275, Y: 135, Option: "Right" }, ; Right Click Character portrait to bring up character select menu
-            { X: X, Y: Y }, ; Click the specified character coordinates
-            { X: 750, Y: 1275 } ; Click Confirm button to finalize character selection
+            { ; Right Click Character portrait to bring up character select menu
+                X: 1275,
+                Y: 135,
+                Option: "Right"
+            },
+            { ; Click the specified character coordinates
+                X: X,
+                Y: Y
+            },
+            { ; Click Confirm button to finalize character selection
+                X: 750,
+                Y: 1275
+            }
         ]
 
         this.SelectActor(newSequence, SelectDelay, ClickDelay)
@@ -335,9 +375,19 @@ class IdleWizard {
 
         ; TODO add Object for all pet select coordinates so that only the name need be passed in.
         newSequence := [
-            { X: 1500, Y: 95, Option: "Right" }, ; Right Click Pet portrait to bring up pet select menu
-            { X: X, Y: Y }, ; Select desired pet
-            { X: 1000, Y: 1212 } ; Click Confirm button to finalize pet selection
+            { ; Right Click Pet portrait to bring up pet select menu
+                X: 1500,
+                Y: 95,
+                Option: "Right"
+            },
+            { ; Select desired pet
+                X: X,
+                Y: Y
+            },
+            { ; Click Confirm button to finalize pet selection
+                X: 1000,
+                Y: 1212
+            }
         ]
 
         this.SelectActor(newSequence, SelectDelay, ClickDelay)
@@ -460,7 +510,7 @@ class IdleWizard {
                         break 2
                     this.GameData.%Class%.Phases.%step%.Call()
                 }
-            }  until (!Repeat || this.IsCancelled)
+            } until (!Repeat || this.IsCancelled)
         } catch Error as err {
             if (err.Message != "CountdownCancelled")
                 throw err ; Re-throw real errors so you still see bugs

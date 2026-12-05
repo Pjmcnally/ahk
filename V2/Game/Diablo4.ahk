@@ -3,7 +3,7 @@
 ;@endregion Directives
 
 ;@region Includes
-#Include "%A_LineFile%\..\..\Lib\Internal\Classes"
+#Include "%A_LineFile%\..\..\Lib\Classes"
 #Include "Diablo.ahk"
 #Include "Validate.ahk"
 ;@endregion Includes
@@ -23,7 +23,7 @@
 Space::D4Skill("Toggle", "{Space}", 250)    ; Space (evade)
 
 ; Enable All
--:: {
+-::{
     D4Skill("Enable", "{Numpad0}", 100)  ; RMouse
     D4Skill("Enable", "{Numpad1}", 250)  ; Q
     D4Skill("Enable", "{Numpad2}", 250)  ; W
@@ -48,7 +48,7 @@ Space::D4Skill("Toggle", "{Space}", 250)    ; Space (evade)
  * D4Skill("Disable", "{Numpad0}", 250)
  * D4Skill("Toggle", "{Numpad0}", 2500)
  * D4Skill("DisableAll")
-*/
+ */
 D4Skill(mode, skill := "*", delay := 1000) {
     Validate.RequireString(mode, "mode")
     Validate.RequireString(skill, "skill")
@@ -61,7 +61,7 @@ D4Skill(mode, skill := "*", delay := 1000) {
         case "enable": D4.GetSkill(skill).Enable(delay)
         case "disable": D4.GetSkill(skill).Disable(delay)
         case "disableAll": D4.DisableAll()
-        default: throw("Invalid mode specified.")
+        default: throw ("Invalid mode specified.")
     }
 }
 ;@endregion Functions

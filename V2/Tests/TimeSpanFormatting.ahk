@@ -4,7 +4,7 @@
 ;@endregion Directives
 
 ;@region Includes
-#Include "%A_LineFile%\..\..\Lib\Internal\Classes"
+#Include "%A_LineFile%\..\..\Lib\Classes"
 #Include "Time.ahk"
 ;@endregion Includes
 
