@@ -173,7 +173,7 @@ class Pandora extends WindowInterface {
     }
 }
 
-Class WindowInterface {
+Class WindowsApp {
     __New(window) {
         this.Window := window
 
