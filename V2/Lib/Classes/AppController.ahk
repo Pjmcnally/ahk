@@ -3,12 +3,12 @@
 /**
  * Manages positioning, resizing, and window state toggling for a target Windows application.
  */
-class WindowsApp {
+class AppController {
     /**
-     * Creates a new WindowsApp controller instance.
+     * Creates a new AppController controller instance.
      * @param {String} winTitle - AHK WinTitle criteria
      * @param {String} [launchCmd=""] - Optional executable path or command to launch the app if not running.
-     * @example app := WindowsApp("ahk_exe Pandora.exe", "C:\Path\To\Pandora.exe")
+     * @example app := AppController("ahk_exe Pandora.exe", "C:\Path\To\Pandora.exe")
      */
     __New(winTitle, width, height, launchCmd := "") {
         this.WinTitle := winTitle
