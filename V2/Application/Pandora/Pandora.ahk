@@ -1,15 +1,13 @@
-﻿/*  Create module to allow media keys to control Pandora
+﻿;@region Directives
+#Requires AutoHotkey v2.0
+;@endregion Directives
 
-    NOTE ABOUT SOURCE
-    -----------------
-    Because Pandora is now a Windows 10 App it cannot be run by just accessing the exe.
-    To resolve this issue create a shortcut and add that shortcut to the start menu
-    using the path below. To create the shortcut do the following:
-        1. Windows + R
-        2. Enter: shell:AppsFolder
-        3. Right click Pandora and click Create Shortcut
-        4. Create folder and copy shortcut to folder
-*/
+;@region Includes
+#Include "%A_LineFile%\..\..\..\Lib\Classes"
+#Include "PowerShell.ahk"
+#Include "Validate.ahk"
+;@endregion Includes
+
 
 ^!t::test()
 
@@ -19,8 +17,14 @@ test() {
     Run(pandoraController.StartCommand)
 }
 
-; Classes
-; ==============================================================================
+;@region Class Pandora
+/**
+ * @class Pandora This class is responsible for controlling Pandora with media keys.
+ * @note Because Pandora is a Windows 10 App, it cannot be run by directly accessing the exe.
+ *       Create a shortcut from shell:AppsFolder and add it to the Start menu so it can be
+ *       launched via Get-StartApps.
+ * @extends WindowInterface
+ */
 class Pandora extends WindowInterface {
     __New() {
         ; Set general attributes
@@ -28,8 +32,7 @@ class Pandora extends WindowInterface {
         this.StartCommand := this.GetStartCommand()
 
         ; Set positions and size attributes
-        This.x := This.getSysTopLeft() - 8  ; -8 makes it position flush against the edge. Not sure why.
-        This.y := 0
+        This.x := This.getSysTopLeft() - 8  ; -8 makes it position flush against the edge. Not sure why.q7
         This.Height := 655
         This.Width := 860
 
@@ -46,32 +49,6 @@ class Pandora extends WindowInterface {
         SetTimer(timer, this.IdleCheckFrequency)
     }
 
-    GetStartCommand() {
-        ; Set path to temp file to contain result from script
-        pandoraTempFile := A_temp . "\PandoraTemp.txt"
-
-        scriptDirectory := SplitPath(A_LineFile, , &scriptDir)
-        powershellFile := scriptDir . "\Get-PandoraRunCommand.ps1"
-        powershellCommand := 'pwsh.exe -NoProfile -WindowStyle "Hidden" -File "' . powershellFile . '" -Path "' . pandoraTempFile . '"'
-
-        ; Execute command with hidden window and wait for result
-        shell := ComObject("WScript.Shell")
-        exec := shell.Run(powershellCommand, 0, true)
-
-        ; Parse file written by previous command to get value.
-        if (not FileExist(pandoraTempFile)) {
-            Throw "ERROR: Pandora temp file not found."
-        }
-
-        output := FileRead(pandoraTempFile)
-        if (InStr(output, "ERROR")) {
-            Throw output
-        } else {
-            return Trim(output, "`r`n`t ")
-        }
-        ; FileDelete(pandoraTempFile)
-    }
-
     playPause() {
         /*  Play or Pause current song.
         */
@@ -83,7 +60,7 @@ class Pandora extends WindowInterface {
 
         ; Set/Update timer
         timer := this.Timer
-        SetTimer(timer,this.IdleCheckFrequency)
+        SetTimer(timer, this.IdleCheckFrequency)
     }
 
     next() {
@@ -96,20 +73,37 @@ class Pandora extends WindowInterface {
         }
     }
 
+    /*  Run then minimize Pandora.*/
     runMin() {
-        /*  Run then minimize Pandora.
-        */
         previouslyActive := WinGetTitle("A")
-        Run(This.Source)
+        psScript := '
+        (
+            $app = Get-StartApps | Where-Object { $_.Name -like "*Pandora*" } | Select-Object -First 1
+            if ($app) {
+                Start-Process "shell:AppsFolder\$($app.AppID)"
+                exit 0
+            } else {
+                exit 1
+            }
+        )'
+
+        ; Run Pandora with an early exit and error if it fails
+        result := PowerShell.RunHidden(psScript)
+        if (result != 0) {
+            throw OsError("PowerShell was not able to start Pandora")
+        }
+        if !(WinWait(this.Window, , 2)) {
+
+        }
+
         This.SetPos(true)
         WinActivate(previouslyActive)
-        WinSetAlwaysOnTop(1, This.Window)
 
         ; Check if Pandora is Logged in and ready to go
         if (This.CheckLoggedIn()) {
             startTime := A_TickCount
             maxRetryDur := 10000  ; Try for 10 seconds then give up
-            while ((A_TickCount - startTime < maxRetryDur) and (not This.IsPlaying())) {
+            while ((A_TickCount - startTime < maxRetryDur) and ( not This.IsPlaying())) {
                 This.playPause()
                 Sleep(500)
             }
@@ -118,8 +112,6 @@ class Pandora extends WindowInterface {
                 WinMinimize(This.Window)
             }
         }
-
-        WinSetAlwaysOnTop(0, This.Window)
     }
 
     reset() {
@@ -143,7 +135,7 @@ class Pandora extends WindowInterface {
         ; Check if Pandora not running. If yes, kill timer.
         if (!(WinExist(this.Window))) {
             timer := this.Timer
-            SetTimer(timer,0)  ; Turn off timer
+            SetTimer(timer, 0)  ; Turn off timer
         }
     }
 
@@ -258,7 +250,7 @@ Class WindowInterface {
     }
 
     maximize() {
-        while (not WinActive(This.Window)) {
+        while ( not WinActive(This.Window)) {
             WinActivate(This.Window)
             This.setPos(false)
             Sleep(This.SmallWait)
