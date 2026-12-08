@@ -94,7 +94,7 @@ class IdleWizard {
                     "PetXp",
                     "Burst"
                 ],
-                BurstOnly: [
+                Burst: [
                     "Burst"
                 ]
             }
@@ -528,14 +528,13 @@ class IdleWizard {
 ;@endregion Classes
 
 ;@region Hotkeys
-#HotIf WinExist(IdleWizard.WindowTitle) && IdleWizard.IsRunning
-; Global hotkeys (work even if you Alt-Tab away from Idle Wizard) but only when the window exists
+HotIfWinActive(IdleWizard.WindowTitle)
+#HotIf WinActive(IdleWizard.WindowTitle)
 ^!p::IdleWizard.TogglePause()  ; Ctrl+Alt+p to pause/resume
 ^!e::IdleWizard.StopPlan()    ; Ctrl+Alt+e to break out of the current plan
 ^!u::IdleWizard.ToggleClearPopups() ; Ctrl+Alt+u to toggle clearing popups
 ^!n::IdleWizard.UpdateDurationMult(1)
 
-#HotIf WinActive(IdleWizard.WindowTitle)
 ; Create hotkeys for selecting sets (F1..F10)
 Loop 10 {
     setKey := String(Mod(A_Index, 10)) ; Maps F1..F9 -> "1".."9", F10 -> "0"
@@ -548,4 +547,5 @@ F11::IdleWizard.ExecutePlan("Archon", "FullWithPc", 20, false)
 F12::IdleWizard.ExecutePlan("Archon", "BurstWithPetXp", 10, false)
 
 #HotIf
+HotIf()
 ;@endregion Hotkeys
