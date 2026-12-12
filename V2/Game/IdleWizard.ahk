@@ -300,6 +300,31 @@ class IdleWizard {
         }
     }
 
+
+    /**
+     * Clicks on the void entities to gather void mana.
+     * @param {TimeSpan} duration The duration to gather void mana as a {@link TimeSpan}.
+     * @param {TimeSpan} [Delay=TimeSpan.FromMilliseconds(100)] The delay between clicks as a {@link TimeSpan}.
+     */
+    static GatherVoidMana(duration, Delay := TimeSpan.FromMilliseconds(100)) {
+        Validate.RequireTimeSpan(duration, "duration")
+        Validate.RequireNumberGreaterOrEqual(duration.TotalMilliseconds, 25, duration)
+        Validate.RequireTimeSpan(Delay, "Delay")
+        Validate.RequireNumberGreaterOrEqual(Delay.TotalMilliseconds, 25, Delay)
+
+        Timers.TooltipCountdown(duration, "Phase = [Gather Void Mana], Time remaining: [{}]")
+
+        startTime := A_TickCount
+        ; Click on void entities to gather void mana
+        Loop {
+            Mouse.ClickWait(1875, 1275, 1, Delay) ; Click to clear any trial completion popups
+            Mouse.ClickWait(855, 605, 1, Delay)
+            Mouse.ClickWait(1080, 460, 1, Delay)
+            Mouse.ClickWait(1400, 460, 1, Delay)
+            Mouse.ClickWait(1605, 660, 1, Delay)
+        } until (A_TickCount - startTime > duration.TotalMilliseconds)
+    }
+
     /**
      * Handles the Exile phase by sending the appropriate key and clicking the necessary buttons.
      * @param {TimeSpan} [Delay=TimeSpan.FromMilliseconds(250)] The delay between actions as a {@link TimeSpan}.
