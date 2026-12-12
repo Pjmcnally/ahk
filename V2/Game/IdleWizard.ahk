@@ -14,9 +14,7 @@
 #Include "String.ahk"
 ;@endregion Includes
 
-; TODO: Add method to clear Void Entities
 ; TODO: Add process to calculate full runtime to show in tooltip
-; TODO: Add option to click weapon in certain phases
 ; TODO: Move hotkeys near the GameData section of the file
 ; TODO: Remove literal function calls from Phases to allow for more flexible configuration
 
@@ -42,7 +40,8 @@ class IdleWizard {
                 Exile: () => this.Exile(),
                 SelectCharacter: () => this.SelectCharacter(1400, 215, TimeSpan.FromSeconds(10)),
                 SelectPsychicCacophony: () => this.SelectPet(1850, 400, TimeSpan.FromSeconds(1)),
-                GatherVoidMana: () => this.GatherVoidMana(duration),
+                GatherVoidMana: () => this.GatherVoidMana(TimeSpan.FromSeconds(2)),
+                ActivateWeapon: () => this.ActivateWeapon(),
                 QuickRotation: () => this.CycleSets(
                     this.BuildQuickRotation(8, TimeSpan.FromSeconds(10), (_) => 1, "Phase = [Quick cycle]")
                 ),
@@ -318,12 +317,19 @@ class IdleWizard {
         startTime := A_TickCount
         ; Click on void entities to gather void mana
         Loop {
-            Mouse.ClickWait(1875, 1275, 1, Delay) ; Click to clear any trial completion popups
-            Mouse.ClickWait(855, 605, 1, Delay)
+            Mouse.ClickWait(855, 605, 2, Delay) ; Double click the first one to clear trial popup.
             Mouse.ClickWait(1080, 460, 1, Delay)
             Mouse.ClickWait(1400, 460, 1, Delay)
             Mouse.ClickWait(1605, 660, 1, Delay)
         } until (A_TickCount - startTime > duration.TotalMilliseconds)
+    }
+
+
+    static ActivateWeapon(delay := TimeSpan.FromMilliseconds(100)) {
+        Validate.RequireTimeSpan(delay, "delay")
+        Validate.RequireNumberGreaterOrEqual(delay.TotalMilliseconds, 25, delay)
+
+        Mouse.ClickWait(1695, 1275, 2, delay)
     }
 
     /**
