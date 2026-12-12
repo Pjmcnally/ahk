@@ -14,6 +14,13 @@
 #Include "String.ahk"
 ;@endregion Includes
 
+; TODO: Add method to clear Void Entities
+; TODO: Add process to calculate full runtime to show in tooltip
+; TODO: Add option to click weapon in certain phases
+; TODO: Move hotkeys near the GameData section of the file
+; TODO: Remove literal function calls from Phases to allow for more flexible configuration
+
+
 ;@region Classes
 class IdleWizard {
     static WindowTitle := "ahk_exe IdleWizard.exe"
@@ -59,6 +66,11 @@ class IdleWizard {
                 ]),
                 FixMana: () => this.CycleSets([
                     IdleWizard.UseSetInfo("3", TimeSpan.FromSeconds(10), (_) => 1, 'Phase = [Quick fix mana]'),
+                ]),
+                BuildUpNoSS: () => this.CycleSets([
+                    IdleWizard.UseSetInfo("1", TimeSpan.FromSeconds(30), (_) => 1, 'Phase = [Startup]'),
+                    IdleWizard.UseSetInfo("2", TimeSpan.FromSeconds(30), (_) => 1, 'Phase = [Counterspell]'),
+                    IdleWizard.UseSetInfo("4", TimeSpan.FromMinutes(5), (mult) => mult, 'Phase = [BuildUp w/Debilitate]')
                 ])
             },
             Plans: {
@@ -95,6 +107,14 @@ class IdleWizard {
                     "Burst"
                 ],
                 Burst: [
+                    "Burst"
+                ],
+                FullCommando: [
+                    "Exile",
+                    "SelectCharacter",
+                    "QuickRotation",
+                    "BuildUpNoSS",
+                    "PreBurst",
                     "Burst"
                 ]
             }
@@ -543,8 +563,8 @@ Loop 10 {
 
 ; Regular hotkeys
 `::Timers.ToggleFunc(() => IdleWizard.AutoBuyAndUpgrade(), "AutoBuyAndUpgrade", TimeSpan.FromMilliseconds(100))
-F11::IdleWizard.ExecutePlan("Archon", "FullWithPc", 20, false)
-F12::IdleWizard.ExecutePlan("Archon", "BurstWithPetXp", 10, false)
+F11::IdleWizard.ExecutePlan("Archon", "FullCommando", 5, false, true)
+F12::IdleWizard.ExecutePlan("Archon", "BurstWithPetXp", 10, false, false)
 
 #HotIf
 HotIf()
