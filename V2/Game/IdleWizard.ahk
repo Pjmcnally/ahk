@@ -42,6 +42,7 @@ class IdleWizard {
                 Exile: () => this.Exile(),
                 SelectCharacter: () => this.SelectCharacter(1400, 215, TimeSpan.FromSeconds(10)),
                 SelectPsychicCacophony: () => this.SelectPet(1850, 400, TimeSpan.FromSeconds(1)),
+                GatherVoidMana: () => this.GatherVoidMana(duration),
                 QuickRotation: () => this.CycleSets(
                     this.BuildQuickRotation(8, TimeSpan.FromSeconds(10), (_) => 1, "Phase = [Quick cycle]")
                 ),
@@ -593,7 +594,7 @@ Loop 10 {
 ; Regular hotkeys
 `::Timers.ToggleFunc(() => IdleWizard.AutoBuyAndUpgrade(), "AutoBuyAndUpgrade", TimeSpan.FromMilliseconds(100))
 F11::IdleWizard.ExecutePlan("Archon", "FullCommando", 5, false, true)
-F12::IdleWizard.ExecutePlan("Archon", "BurstWithPetXp", 10, false, false)
+F12::IdleWizard.GatherVoidMana(TimeSpan.FromMinutes(1))
 
 #HotIf
 HotIf()
