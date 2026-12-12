@@ -285,6 +285,10 @@ class IdleWizard {
         if (!WinActive(this.WindowTitle) || this.IsPaused)
             return
 
+        ; If any keys are being held down (probably because I'm trying to enter a hotkey) don't type.
+        if (GetKeyState("Shift", "P") || GetKeyState("Ctrl", "P") || GetKeyState("Alt", "P"))
+            return
+
         step := Mod(step + 1, 2)
         if (step = 0) {
             SendEvent("b")

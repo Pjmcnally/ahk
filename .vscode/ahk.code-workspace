@@ -70,6 +70,8 @@
             "collectstatic",
             "cust",
             "docstrings",
+            "dwmapi",
+            "DWMWA",
             "fcdot",
             "FFFIIN",
             "FFFINN",
