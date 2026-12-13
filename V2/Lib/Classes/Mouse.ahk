@@ -17,7 +17,7 @@ class Mouse {
      * @param {Number} Y The y-coordinate to move the mouse to.
      * @param {Number} ClickCount The number of clicks to perform. 0 will move the mouse without clicking.
      * @param {TimeSpan} Wait The time to wait after performing the clicks, as a {@link TimeSpan} object. Must be at least 25ms.
-     * @param {String} [Options] Additional options for the click, such as "Right" for a right-click. {@link https://www.autohotkey.com/docs/v2/commands/Click.htm|Click Options}
+     * @param {String} [Options=""] Additional options for the click, such as "Right" for a right-click. {@link https://www.autohotkey.com/docs/v2/commands/Click.htm|Click Options}
      * @example
      * Mouse.ClickWait(100, 200, 1, TimeSpan.FromMilliseconds(100)) ; Moves, clicks once, then waits 100ms.
      * Mouse.ClickWait(100, 200, 2, TimeSpan.FromMilliseconds(200), "Right") ; Moves, right-clicks twice, then waits 200ms.
@@ -75,9 +75,9 @@ class Mouse {
 
     /**
      * Toggles fast clicking on or off.
-     * @param {TimeSpan} [Wait] The delay between clicks as a {@link TimeSpan}. Default is 100ms. Must be at least 25ms.
-     * @param {Boolean} [DisableOnMove] Whether to disable fast clicking when the mouse is moved. Default is false.
-     * @param {Number} [AllowedPositionVariance] The maximum allowed movement in pixels before terminating the process. Must be greater than 0. Only used when DisableOnMove is set to true. Default is 100 pixels.
+     * @param {TimeSpan} [Wait=TimeSpan.FromMilliseconds(100)] The delay between clicks as a {@link TimeSpan}. Must be at least 25ms.
+     * @param {Boolean} [DisableOnMove=false] Whether to disable fast clicking when the mouse is moved.
+     * @param {Number} [AllowedPositionVariance=100] The maximum allowed movement in pixels before terminating the process. Must be greater than 0. Only used when DisableOnMove is set to true.
      * @example
      * Mouse.ToggleFastClick() ; Toggles fast clicking using the default 100ms interval.
      * Mouse.ToggleFastClick(TimeSpan.FromMilliseconds(50)) ; Toggles fast clicking using a 50ms interval.

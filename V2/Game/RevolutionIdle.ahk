@@ -4,7 +4,7 @@
 ;@endregion Directives
 
 ;@region Includes
-#Include "%A_LineFile%\..\..\Lib\Internal\Classes"
+#Include "%A_LineFile%\..\..\Lib\Classes"
 #Include "Mouse.ahk"
 #Include "Keyboard.ahk"
 #Include "Timers.ahk"
@@ -168,7 +168,10 @@ GetTarotLocation(cardInfo) {
     xLocation := xBase + (Mod(cardInfo.Number, 7) * xStep)
     yLocation := yBase + (Floor(cardInfo.Number / 7) * yStep)
 
-    return {x: xLocation, y: yLocation}
+    return {
+        x: xLocation,
+        y: yLocation
+    }
 }
 
 SelectTarot(cardInfo) {

@@ -33,9 +33,9 @@ CoordMode("ToolTip", "Screen")      ; Set coordinate mode for tooltips to screen
 ; Include Section
 ; ==============================================================================
 ; Include Classes
-#Include "%A_LineFile%\..\Lib\Internal\Extensions\Array.ahk"
-#Include "%A_LineFile%\..\Lib\Internal\Extensions\String.ahk"
-; #Include "%A_LineFile%\..\Lib\Internal\Logger.ahk"
+#Include "%A_LineFile%\..\Lib\Extensions\Array.ahk"
+#Include "%A_LineFile%\..\Lib\Extensions\String.ahk"
+; #Include "%A_LineFile%\..\Lib\Logger.ahk"
 
 ; Include Core Module(s) (core.ahk must be first for the Auto-Execute to work)
 #Include "%A_LineFile%\..\Hotkeys\Universal.ahk"

@@ -19,7 +19,7 @@ class _ArrayExtensions extends ExtensionBase {
          * Generates an array of integers from Start to Stop (inclusive).
          * @param {Integer} Start The starting integer.
          * @param {Integer} Stop The ending integer.
-         * @param {Integer} Step The increment/decrement amount (defaults to 1 or -1).
+         * @param {Integer} [Step=0] The increment/decrement amount. Zero defaults to 1 when Start <= Stop, otherwise -1.
          * @returns {Array} An array of integers.
          * @example
          * Array.Range(1, 5)       ; -> [1, 2, 3, 4, 5]
@@ -49,7 +49,7 @@ class _ArrayExtensions extends ExtensionBase {
         /**
          * Creates a new array of a given length populated with a default value.
          * @param {Integer} Count The number of elements in the array.
-         * @param {Any} Value The default value for each element (defaults to an empty string).
+         * @param {Any} [Value=""] The default value for each element.
          * @returns {Array} A new array filled with the specified value.
          * @example
          * Array.Fill(3)        ; -> ["", "", ""]
@@ -91,7 +91,7 @@ class _ArrayExtensions extends ExtensionBase {
     ;@region Instance Methods
     /**
      * Joins the elements of an array into a string, separated by a specified delimiter.
-     * @param {String} [Delimiter] The string to use as a separator. Default is ",".
+     * @param {String} [Delimiter=","] The string to use as a separator.
      * @returns {String} The joined string.
      * @example
      * values := [1, 2, 3]
@@ -206,7 +206,7 @@ class _ArrayExtensions extends ExtensionBase {
     /**
      * Sorts an array of objects or maps using the Insertion Sort algorithm.
      * @param {String} Prop The property name (for objects) or key name (for Maps).
-     * @param {Boolean} [Ascending] True for ascending order, false for descending. Default is true.
+     * @param {Boolean} [Ascending=true] True for ascending order, false for descending.
      * Sorts the array in place and does not return a value.
      * @example
      * people := [{Name: "Bob"}, {Name: "Alice"}]

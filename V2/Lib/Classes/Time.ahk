@@ -32,7 +32,7 @@ class TimeSpan {
     ;@region ConstructorMethods
     /**
      * Initializes a new instance of the TimeSpan class.
-     * @param {Number} [Milliseconds] Duration in milliseconds. Default is 0.
+     * @param {Number} [Milliseconds=0] Duration in milliseconds.
      */
     __New(Milliseconds := 0) {
         Validate.RequireNumber(Milliseconds, "Milliseconds")
@@ -333,7 +333,7 @@ class TimeSpan {
      * Converts the current TimeSpan to a string.
      * Defaults to "{:d}d {:02d}:{:02d}:{:02d}.{:03d}" when FormatStr is omitted.
      * Supports custom format tokens: d, hh/h, mm, ss, fff/ff/f, and 'literal' text.
-     * @param {String} [FormatStr] Custom format such as "hh:mm:ss.fff"; "" uses the default format. Default is "".
+     * @param {String} [FormatStr=""] Custom format such as "hh:mm:ss.fff"; "" uses the default format.
      * @returns {String} The formatted duration, including a leading minus sign when negative.
      */
     ToString(FormatStr := "") {

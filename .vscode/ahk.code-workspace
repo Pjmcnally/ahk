@@ -46,6 +46,13 @@
             "**/lib/external/**": true,
         },
 
+        "AutoHotkey2.FormatOptions": {
+            "space_after_double_colon": false,
+            "array_style": "expand",
+            "object_style": "expand",
+            "preserve_newlines": true,
+        },
+
         // CSpell Rules
         // Spell check settings and dictionaries below.
         "cSpell.enabledFileTypes": {

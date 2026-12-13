@@ -38,31 +38,31 @@ class Timers {
     /**
      * Displays a countdown timer inside a ToolTip.
      * @param {TimeSpan} Duration Total countdown duration as a {@link TimeSpan}.
-     * @param {String|Callable} [Message] Tooltip template string or a callable returning the template string containing {} for the remaining time.
-     * @param {TimeSpan} [UpdateFrequency] Time between updates as a {@link TimeSpan}. Must be at least 25ms. Default is 100ms.
-     * @param {Boolean} [Wait] Whether to wait until the countdown and callback finish. Default is false.
-     * @param {Callable} [Callback] Callable invoked when the countdown completes or is cancelled. Default is (*) => "".
-     * @param {Integer} [ToolTip_x] Tooltip X-coordinate. Default is 0.
-     * @param {Integer} [ToolTip_y] Tooltip Y-coordinate. Default is 0.
-     * @param {Integer} [WhichToolTip] Tooltip slot from 1 to 20; use distinct slots for simultaneous tooltips. Default is 1.
-     * @param {Callable} [CancelCheck] Callable that returns true if the countdown should be cancelled. Default is (*) => false.
-     * @param {Callable} [PauseCheck] Callable that returns true if the countdown should be paused. Default is (*) => false.
+     * @param {String|Callable} [Message="Time remaining: {}"] Tooltip template string or a callable returning the template string containing {} for the remaining time.
+     * @param {TimeSpan} [UpdateFrequency=TimeSpan.FromMilliseconds(100)] Time between updates as a {@link TimeSpan}. Must be at least 25ms.
+     * @param {Boolean} [Wait=false] Whether to wait until the countdown and callback finish.
+     * @param {Callable} [Callback=(*) => ""] Callable invoked when the countdown completes or is cancelled.
+     * @param {Integer} [ToolTip_x=0] Tooltip X-coordinate.
+     * @param {Integer} [ToolTip_y=0] Tooltip Y-coordinate.
+     * @param {Integer} [WhichToolTip=1] Tooltip slot from 1 to 20; use distinct slots for simultaneous tooltips.
+     * @param {Callable} [CancelCheck=(*) => false] Callable that returns true if the countdown should be cancelled.
+     * @param {Callable} [PauseCheck=(*) => false] Callable that returns true if the countdown should be paused.
      * If `Wait` is true and the countdown is cancelled, throws an Error with message "CountdownCancelled".
      * If an update or callback fails, the countdown stops. With `Wait` true, the error is thrown to the caller.
      * @example
      * Timers.TooltipCountdown(TimeSpan.FromSeconds(3)) ; Shows a tooltip countdown for 3 seconds, then clears it.
      */
-        static TooltipCountdown(
-            Duration,
-            Message := "Time remaining: {}",
-            UpdateFrequency := TimeSpan.FromMilliseconds(100),
-            Wait := false,
-            Callback := (*) => "",
-            ToolTip_x := 0,
-            ToolTip_y := 0,
-            WhichToolTip := 1,
-            CancelCheck := (*) => false,
-            PauseCheck := (*) => false
+    static TooltipCountdown(
+        Duration,
+        Message := "Time remaining: {}",
+        UpdateFrequency := TimeSpan.FromMilliseconds(100),
+        Wait := false,
+        Callback := (*) => "",
+        ToolTip_x := 0,
+        ToolTip_y := 0,
+        WhichToolTip := 1,
+        CancelCheck := (*) => false,
+        PauseCheck := (*) => false
     ) {
         Validate.RequireTimeSpan(Duration, "Duration")
         Validate.RequireTypeOrCallable(Message, String, "Message")
@@ -148,9 +148,9 @@ class Timers {
      * @param {Callable} Function Callable object (Func, Closure, BoundFunc, or object with Call).
      * @param {String} Name Unique identifier for tracking and toggling the timer.
      * @param {TimeSpan} RepeatInterval The repeat interval as a {@link TimeSpan}. Positive repeats. Negative runs once after the absolute delay. Its absolute value must not exceed 4294967295ms.
-     * @param {TimeSpan} [Duration] Maximum repeating timer runtime from the initial callback as a {@link TimeSpan}; 0 means no automatic stop. Must not exceed 4294967295ms. A callback already running is not interrupted. Default is 0ms.
-     * @param {Boolean} [Wait] Whether to wait until the repeating timer stops or the one-shot callback finishes or is cancelled. Default is false.
-     * @param {Boolean} [ShowTooltip] Whether to show this timer's status; the starting setting also applies when stopping. Default is true.
+     * @param {TimeSpan} [Duration=TimeSpan.FromMilliseconds(0)] Maximum repeating timer runtime from the initial callback as a {@link TimeSpan}; 0 means no automatic stop. Must not exceed 4294967295ms. A callback already running is not interrupted.
+     * @param {Boolean} [Wait=false] Whether to wait until the repeating timer stops or the one-shot callback finishes or is cancelled.
+     * @param {Boolean} [ShowTooltip=true] Whether to show this timer's status; the starting setting also applies when stopping.
      * @example
      * Timers.ToggleFunc(MyFunction, "My timer", TimeSpan.FromMilliseconds(100), , , false) ; Starts without showing the status tooltip.
      * Timers.ToggleFunc(MyFunction, "My timer", TimeSpan.FromMilliseconds(100), , , false) ; Calling again with the same name stops it.
@@ -206,7 +206,7 @@ class Timers {
                     Sleep(10)
             }
 
-        ; One-shot timer
+            ; One-shot timer
         } else if (RepeatInterval.TotalMilliseconds < 0) {
             started := false
             finished := false

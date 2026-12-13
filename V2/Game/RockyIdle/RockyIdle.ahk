@@ -2,15 +2,17 @@
 #Requires AutoHotkey v2.0
 
 ; Includes
-#Include "%A_LineFile%\..\..\..\Lib\Internal\Classes"
+#Include "%A_LineFile%\..\..\..\Lib\Classes"
 #Include "Keyboard.ahk"
 #Include "Logger.ahk"
 #Include "Mouse.ahk"
 #Include "System.ahk"
-#Include "%A_LineFile%\..\..\..\Lib\External"
-#Include "UIA.ahk"
+; TODO: Incorporate new way to access UIA
+; #Include "%A_LineFile%\..\..\..\Lib\External"
+; #Include "UIA.ahk"
 
 ; Hotkeys
+;@format-disable ; Keep hotkey task lists on a single line.
 #HotIf WinActive("ahk_exe Rocky Idle.exe")
 F1::RunRockyIdle(["Boosts"])
 F2::RunRockyIdle(["Boosts", "Slayer"])
@@ -18,6 +20,7 @@ F3::RunRockyIdle(["Boosts", "Farming"])
 F4::RunRockyIdle(["Boosts", "Slayer", "Farming"])
 F5::Reload() ; Stop all automation
 #HotIf ; Clear HotIf
+;@format-enable
 
 ; Functions
 RunRockyIdle(taskList) {
@@ -28,7 +31,7 @@ RunRockyIdle(taskList) {
     } catch Error as e {
         throw e
     } finally {
-        if(IsSet(rockyObj) && IsObject(rockyObj)) {
+        if (IsSet(rockyObj) && IsObject(rockyObj)) {
             rockyObj.Dispose()
         }
     }
@@ -380,7 +383,11 @@ class RockyIdle {
             throw Error("Image not found after [" . attemptCount . "] attempts. " . imagePath)
         }
 
-        return {success: success, x: outX, y: outY}
+        return {
+            success: success,
+            x: outX,
+            y: outY
+        }
     }
 
     FindImageByName(x1, y1, x2, y2, imageName, attemptCount := 1, throwError := false) {

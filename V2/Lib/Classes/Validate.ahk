@@ -2,6 +2,11 @@
 #Requires AutoHotkey v2.0
 ;@endregion Directives
 
+;@region Includes
+#Include "%A_LineFile%\..\"
+#Include "Time.ahk"
+;@endregion Includes
+
 ;@region Class Validate
 /**
  * Provides input-validation helpers. Methods return no value; they throw TypeError for type mismatches and ValueError for invalid values or constraints.
@@ -23,7 +28,7 @@ class Validate {
      * @param {Any} Value The value to validate.
      * @param {Class} ExpectedType The expected class.
      * @param {String} Name The name of the value.
-     * @param {String} TypeName The expected type name for the error message.
+     * @param {String} [TypeName=ExpectedType.Prototype.__Class] The expected type name for the error message.
      */
     static RequireType(Value, ExpectedType, Name, TypeName := ExpectedType.Prototype.__Class) {
         if !(Value is ExpectedType) {
@@ -47,7 +52,7 @@ class Validate {
      * @param {Any} Value The value to validate.
      * @param {Class} ExpectedType The expected class.
      * @param {String} Name The name of the value.
-     * @param {String} TypeName The expected type name for the error message.
+     * @param {String} [TypeName=ExpectedType.Prototype.__Class] The expected type name for the error message.
      */
     static RequireTypeOrCallable(Value, ExpectedType, Name, TypeName := ExpectedType.Prototype.__Class) {
         if !(Value is ExpectedType || HasMethod(Value, "Call")) {
@@ -227,7 +232,7 @@ class Validate {
      * Requires a string to be a syntactically valid Windows file or directory path
      * (the path does not need to exist yet).
      * @param {Any} Path The path to validate.
-     * @param {String} [Name] The name of the value. Default is "Path".
+     * @param {String} [Name="Path"] The name of the value.
      */
     static RequireValidPath(Path, Name := "Path") {
         this.RequireString(Path, Name)
@@ -255,7 +260,10 @@ class Validate {
 
         ; Validate each path segment for reserved Windows device names (CON, PRN, AUX, NUL, COM1-9, LPT1-9)
         ; and trailing spaces/dots (which Windows silently strips or rejects)
-        for _, segment in StrSplit(checkPath, ["\", "/"]) {
+        for _, segment in StrSplit(checkPath, [
+            "\",
+            "/"
+        ]) {
             if (segment = "" || segment = "." || segment = "..")
                 continue
             if RegExMatch(segment, "i)^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(\..*)?$")
@@ -268,8 +276,8 @@ class Validate {
     /**
      * Requires a path to be valid and exist on disk.
      * @param {Any} Path The path to validate.
-     * @param {String} [Name] The name of the value. Default is "Path".
-     * @param {String} [ExpectedType] Optional constraint: "File", "Dir", or "" for either. Default is "".
+     * @param {String} [Name="Path"] The name of the value.
+     * @param {String} [ExpectedType=""] Optional constraint: "File", "Dir", or "" for either.
      */
     static RequireExistingPath(Path, Name := "Path", ExpectedType := "") {
         this.RequireValidPath(Path, Name)

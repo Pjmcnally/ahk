@@ -24,9 +24,9 @@ class Image {
      * @param {Integer} X2 The x coordinate of the bottom right corner area to search for the image.
      * @param {Integer} Y2 The y coordinate of the bottom right corner area to search for the image.
      * @param {String} ImagePath The path to the image to search for.
-     * @param {Integer} [Delay] The delay in milliseconds after clicking the image. Must be at least 25ms. Default is 100ms.
-     * @param {Integer} [MaxTryCount] The number of times to attempt to find the image before giving up. Must be greater than 0. Default is 1.
-     * @param {Boolean} [MustFind] Whether to throw an error if the image is not found. Default is false.
+     * @param {Integer} [Delay=100] The delay in milliseconds after clicking the image. Must be at least 25ms.
+     * @param {Integer} [MaxTryCount=1] The number of times to attempt to find the image before giving up. Must be greater than 0.
+     * @param {Boolean} [MustFind=false] Whether to throw an error if the image is not found.
      * @returns {Object} An object with a `success` Boolean and, when found, the image's `x` and `y` coordinates. Coordinates are empty strings when no image is found.
      * @example Image.Click(0, 0, 1920, 1080, "C:\Temp\image.png") ; -> {success: true, x: 100, y: 200}
      */
@@ -61,8 +61,8 @@ class Image {
      * @param {Integer} X2 The x coordinate of the bottom right corner area to search for the image.
      * @param {Integer} Y2 The y coordinate of the bottom right corner area to search for the image.
      * @param {String} ImagePath The path to the image to search for.
-     * @param {Integer} [MaxTryCount] The maximum number of times to attempt to find the image before giving up. Must be greater than 0. Default is 1.
-     * @param {Boolean} [MustFind] Whether to throw an error if the image is not found. Default is false.
+     * @param {Integer} [MaxTryCount=1] The maximum number of times to attempt to find the image before giving up. Must be greater than 0.
+     * @param {Boolean} [MustFind=false] Whether to throw an error if the image is not found.
      * @returns {Object} An object with a `success` Boolean and, when found, the image's `x` and `y` coordinates. Coordinates are empty strings when no image is found.
      * @example Image.Find(0, 0, 1920, 1080, "C:\Temp\image.png") ; -> {success: true, x: 100, y: 200}
      */
@@ -116,7 +116,11 @@ class Image {
             throw Error("Image not found after [" . attemptCount . "] attempts. " . ImagePath)
         }
 
-        return {success: success, x: outX, y: outY}
+        return {
+            success: success,
+            x: outX,
+            y: outY
+        }
     }
 }
 ;@endregion Class Image

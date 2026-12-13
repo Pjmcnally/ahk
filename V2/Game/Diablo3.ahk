@@ -3,7 +3,7 @@
 ;@endregion Directives
 
 ;@region Includes
-#Include "%A_LineFile%\..\..\Lib\Internal\Classes\"
+#Include "%A_LineFile%\..\..\Lib\Classes\"
 #Include "Diablo.ahk"
 #Include "Validate.ahk"
 ;@endregion Includes
@@ -36,15 +36,15 @@ HotIfWinActive() ; End HotIfWinActive for Diablo 3
 ;@region Functions
 /**
  * Toggles, enables or disables a specific skill in the game Diablo 3.
- * @param {String} key The in game key assigned to the skill.
  * @param {String} mode The mode to use for the skill. Can be either `toggle`, `enable`, `disable`, or `disableAll`. Modes are not case sensitive.
- * @param {Number} delay The amount of time in milliseconds to wait between activations of the skill (when active).
+ * @param {String} [skill="*"] The in game key assigned to the skill. `"*"` applies to all skills.
+ * @param {Number} [delay=1000] The amount of time in milliseconds to wait between activations of the skill (when active).
  * @example
  * D3Skill("Enable", "q", 100)
  * D3Skill("Disable", "q", 2500)
  * D3Skill("Toggle", "q", 5000)
  * D3Skill("DisableAll")
-*/
+ */
 D3Skill(mode, skill := "*", delay := 1000) {
     Validate.RequireString(mode, "mode")
     Validate.RequireString(skill, "skill")
@@ -57,7 +57,7 @@ D3Skill(mode, skill := "*", delay := 1000) {
         case "enable": D3.GetSkill(skill).Enable(delay)
         case "disable": D3.GetSkill(skill).Disable(delay)
         case "disableAll": D3.DisableAll()
-        default: throw("Invalid mode specified.")
+        default: throw ("Invalid mode specified.")
     }
 }
 
@@ -92,7 +92,7 @@ D3EnableAll(build) {
             ; D3Skill("Enable", "w", 5000)  ; Cast "Shadow Power" every 5 seconds
             D3Skill("Enable", "e", 1000)  ; Cast "Smoke Screen" on CD
             ; D3Skill("Enable", "r", 1000)  ; Cast "Vengeance" on CD
-        default: throw("Invalid class specified")
+        default: throw ("Invalid class specified")
     }
 
     D3Skill("Enable", "1", 1000)  ; Use Potion on CD (For "Mother" buff)
