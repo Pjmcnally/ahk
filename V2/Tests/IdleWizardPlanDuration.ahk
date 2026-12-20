@@ -1,6 +1,8 @@
 #Requires AutoHotkey v2.0
 #SingleInstance Off
 #Include "%A_LineFile%\..\..\Hotkeys\Game\IdleWizard.ahk"
+#Include "%A_LineFile%\..\..\Lib\Classes\Time.ahk"
+#Include "%A_LineFile%\..\..\Lib\Classes\Timers.ahk"
 
 Assert(Condition, Message) {
     if !Condition
@@ -81,7 +83,9 @@ RunCancelledStep(Duration) {
 }
 
 try {
-    IdleWizard.DefineProp("AutoBuyAndUpgrade", { Call: IgnoreAutoBuy })
+    IdleWizard.DefineProp("AutoBuyAndUpgrade", {
+        Call: IgnoreAutoBuy
+    })
     IdleWizard.GameData.Test := {
         Phases: {
             Test: [
@@ -89,7 +93,11 @@ try {
                 AutomationStep(RunTestGap, TimeSpan.FromMilliseconds(1000))
             ]
         },
-        Plans: { Test: ["Test"] }
+        Plans: {
+            Test: [
+                "Test"
+            ]
+        }
     }
     Assert(IdleWizard.EstimatePlanDuration("Test", "Test", 2).TotalMilliseconds = 3800,
         "Plan estimate must include scaled durations")
@@ -181,4 +189,3 @@ try {
     FileAppend(err.Message "`n" err.Stack "`n", "**")
     ExitApp(1)
 }
-

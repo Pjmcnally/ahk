@@ -1,6 +1,7 @@
 #Requires AutoHotkey v2.0
 #SingleInstance Off
 #Include "%A_LineFile%\..\..\Hotkeys\Application\Pandora.ahk"
+#Include "%A_LineFile%\..\..\Lib\Classes\PowerShell.ahk"
 
 Assert(Condition, Message) {
     if !Condition
@@ -37,7 +38,12 @@ class TestPandora extends Pandora {
     Snap(position := this.DefaultSnap, waitForWindow := false) {
         result := super.Snap(position, waitForWindow)
         WinGetPos(&x, &y, &w, &h, this.WinTitle)
-        this.Snapped := { x: x, y: y, w: w, h: h }
+        this.Snapped := {
+            x: x,
+            y: y,
+            w: w,
+            h: h
+        }
         this.SnapOffset := this.GetBorderOffset(WinExist(this.WinTitle))
         return result
     }
