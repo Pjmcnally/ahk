@@ -16,18 +16,15 @@
  */
 class Pandora extends AppController {
     /**
-     * Replaces the global `Pandora` class reference with a single initialized instance on startup.
+     * Creates the global Pandora controller on startup.
      */
     static __New() {
-        ; Pass WinTitle, Width, Height to AppController.__New()
         global PandoraObj := this("ahk_exe Pandora.exe")
     }
 
     /**
      * Initializes Pandora-specific settings and binds the idle check timer.
      * @param {String} winTitle - AHK WinTitle criteria.
-     * @param {Integer} width - Target window width.
-     * @param {Integer} height - Target window height.
      */
     __New(winTitle) {
         this.LaunchCmd := '
@@ -46,6 +43,8 @@ class Pandora extends AppController {
         this.IdleCheckFrequency := 300000  ; 5 minutes
         this.IdlePeriod := 1800000         ; 30 minutes
         this.IdleTimer := ObjBindMethod(this, "CheckIdle")
+        if WinExist(this.WinTitle)
+            SetTimer(this.IdleTimer, this.IdleCheckFrequency)
     }
 
     /**
@@ -53,10 +52,10 @@ class Pandora extends AppController {
      */
     PlayPause() {
         if WinExist(this.WinTitle) {
-            Send("{Media_Play_Pause}")
+            this.SendMediaKey("{Media_Play_Pause}")
             SetTimer(this.IdleTimer, this.IdleCheckFrequency)
         } else {
-            this.Launch()
+            this.RunMin()
         }
     }
 
@@ -65,11 +64,83 @@ class Pandora extends AppController {
      */
     Next() {
         if WinExist(this.WinTitle) {
-            Send("{Media_Next}")
+            this.SendMediaKey("{Media_Next}")
             SetTimer(this.IdleTimer, this.IdleCheckFrequency)
         } else {
             this.RunMin()
         }
+    }
+
+    SendMediaKey(Key) {
+        Send(Key)
+    }
+
+    /**
+     * Launches Pandora, starts playback if necessary, and minimizes its snapped window.
+     */
+    RunMin() {
+        previousWindow := WinExist("A")
+        hwnd := 0
+        try {
+            this.Launch(false)
+            hwnd := WinWait(this.WinTitle, , 15)
+            if !hwnd
+                throw TargetError("Pandora did not open within 15 seconds.")
+            WinActivate(hwnd)
+            if !WinWaitActive(hwnd, , 5)
+                throw TargetError("Could not activate Pandora.")
+            if !this.Snap()
+                throw Error("Could not position Pandora on the primary monitor.")
+            if !this.CheckLoggedIn()
+                throw Error("Pandora did not reach the Now Playing screen.")
+
+            startTime := A_TickCount
+            playSent := false
+            playing := false
+            while (A_TickCount - startTime < 15000) {
+                if !WinActive(hwnd)
+                    throw Error("Pandora lost focus before playback started.")
+                state := this.GetPlaybackState()
+                if (state = "Playing") {
+                    playing := true
+                    break
+                }
+                if (state = "Paused" && !playSent) {
+                    this.SendMediaKey("{Media_Play_Pause}")
+                    playSent := true
+                }
+                Sleep(250)
+            }
+            if !playing
+                throw Error("Could not confirm Pandora playback.")
+
+            WinMinimize(hwnd)
+            SetTimer(this.IdleTimer, this.IdleCheckFrequency)
+        } finally {
+            if (previousWindow && previousWindow != hwnd && WinExist(previousWindow))
+                WinActivate(previousWindow)
+        }
+    }
+
+    Snap(position := this.DefaultSnap, waitForWindow := false) {
+        return super.Snap(position, waitForWindow, MonitorGetPrimary())
+    }
+
+    Toggle(position := this.DefaultSnap) {
+        if !WinExist(this.WinTitle) {
+            this.RunMin()
+            this.RestoreAndSnap(position)
+        } else {
+            super.Toggle(position)
+            SetTimer(this.IdleTimer, this.IdleCheckFrequency)
+        }
+    }
+
+    Stop() {
+        this.Kill()
+        if !WinWaitClose(this.WinTitle, , 5)
+            throw Error("Pandora did not close within 5 seconds.")
+        SetTimer(this.IdleTimer, 0)
     }
 
 
@@ -79,8 +150,7 @@ class Pandora extends AppController {
      */
     CheckIdle() {
         if (A_TimeIdle > this.IdlePeriod) {
-            this.Kill()
-            WinWaitClose(this.WinTitle, , 5)
+            this.Stop()
         }
 
         if !WinExist(this.WinTitle)
@@ -88,29 +158,46 @@ class Pandora extends AppController {
     }
 
     /**
-     * Checks whether Pandora is currently playing by sampling the play/pause button pixel.
-     * @returns {Boolean} True if playing; otherwise false.
+     * Samples the play/pause button. Returns an empty string while the control is not recognizable.
+     * @returns {String} "Playing", "Paused", or "".
      */
-    IsPlaying() {
+    GetPlaybackState() {
+        if !WinActive(this.WinTitle)
+            throw TargetError("Pandora must be active to check playback.")
         prevCoordMode := A_CoordModePixel
         CoordMode("Pixel", "Screen")
 
-        WinGetPos(&x, &y, &width, &height, this.WinTitle)
-        buttonX := (width // 2) + x
-        buttonY := (height - 40) + y
-        color := PixelGetColor(buttonX, buttonY)
-
-        CoordMode("Pixel", prevCoordMode)
-        return (color == 0x994022)
+        try {
+            WinGetPos(&x, &y, &width, &height, this.WinTitle)
+            color := PixelGetColor(x + width // 2, y + height - 40)
+        } finally {
+            CoordMode("Pixel", prevCoordMode)
+        }
+        if (color = 0x224099)
+            return "Playing"
+        if (color = 0xFFFFFF)
+            return "Paused"
+        return ""
     }
 
     /**
-     * Waits up to 3 seconds to confirm Pandora is logged in and displaying track info.
+     * Checks whether the active Pandora window is playing.
+     * @returns {Boolean} True if playing; otherwise false.
+     */
+    IsPlaying() {
+        state := this.GetPlaybackState()
+        if (state = "")
+            throw Error("Could not determine Pandora playback state.")
+        return state = "Playing"
+    }
+
+    /**
+     * Waits up to 15 seconds to confirm Pandora is logged in and displaying track info.
      * @returns {Boolean} True if logged in; otherwise false.
      */
     CheckLoggedIn() {
         startTime := A_TickCount
-        while (A_TickCount - startTime < 3000) {
+        while (A_TickCount - startTime < 15000) {
             if InStr(WinGetTitle(this.WinTitle), "Now Playing")
                 return true
             Sleep(this.SmallWait)
@@ -143,7 +230,7 @@ F7::{
     SoundBeep()
     PandoraObj.playPause()       ; Plays/Pause the current song in the Pandora client
 }
-;   F8::pandora.next()            ; Skip to current song in the Pandora Client
-;  ^F7::pandora.minMax()          ; Maximize or Minimize the Pandora Client
+F8::PandoraObj.Next()            ; Skip the current song
+^F7::PandoraObj.Toggle()         ; Toggle the Pandora window
 ;  +F7::windowManager.ResetPos()  ; Resets positions of all windows (including Pandora)
-; ^!F7::pandora.kill()            ; Close the Pandora Client
+^!F7::PandoraObj.Stop()          ; Close Pandora

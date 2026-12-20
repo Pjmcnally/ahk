@@ -94,9 +94,10 @@ class AppController {
      * @param {String} [position=""] - Snap zone: "TopLeft", "TopRight", "BottomLeft", "BottomRight",
      *                                 "Left", "Right", "Top", or "Bottom". Defaults to `this.DefaultSnap`.
      * @param {Boolean} [waitForWindow=false] - Whether to wait up to 5 seconds for the window to appear.
+     * @param {Integer} [monitor=0] - Monitor number, or 0 for the leftmost monitor.
      * @returns {Boolean} True if the window was positioned accurately; otherwise false.
      */
-    Snap(position := this.DefaultSnap, waitForWindow := false) {
+    Snap(position := this.DefaultSnap, waitForWindow := false, monitor := 0) {
         hwnd := waitForWindow ? WinWait(this.WinTitle, , 5) : WinExist(this.WinTitle)
         if !hwnd
             return false
@@ -104,7 +105,12 @@ class AppController {
         if (WinGetMinMax(hwnd) != 0)
             WinRestore(hwnd)
 
-        wa := this.LeftmostWorkArea
+        if (monitor) {
+            MonitorGetWorkArea(monitor, &left, &top, &right, &bottom)
+            wa := { left: left, top: top, right: right, bottom: bottom, width: right - left, height: bottom - top }
+        } else {
+            wa := this.LeftmostWorkArea
+        }
         offset := this.GetBorderOffset(hwnd)
         halfW := wa.width // 2
         halfH := wa.height // 2
@@ -155,7 +161,9 @@ class AppController {
      */
     Launch(waitForWindow := true) {
         if (this.LaunchCmd != "") {
-            PowerShell.RunHidden(this.LaunchCmd)
+            exitCode := PowerShell.RunHidden(this.LaunchCmd)
+            if (exitCode != 0)
+                throw Error("Application launch command failed with exit code " exitCode, -1, this.WinTitle)
         } else {
             throw ValueError("No launch command specified.", -1)
         }
