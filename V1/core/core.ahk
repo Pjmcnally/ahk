@@ -35,8 +35,7 @@ GroupAdd, consoles, ahk_exe powershell_ise.exe
 GroupAdd, consoles, ahk_exe Code.exe
 GroupAdd, consoles, ahk_exe WindowsTerminal.exe
 
-GroupAdd, claude, ahk_exe Code.exe
-GroupAdd, claude, ahk_exe claude.exe
+
 
 ; check_update_ahk()
 
@@ -184,12 +183,18 @@ XButton1::Send ^c
 XButton2::Send ^v
 
 ; Experimental section.
-#IfWinActive ahk_group claude
+#IfWinActive ahk_exe claude.exe
 ; Make plain Enter insert a newline (Shift+Enter)
-Enter::Send % "+{Enter}"
+Enter::
+NumpadEnter::
+    Send % "+{Enter}"
+return
 
 ; Make Ctrl+Enter send a plain Enter (which submits Claude)
-^Enter::Send % "{Enter}"
+^Enter::
+^NumpadEnter::
+    Send % "{Enter}"
+return
 #IfWinActive
 
 ; Testing Section:
