@@ -207,30 +207,9 @@ class Pandora extends AppController {
 }
 ;@endregion Class Pandora
 
-
-class WindowManagerInterface {
-    __New(windowList) {
-        This.WindowList := windowList
-    }
-
-    Add(window) {
-        This.WindowList.Push(window)
-    }
-
-    ResetPos() {
-        for key, window in This.WindowList {
-            window.SetPos(false)
-        }
-    }
-}
-
 ; ; Hotkeys || ^ = Ctrl, ! = Alt, + = Shift
 ; ; ==============================================================================
-F7::{
-    SoundBeep()
-    PandoraObj.playPause()       ; Plays/Pause the current song in the Pandora client
-}
+F7::PandoraObj.playPause()       ; Plays/Pause the current song in the Pandora client
 F8::PandoraObj.Next()            ; Skip the current song
 ^F7::PandoraObj.Toggle()         ; Toggle the Pandora window
-;  +F7::windowManager.ResetPos()  ; Resets positions of all windows (including Pandora)
 ^!F7::PandoraObj.Stop()          ; Close Pandora
