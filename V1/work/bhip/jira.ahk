@@ -16,7 +16,7 @@ JIRA functions, hotstrings, and hotkeys used at BHIP.
 ; Functions
 ; ==============================================================================
 format_db_for_jira() {
-    /* Format content copied out of SSMS as a table for JIRA and paste results.
+    /* Format content copied out of vscode as a table for JIRA and paste results.
     */
     res := ""
     CrLf := "`r`n"
@@ -71,43 +71,6 @@ wrap_clipboard_text(pretext="", mode="") {
     Sleep, 100
 }
 
-format_jira_email(str) {
-    /*
-        Reformat text sent into JIRA from Outlook email.
-
-        Outlook add extra line breaks to emails sent to JIRA.  Also, JETI tries
-        to process colors and adds {color} tags around all text (even black).
-        These "features" combine to make text very hard to read.
-
-        This function cleans up the text and makes it much more human readable.
-
-        Args:
-            str (str): The text to be cleaned up.
-        Return:
-            str: The cleaned text.
-    */
-
-    str := RegExReplace(str, "\xA0+", " ")  ; Replace all Non-breaking spaces with normal ones
-    str := RegExReplace(str, "s)\{color:(?:black|windowtext)\}(.*?)\{color\}", "$1")  ; Remove all {color tags} that are making text black and linked tags leaving surrounding text.
-    ; str := RegexReplace(str, "(?<![\n\*])\*(.*?)\*", "$1")  ; Remove all tags leaving surrounded text. Leave list formatting unmodified
-    ; str := RegExReplace(str, "\_(.*?)\_", "$1")  ; Remove all _ tags leaving surrounded text
-    ; str := RegexReplace(str, "\+(.*?)\+", "$1")  ; Remove all + tags leaving surrounded text
-    str := RegExReplace(str, "\[{2,}(.*?)\]{2,}", "[$1]")  ; Convert double brackets to single.
-    str := RegExReplace(str, "(?:(\[)\s+|\s+(\]))", "$1$2")  ; Remove any spaces immediately inside of open bracket or before closing bracket
-    str := RegExReplace(str, "\[(.*?)\|\]", "$1")  ; Remove any link tags with no link content
-    str := RegExReplace(str, "m)^ *(.*?) *$", "$1")  ; Trim spaces from beginning and end of lines
-    str := RegExReplace(str, "m)^\*\s\*$", "")
-    str := RegExReplace(str, "(\r\n|\r|\n){2}", "`r`n")  ; Collapse any single empty lines.
-    str := RegExReplace(str, "(\r\n|\r|\n){3,}", "`r`n`r`n")  ; Reduce any stretch of multiple empty lines to 1 empty line.
-    str := RegExReplace(str, "m)^\*[fF](rom:.*)$", "----`r`n`r`n*F$1")  ; Add ---- divider before each email
-    str := RegExReplace(str, get_bhip_sig_address())  ; Remove BHIP address block
-    str := RegExReplace(str, get_bhip_sig_conf())  ; Remove bhip conf statement
-
-    str := RegExReplace(str, "^----`r`n`r`n", "")  ; Remove first divider if string starts with divider
-    str := RegExReplace(str, "s)\{color:[^\}]*\}\{color\}", "")  ; Remove all empty {color} tags.
-    Return str
-}
-
 at_message(array) {
     For x, v in array {
         Send, % v . ", "
@@ -142,16 +105,6 @@ time_entry(ticket, message, start_time:="", end_time="") {
         SendWait(end_time, wait)
     }
     SendWait("{Tab 3}", wait)
-}
-
-stop_using_pm_in_the_morning() {
-    if (A_Hour > 6 and A_Hour < 12) {
-        MsgBox, 20, AM/PM, Are you sure you meant PM?
-
-        IfMsgBox, No
-            Send, {Backspace 2}AM
-    }
-    Send, {TAB}
 }
 
 ; HotStrings
@@ -215,6 +168,5 @@ stop_using_pm_in_the_morning() {
 :coX:irc::Send, % "Investigate, Resolve, Close"
 :coX:iru::Send, % "Investigate, Respond, Update"
 :coX:rc::Send, % "Review, Close"
-:B0oX:pm::stop_using_pm_in_the_morning()
 
 #IfWinActive  ; Clear IfWinActive

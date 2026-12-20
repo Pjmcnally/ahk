@@ -24,8 +24,6 @@ System description: Personal Desktop
 
 ; Auto-Execute Section (Any system specific Auto-Execute commands go here)
 ; ==============================================================================
-pandora := New PandoraInterface()
-windowManager := New WindowManagerInterface([pandora, New WindowInterface("ahk_exe slack.exe"), New WindowInterface("ahk_exe Teams.exe")])
 
 ; Include Section
 ; ==============================================================================
