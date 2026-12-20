@@ -350,9 +350,106 @@ AutomateTarot() {
 
 ;@endregion
 
+;@region Particles
+AutomateParticles() {
+    static delay := TimeSpan.FromMilliseconds(100) ; Pause between actions
+    static minElapsedTime := TimeSpan.FromSeconds(1) ; Minimum time to display each particle
+    static particles := [
+        {
+            name: "alpha",
+            show: false,
+            rankUp: false,
+            levelUp: false,
+            rankButton: [
+                200,
+                515
+            ],
+            modeButton: [
+                115,
+                640
+            ]
+        },
+        {
+            name: "beta",
+            show: false,
+            rankUp: false,
+            levelUp: false,
+            rankButton: [
+                655,
+                515
+            ],
+            modeButton: [
+                215,
+                640
+            ]
+        },
+        {
+            name: "gamma",
+            show: false,
+            rankUp: false,
+            levelUp: false,
+            rankButton: [
+                1100,
+                515
+            ],
+            modeButton: [
+                315,
+                640
+            ]
+        },
+        {
+            name: "delta",
+            show: true,
+            rankUp: true,
+            levelUp: true,
+            rankButton: [
+                1520,
+                515
+            ],
+            modeButton: [
+                415,
+                640
+            ]
+        }
+    ]
+
+    for _, particle in particles {
+        if !(particle.rankUp || particle.levelUp || particle.show) {
+            continue
+        }
+
+        startTime := A_TickCount
+        ; Activate the particle mode button before any other actions
+        Mouse.ClickWait(particle.modeButton[1], particle.modeButton[2], 1, delay)
+
+        if (particle.rankUp) {
+            ; click to rank up particle
+            Mouse.ClickWait(particle.rankButton[1], particle.rankButton[2], 1, delay)
+            ; click to confirm rank up
+            Mouse.ClickWait(1700, 775, 1, delay)
+        }
+
+        if (particle.levelUp) {
+            ; Click to level up all generators in reverse order by cost.
+            Mouse.ClickWait(1830, 1280, 1, delay)
+            Mouse.ClickWait(1300, 1280, 1, delay)
+            Mouse.ClickWait(1830, 930, 1, delay)
+            Mouse.ClickWait(1300, 930, 1, delay)
+        }
+
+        endTime := A_TickCount
+        elapsedTime := TimeSpan.FromMilliseconds(endTime - startTime)
+        if (elapsedTime.IsLessThan(minElapsedTime)) {
+            Timers.SleepTimeSpan(minElapsedTime.Subtract(elapsedTime))
+        }
+    }
+}
+
+;@endregion Particles
+
 ;@region Hotkeys
 #HotIf WinActive("ahk_exe Revolution Idle.exe")
-
+F12::Timers.ToggleFunc(AutomateParticles, "Automated Particles", TimeSpan.FromMilliseconds(100), , true)
 ; F2::ToggleFunc(() => UpgradeDilation([1, 2]), "Upgrade Dilation (1 & 2)", 250)
 ; F1::ToggleFunc(AutomateTarot, "Automated Tarot", 15000)
 
