@@ -18,16 +18,10 @@ System description: Personal Desktop
 ; ==============================================================================
 #Requires AutoHotkey v2.0
 #SingleInstance Force               ; Automatically replaces old script with new if the same script file is rune twice
-#Warn All                           ; Enable warnings to assist with detecting common errors. (More explicit)
+#Warn All, MsgBox                   ; Enable warnings to assist with detecting common errors. (More explicit)
 #HotString EndChars `n `t           ; Limits hotstring ending characters to {Enter}{Tab}{Space}
 FileEncoding "UTF-8-RAW"            ; Set default file encoding to UTF-8 (without BOM)
-
-; Global Auto-Execute Section
-; ==============================================================================
-#Include "%A_ScriptDir%\AutoExecute.ahk"
-
-; System Auto-Execute Section
-; ==============================================================================
+CoordMode("ToolTip", "Screen")      ; Set coordinate mode for tooltips to screen coordinates -> I am trying this as an experiment. I may not like it.
 
 ; Include Section
 ; ==============================================================================
@@ -35,7 +29,7 @@ FileEncoding "UTF-8-RAW"            ; Set default file encoding to UTF-8 (withou
 ; #Include <Logger>
 
 ; Include Core Module(s) (core.ahk must be first for the Auto-Execute to work)
-#Include "%A_ScriptDir%\Hotkeys\Universal.ahk"
+#Include "%A_LineFile%\..\Hotkeys\Universal.ahk"
 ; #Include "%A_ScriptDir%\..\core\clipboard.ahk"
 ; #Include "%A_ScriptDir%\..\core\files.ahk"
 ; #Include "%A_ScriptDir%\..\core\strings.ahk"

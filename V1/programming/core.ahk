@@ -11,20 +11,9 @@
 :*:gd::git diff
 :*:gfa::git fetch --all --prune
 
-
-; Django
-:*:drun::python manage.py runserver
-:*:dmm::python manage.py makemigrations
-:*:dmig::python manage.py migrate
-:*:dcol::python manage.py collectstatic --noinput --clear
-
 ; PowerShell
 :*c:gctail::Get-Content -Path ^v -tail 1 -wait
 :*c:gctailsel::Get-Content -Path ^v -tail 1 -wait | Select-String
 
-
-; Hotkeys || ^ = Ctrl, ! = Alt, + = Shift
-; ==============================================================================
-+Space::Send {Space}  ; Fix Shift + Space not working in PowerShell terminal.
 
 #IfWinActive ; Clear IfWinActive

@@ -23,21 +23,8 @@ System description: Personal Desktop
 FileEncoding "UTF-8-RAW"            ; Set default file encoding to UTF-8 (without BOM)
 CoordMode("ToolTip", "Screen")      ; Set coordinate mode for tooltips to screen coordinates -> I am trying this as an experiment. I may not like it.
 
-; Global Auto-Execute Section
-; ==============================================================================
-#Include "%A_LineFile%\..\AutoExecute.ahk"
-
-; System Auto-Execute Section
-; ==============================================================================
-
 ; Include Section
 ; ==============================================================================
-; Include Classes
-#Include "%A_LineFile%\..\Lib\Extensions\Array.ahk"
-#Include "%A_LineFile%\..\Lib\Extensions\String.ahk"
-; #Include "%A_LineFile%\..\Lib\Logger.ahk"
-
-; Include Core Module(s) (core.ahk must be first for the Auto-Execute to work)
 #Include "%A_LineFile%\..\Hotkeys\Universal.ahk"
 #Include "%A_LineFile%\..\Application\Pandora.ahk"
 ; #Include "%A_LineFile%\..\core\clipboard.ahk"
