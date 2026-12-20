@@ -61,4 +61,4 @@ class _StringExtensions extends ExtensionBase {
     }
     ;@endregion Instance Methods
 }
-;@endregion class _StringExtensions
+;@endregion Class _StringExtensions

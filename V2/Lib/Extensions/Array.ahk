@@ -242,4 +242,4 @@ class _ArrayExtensions extends ExtensionBase {
     }
     ;@endregion Instance Methods
 }
-;@endregion class _ArrayExtensions
+;@endregion Class _ArrayExtensions

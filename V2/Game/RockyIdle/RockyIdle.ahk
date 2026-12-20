@@ -1,7 +1,8 @@
-﻿; Directives
+﻿;@region Directives
 #Requires AutoHotkey v2.0
+;@endregion Directives
 
-; Includes
+;@region Includes
 #Include "%A_LineFile%\..\..\..\Lib\Classes"
 #Include "Keyboard.ahk"
 #Include "Logger.ahk"
@@ -10,8 +11,9 @@
 ; TODO: Incorporate new way to access UIA
 ; #Include "%A_LineFile%\..\..\..\Lib\External"
 ; #Include "UIA.ahk"
+;@endregion Includes
 
-; Hotkeys
+;@region Hotkeys
 ;@format-disable ; Keep hotkey task lists on a single line.
 #HotIf WinActive("ahk_exe Rocky Idle.exe")
 F1::RunRockyIdle(["Boosts"])
@@ -21,8 +23,13 @@ F4::RunRockyIdle(["Boosts", "Slayer", "Farming"])
 F5::Reload() ; Stop all automation
 #HotIf ; Clear HotIf
 ;@format-enable
+;@endregion Hotkeys
 
-; Functions
+;@region Functions
+/**
+ * Runs the requested Rocky Idle tasks and clears the tooltip on exit.
+ * @param {Array} taskList Task names, such as "Boosts", "Slayer", and "Farming".
+ */
 RunRockyIdle(taskList) {
     static rockyObj := RockyIdle()
 
@@ -36,9 +43,17 @@ RunRockyIdle(taskList) {
         }
     }
 }
+;@endregion Functions
 
-; Classes
+;@region Class RockyIdle
+/**
+ * Runs image-based Rocky Idle farming, slayer, and boost automation.
+ * Some calls use numeric waits with helpers that now require TimeSpan values.
+ */
 class RockyIdle {
+    /**
+     * Initializes task tracking, the slayer timeout, and the image directory.
+     */
     __New() {
         this.TaskList := []
         this.SlayerTaskCount := 0
@@ -47,6 +62,10 @@ class RockyIdle {
         this.BaseImagePath := A_WorkingDir . "\Game\RockyIdle\Images"
     }
 
+    /**
+     * Repeatedly runs recognized tasks while Rocky Idle is active.
+     * @param {Array} TaskList Task names to run in order.
+     */
     Run(TaskList) {
         this.TaskList := TaskList
         Logger.WriteInfo("Initializing Rocky Idle automation with tasks: [" . TaskList.Join(", ") . "]")
@@ -71,14 +90,26 @@ class RockyIdle {
         }
     }
 
+    /**
+     * Displays the selected tasks and current status.
+     * @param {String} Status Status text to display.
+     */
     DisplayToolTip(Status) {
         ToolTip("Automation Active with mode(s): [" . this.TaskList.Join(", ") . "]. Current Status: [" . Status . "]", 10, 10)
     }
 
+    /**
+     * Clears the automation tooltip.
+     */
     HideToolTip() {
         ToolTip()
     }
 
+    /**
+     * Selects a random file from a directory.
+     * @param {String} directoryPath Directory to search.
+     * @returns {String} Path of the selected file.
+     */
     GetRandomFile(directoryPath) {
         Logger.WriteDebug("Getting random file from: " . directoryPath)
         fileList := []
@@ -97,6 +128,10 @@ class RockyIdle {
         return selectedFile
     }
 
+    ;@region Farming
+    /**
+     * Harvests available crops and checks for inactive farms.
+     */
     RunFarm() {
         this.DisplayToolTip("Running AutoFarm")
         Logger.WriteInfo("AutoFarm process started")
@@ -105,6 +140,9 @@ class RockyIdle {
         Logger.WriteInfo("AutoFarm process complete")
     }
 
+    /**
+     * Checks bush and tree pages for harvests and replants when found.
+     */
     HarvestFarm() {
         Logger.WriteInfo("Checking for available harvests.")
 
@@ -123,6 +161,10 @@ class RockyIdle {
         }
     }
 
+    /**
+     * Plants the requested farm type or attempts to detect the active page.
+     * @param {String} [type=""] "Bush", "Tree", or "" to detect the page.
+     */
     PlantFarm(type := "") {
         if (type = "") {
             Logger.WriteDebug("Type unknown. Finding active type.")
@@ -137,6 +179,10 @@ class RockyIdle {
         }
     }
 
+    /**
+     * Checks the sidebar for inactive farms and replants missing types.
+     * @param {String} [type="Both"] "Bush", "Tree", or "Both".
+     */
     CheckInactiveFarm(type := "Both") {
         if (type = "Both") {
             this.CheckInactiveFarm("Bush")
@@ -157,6 +203,10 @@ class RockyIdle {
     }
 
 
+    /**
+     * Opens the farming screen and optionally selects a farm type.
+     * @param {String} [type=""] "Bush", "Tree", or "" to leave the current page selected.
+     */
     GoToFarmingPage(type := "") {
         Logger.WriteDebug("Activating farming page")
         Mouse.ClickWait(55, 545, 1, 1000)     ; Activate farming screen
@@ -174,19 +224,30 @@ class RockyIdle {
         }
     }
 
+    /**
+     * Selects a random active bush image and attempts to plant it.
+     */
     PlantBushes() {
         Logger.WriteInfo("Planting Bushes.")
         randomBush := this.GetRandomFile(this.BaseImagePath . "\Bushes\Active")
         this.ClickImage(525, 800, 1425, 1365, randomBush)
     }
 
+    /**
+     * Selects a random active tree image and attempts to plant it.
+     */
     PlantTrees() {
         Logger.WriteInfo("Planting Trees.")
         randomTree := this.GetRandomFile(this.BaseImagePath . "\Trees\Active")
         this.ClickImage(525, 800, 1425, 1365, randomTree)
     }
+    ;@endregion Farming
 
 
+    ;@region Slayer
+    /**
+     * Starts a new slayer task if available; otherwise checks the current task for timeout.
+     */
     RunSlayer() {
         this.DisplayToolTip("Running AutoSlayer - Tasks Completed: [" . this.SlayerTaskCount . "]")
         Logger.WriteInfo("Starting AutoSlayer process")
@@ -202,6 +263,9 @@ class RockyIdle {
         Logger.WriteInfo("AutoSlayer process complete")
     }
 
+    /**
+     * Restarts slayer combat when the tracked task has exceeded its timeout.
+     */
     CheckForStaleSlayerTask() {
         currentTick := A_TickCount
         currentTaskDuration := A_TickCount - this.SlayerTaskStartTick
@@ -223,6 +287,10 @@ class RockyIdle {
         }
     }
 
+    /**
+     * Clicks a new-task control and increments the task counter.
+     * @param {Object} newTaskInfo Search result containing x and y coordinates.
+     */
     GetNewSlayerTask(newTaskInfo) {
         Logger.WriteInfo("Getting new slayer task.")
         Mouse.ClickWait(newTaskInfo.x, newTaskInfo.y, 1, 1000)
@@ -234,16 +302,26 @@ class RockyIdle {
         this.SlayerTaskCount += 1
     }
 
+    /**
+     * Opens the monster page.
+     */
     GoToMonsterPage() {
         Logger.WriteDebug("Accessing monster page")
         Mouse.ClickWait(250, 750, 1, 1000)
     }
 
+    /**
+     * Opens the slayer page.
+     */
     GoToSlayerPage() {
         Logger.WriteDebug("Accessing slayer page")
         Mouse.ClickWait(100, 675, 1, 1000)
     }
 
+    /**
+     * Attempts to start combat up to three times.
+     * @returns {Boolean} True when combat was started; throws if all attempts fail.
+     */
     StartCombat() {
         success := false
         maxAttempts := 3
@@ -267,6 +345,9 @@ class RockyIdle {
         return success
     }
 
+    /**
+     * Opens the task minion list, starts combat, and records the start tick.
+     */
     StartSlayerTaskCombat() {
         Logger.WriteInfo("Starting slayer task combat")
         this.AccessSlayerTaskMinionList()
@@ -276,6 +357,9 @@ class RockyIdle {
         }
     }
 
+    /**
+     * Opens the list of minions for the current slayer task.
+     */
     AccessSlayerTaskMinionList() {
         Logger.WriteDebug("Clicking task type to get list of task minions")
         taskX := 2525
@@ -283,11 +367,20 @@ class RockyIdle {
         Mouse.ClickWait(taskX, taskY, 1, 1000)
     }
 
+    /**
+     * Searches for the control to obtain a new slayer task.
+     * @returns {Object} Image search result.
+     */
     NewTaskAvailable() {
         Logger.WriteInfo("Checking if new slayer task available")
         return this.FindImageByName(530, 1250, 840, 1350, "getTask.png")
     }
+    ;@endregion Slayer
 
+    ;@region Boosts
+    /**
+     * Activates the combat boost if its image is found.
+     */
     ActivateCombatBoost() {
         Logger.WriteInfo("Activating Combat Boost")
         result := this.ClickImageByName(2205, 0, 2280, 110, "combatBoost.png")
@@ -299,6 +392,9 @@ class RockyIdle {
         }
     }
 
+    /**
+     * Activates the skill boost if its image is found.
+     */
     ActivateSkillBoost() {
         Logger.WriteInfo("Activating Skill Boost")
         result := this.ClickImageByName(2205, 0, 2280, 110, "skillBoost.png")
@@ -310,12 +406,29 @@ class RockyIdle {
         }
     }
 
+    /**
+     * Attempts to activate both combat and skill boosts.
+     */
     ActivateBoosts() {
         this.DisplayToolTip("Activating Boosts")
         this.ActivateCombatBoost()
         this.ActivateSkillBoost()
     }
+    ;@endregion Boosts
 
+    ;@region ImageHelpers
+    /**
+     * Finds an image by path and clicks it if found.
+     * @param {Integer} x1 Left edge of the search area.
+     * @param {Integer} y1 Top edge of the search area.
+     * @param {Integer} x2 Right edge of the search area.
+     * @param {Integer} y2 Bottom edge of the search area.
+     * @param {String} imagePath Path to the image.
+     * @param {Number} [delay=100] Accepted but currently ignored; the click uses 100ms.
+     * @param {Integer} [attemptCount=1] Maximum search attempts.
+     * @param {Boolean} [throwError=false] Whether to throw when the image is not found.
+     * @returns {Object} Image search result.
+     */
     ClickImage(x1, y1, x2, y2, imagePath, delay := 100, attemptCount := 1, throwError := false) {
         results := this.FindImage(x1, y1, x2, y2, imagePath, attemptCount, throwError)
         if (results.success) {
@@ -326,6 +439,18 @@ class RockyIdle {
         return results
     }
 
+    /**
+     * Finds an image in the base image directory and clicks it if found.
+     * @param {Integer} x1 Left edge of the search area.
+     * @param {Integer} y1 Top edge of the search area.
+     * @param {Integer} x2 Right edge of the search area.
+     * @param {Integer} y2 Bottom edge of the search area.
+     * @param {String} imageName Image path relative to the base image directory.
+     * @param {TimeSpan|Number} [delay=100] Delay passed to the mouse helper, which requires a TimeSpan.
+     * @param {Integer} [attemptCount=1] Maximum search attempts.
+     * @param {Boolean} [throwError=false] Whether to throw when the image is not found.
+     * @returns {Object} Image search result.
+     */
     ClickImageByName(x1, y1, x2, y2, imageName, delay := 100, attemptCount := 1, throwError := false) {
         results := this.FindImageByName(x1, y1, x2, y2, imageName, attemptCount, throwError)
         if (results.success) {
@@ -336,6 +461,17 @@ class RockyIdle {
         return results
     }
 
+    /**
+     * Searches an area for an image, retrying misses and transient search errors.
+     * @param {Integer} x1 Left edge of the search area.
+     * @param {Integer} y1 Top edge of the search area.
+     * @param {Integer} x2 Right edge of the search area.
+     * @param {Integer} y2 Bottom edge of the search area.
+     * @param {String} imagePath Path to the image.
+     * @param {Integer} [maxTryCount=1] Maximum number of search attempts.
+     * @param {Boolean} [mustFind=false] Whether to throw when the image is not found.
+     * @returns {Object} Search result with success, x, and y properties.
+     */
     FindImage(x1, y1, x2, y2, imagePath, maxTryCount := 1, mustFind := false) {
         ; Check for valid and existing image path before attempting search
         if (!FileExist(imagePath)) {
@@ -390,14 +526,30 @@ class RockyIdle {
         }
     }
 
+    /**
+     * Searches for an image relative to the base image directory.
+     * @param {Integer} x1 Left edge of the search area.
+     * @param {Integer} y1 Top edge of the search area.
+     * @param {Integer} x2 Right edge of the search area.
+     * @param {Integer} y2 Bottom edge of the search area.
+     * @param {String} imageName Image path relative to the base image directory.
+     * @param {Integer} [attemptCount=1] Maximum search attempts.
+     * @param {Boolean} [throwError=false] Whether to throw when the image is not found.
+     * @returns {Object} Image search result.
+     */
     FindImageByName(x1, y1, x2, y2, imageName, attemptCount := 1, throwError := false) {
         Logger.WriteDebug("Searching for image by name: " . imageName)
         fullImagePath := this.BaseImagePath . "\" . imageName
 
         return this.FindImage(x1, y1, x2, y2, fullImagePath, attemptCount, throwError)
     }
+    ;@endregion ImageHelpers
 
+    /**
+     * Clears the automation tooltip.
+     */
     Dispose() {
         this.HideToolTip()
     }
 }
+;@endregion Class RockyIdle

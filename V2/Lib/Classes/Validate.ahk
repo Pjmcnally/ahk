@@ -252,6 +252,7 @@ class Validate {
      * (the path does not need to exist yet).
      * @param {Any} Path The path to validate.
      * @param {String} [Name="Path"] The name of the value.
+     * @param {Integer} [StackOffset=-2] Call stack offset for error reporting.
      */
     static RequireValidPath(Path, Name := "Path", StackOffset := -2) {
         this.RequireString(Path, Name, StackOffset - 1)
@@ -297,6 +298,7 @@ class Validate {
      * @param {Any} Path The path to validate.
      * @param {String} [Name="Path"] The name of the value.
      * @param {String} [ExpectedType=""] Optional constraint: "File", "Dir", or "" for either.
+     * @param {Integer} [StackOffset=-2] Call stack offset for error reporting.
      */
     static RequireExistingPath(Path, Name := "Path", ExpectedType := "", StackOffset := -2) {
         this.RequireValidPath(Path, Name, StackOffset - 1)

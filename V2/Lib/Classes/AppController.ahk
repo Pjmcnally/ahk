@@ -8,6 +8,7 @@
 #Include "Validate.ahk"
 ;@endregion Includes
 
+;@region Class AppController
 /**
  * Manages launching, killing, positioning, resizing, and window state toggling for a target Windows application.
  */
@@ -107,7 +108,14 @@ class AppController {
 
         if (monitor) {
             MonitorGetWorkArea(monitor, &left, &top, &right, &bottom)
-            wa := { left: left, top: top, right: right, bottom: bottom, width: right - left, height: bottom - top }
+            wa := {
+                left: left,
+                top: top,
+                right: right,
+                bottom: bottom,
+                width: right - left,
+                height: bottom - top
+            }
         } else {
             wa := this.LeftmostWorkArea
         }
@@ -185,6 +193,7 @@ class AppController {
     /**
      * Toggles the application state: launches it if closed, minimizes it if currently active,
      * or activates and snaps it into position if in the background/minimized.
+     * @param {String} [position=this.DefaultSnap] Target snap zone.
      */
     Toggle(position := this.DefaultSnap) {
         if !WinExist(this.WinTitle) {
@@ -202,6 +211,7 @@ class AppController {
 
     /**
      * Snaps the window to its target coordinates before minimizing it so it restores cleanly later.
+     * @param {String} [position=this.DefaultSnap] Target snap zone.
      */
     Minimize(position := this.DefaultSnap) {
         if (hwnd := WinExist(this.WinTitle)) {
@@ -212,6 +222,7 @@ class AppController {
 
     /**
      * Brings the window to the foreground and snaps it into its target position.
+     * @param {String} [position=this.DefaultSnap] Target snap zone.
      */
     RestoreAndSnap(position := this.DefaultSnap) {
         if (hwnd := WinExist(this.WinTitle)) {
@@ -228,3 +239,4 @@ class AppController {
             WinClose(hwnd)
     }
 }
+;@endregion Class AppController

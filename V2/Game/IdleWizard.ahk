@@ -229,13 +229,13 @@ class IdleWizard {
     }
 
     /**
-     * Helper to build a sequential list of AutomationStep objects for sets 1..Count.
-     * @param {Integer[]} Array of Numbers representing the sets to include.
+     * Builds a sequential list of AutomationStep objects for the specified sets.
+     * @param {Integer[]} Sets Set numbers to include.
      * @param {TimeSpan} Duration Duration for each set as a {@link TimeSpan}.
      * @param {Function} ScalingFunc Scaling function. Modifies scaling of duration multiplier.
      * @param {String} [MessagePrefix=""] Optional message prefix.
      * @returns {AutomationStep[]}
-     * @example IdleWizard.BuildQuickRotation(3, TimeSpan.FromSeconds(10), Scale.None, 'Phase = [Quick Rotation]')
+     * @example IdleWizard.BuildQuickRotation([1, 2, 3], TimeSpan.FromSeconds(10), Scale.None, 'Phase = [Quick Rotation]')
      */
     static BuildQuickRotation(Sets, Duration, ScalingFunc := Scale.None, MessagePrefix := "") {
         Validate.RequireType(Sets, Array, "Sets")
@@ -254,6 +254,9 @@ class IdleWizard {
 
     /**
      * Calculates the total estimated runtime for a plan given a DurationMult.
+     * @param {String} Class The class containing the plan.
+     * @param {String} PlanName The name of the plan to estimate.
+     * @param {Number} DurationMult Multiplier applied to each step.
      * @returns {TimeSpan}
      */
     static EstimatePlanDuration(Class, PlanName, DurationMult) {
@@ -273,6 +276,8 @@ class IdleWizard {
     /**
      * Adds the estimated time remaining in the current plan cycle to a tooltip.
      * The estimate excludes paused time and is reset for each repeat.
+     * @param {String} Message Tooltip text to extend.
+     * @returns {String} The message with plan time when a plan is running; otherwise the original message.
      */
     static GetPlanTooltip(Message) {
         if (!this.IsRunning)
@@ -281,6 +286,9 @@ class IdleWizard {
         return Message " , Plan time remaining: [" this.PlanClock.TotalRemaining.ToString(this.TooltipTimeFormat) "]"
     }
 
+    /**
+     * Updates the plan tooltip between step countdowns when the plan is running and unpaused.
+     */
     static UpdatePlanTooltip() {
         if (this.IsRunning && !this.IsPaused && !this.IsCountdownActive) {
             this.LastTooltip := this.GetPlanTooltip(this.PlanTooltip)
@@ -288,6 +296,9 @@ class IdleWizard {
         }
     }
 
+    /**
+     * Waits while the plan is paused, unless it is cancelled.
+     */
     static WaitWhilePaused() {
         while (this.IsPaused && !this.IsCancelled)
             Sleep(50)
@@ -393,6 +404,10 @@ class IdleWizard {
         } until (A_TickCount - startTime > Duration.TotalMilliseconds)
     }
 
+    /**
+     * Double-clicks the weapon control.
+     * @param {TimeSpan} [Delay=TimeSpan.FromMilliseconds(100)] Delay after the click; must be at least 25ms.
+     */
     static ActivateWeapon(Delay := TimeSpan.FromMilliseconds(100)) {
         Validate.RequireTimeSpan(Delay, "Delay")
         Validate.RequireNumberGreaterOrEqual(Delay.TotalMilliseconds, 25, "Delay")

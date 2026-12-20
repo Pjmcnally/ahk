@@ -52,7 +52,7 @@ class Pandora extends AppController {
      */
     PlayPause() {
         if WinExist(this.WinTitle) {
-            this.SendMediaKey("{Media_Play_Pause}")
+            Send("{Media_Play_Pause}")
             SetTimer(this.IdleTimer, this.IdleCheckFrequency)
         } else {
             this.RunMin()
@@ -64,15 +64,11 @@ class Pandora extends AppController {
      */
     Next() {
         if WinExist(this.WinTitle) {
-            this.SendMediaKey("{Media_Next}")
+            Send("{Media_Next}")
             SetTimer(this.IdleTimer, this.IdleCheckFrequency)
         } else {
             this.RunMin()
         }
-    }
-
-    SendMediaKey(Key) {
-        Send(Key)
     }
 
     /**
@@ -106,7 +102,7 @@ class Pandora extends AppController {
                     break
                 }
                 if (state = "Paused" && !playSent) {
-                    this.SendMediaKey("{Media_Play_Pause}")
+                    Send("{Media_Play_Pause}")
                     playSent := true
                 }
                 Sleep(250)
@@ -122,10 +118,20 @@ class Pandora extends AppController {
         }
     }
 
+    /**
+     * Snaps Pandora to a zone on the primary monitor.
+     * @param {String} [position=this.DefaultSnap] Target snap zone.
+     * @param {Boolean} [waitForWindow=false] Whether to wait up to 5 seconds for the window.
+     * @returns {Boolean} True if the window was positioned accurately; otherwise false.
+     */
     Snap(position := this.DefaultSnap, waitForWindow := false) {
         return super.Snap(position, waitForWindow, MonitorGetPrimary())
     }
 
+    /**
+     * Launches and restores Pandora if closed; otherwise toggles its window state.
+     * @param {String} [position=this.DefaultSnap] Target snap zone on the primary monitor.
+     */
     Toggle(position := this.DefaultSnap) {
         if !WinExist(this.WinTitle) {
             this.RunMin()
@@ -136,6 +142,9 @@ class Pandora extends AppController {
         }
     }
 
+    /**
+     * Closes Pandora and stops its idle timer after the window closes.
+     */
     Stop() {
         this.Kill()
         if !WinWaitClose(this.WinTitle, , 5)
@@ -207,9 +216,9 @@ class Pandora extends AppController {
 }
 ;@endregion Class Pandora
 
-; ; Hotkeys || ^ = Ctrl, ! = Alt, + = Shift
-; ; ==============================================================================
+;@region Hotkeys
 F7::PandoraObj.playPause()       ; Plays/Pause the current song in the Pandora client
 F8::PandoraObj.Next()            ; Skip the current song
 ^F7::PandoraObj.Toggle()         ; Toggle the Pandora window
 ^!F7::PandoraObj.Stop()          ; Close Pandora
+;@endregion Hotkeys

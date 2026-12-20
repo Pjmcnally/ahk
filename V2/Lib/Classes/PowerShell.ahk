@@ -12,6 +12,11 @@
  * @class PowerShell This class is responsible for running PowerShell scripts.
  */
 class PowerShell {
+    /**
+     * Runs a PowerShell command hidden using pwsh.exe and waits for it to finish.
+     * @param {String} command The command to encode as UTF-16LE and execute.
+     * @returns {Integer} The PowerShell process exit code.
+     */
     static RunHidden(command) {
         ; Encode the command as UTF-16LE Base64 for PowerShell's -EncodedCommand
         Validate.RequireString(command, "command")

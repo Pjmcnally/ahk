@@ -1,4 +1,4 @@
-; TODO: Document and clean up this file
+; TODO: Review and clean up this file
 ;@region Directives
 #Requires AutoHotkey v2.0
 ;@endregion Directives
@@ -11,6 +11,9 @@
 ;@endregion Includes
 
 ;@region Zodiac
+/**
+ * Drags the zodiac result to redistribution and clicks the redistribution controls.
+ */
 RefineZodiac() {
     wait := 100
     keyDelay := 4
@@ -33,6 +36,10 @@ RefineZodiac() {
     SendMode originalSendMode
 }
 
+/**
+ * Runs zodiac refinement the specified number of times.
+ * @param {Integer} loopCount Number of refinements to attempt.
+ */
 RefineZodiacLoop(loopCount) {
     i := 0
     while (i < loopCount) {
@@ -40,27 +47,52 @@ RefineZodiacLoop(loopCount) {
         i += 1
     }
 }
-;@endregion
+;@endregion Zodiac
 
 ;@region Minerals
+/**
+ * Opens mineral polishing and attempts three prestige clicks before closing it.
+ * @param {TimeSpan} wait Delay passed to the mouse helper after each click.
+ */
 UpgradePolish(wait) {
     ;@region HelperFunctions
+    /**
+     * Opens the polishing screen.
+     * @param {TimeSpan} wait Delay after the click.
+     */
     ClickPolish(wait) {
         Mouse.ClickWait(1880, 1100, 1, wait)
     }
 
+    /**
+     * Clicks the polishing prestige control.
+     * @param {TimeSpan} wait Delay after the click.
+     */
     ClickPrestige(wait) {
         Mouse.ClickWait(1425, 475, 1, wait)
     }
 
+    /**
+     * Clicks the control to spend polishing prestige.
+     * @param {TimeSpan} wait Delay after the click.
+     */
     SpendPrestige(wait) {
         Mouse.ClickWait(1875, 1245, 1, wait)
     }
 
+    /**
+     * Closes the polishing screen.
+     * @param {TimeSpan} wait Delay after the click.
+     */
     ExitPolish(wait) {
         Mouse.ClickWait(2100, 350, 1, wait)
     }
 
+    /**
+     * Selects a weapon on the polishing screen.
+     * @param {String} weapon One of "Sword", "Axe", "Spear", "Bow", or "Knuckles".
+     * @param {TimeSpan} wait Delay after the click.
+     */
     ClickWeapon(weapon, wait) {
         y := 900
 
@@ -79,7 +111,7 @@ UpgradePolish(wait) {
 
         Mouse.ClickWait(x, y, 1, wait)
     }
-    ;@endregion
+    ;@endregion HelperFunctions
 
     ClickPolish(wait)
     ; ClickWeapon("Sword", wait)
@@ -97,24 +129,44 @@ UpgradePolish(wait) {
     ExitPolish(wait)
 }
 
+/**
+ * Opens mineral refining, clicks prestige and confirmation, and closes the screen.
+ * @param {TimeSpan} wait Delay passed to the mouse helper after each click.
+ */
 RefineMinerals(wait) {
     ;@region HelperFunctions
+    /**
+     * Opens the mineral refining screen.
+     * @param {TimeSpan} wait Delay after the click.
+     */
     ClickRefine(wait) {
         Mouse.ClickWait(1880, 1190, 1, wait)
     }
 
+    /**
+     * Clicks the mineral refining prestige control.
+     * @param {TimeSpan} wait Delay after the click.
+     */
     ClickRefinePrestige(wait) {
         Mouse.ClickWait(1945, 545, 1, wait)
     }
 
+    /**
+     * Confirms mineral refining.
+     * @param {TimeSpan} wait Delay after the click.
+     */
     ConfirmRefine(wait) {
         Mouse.ClickWait(1575, 835, 1, wait)
     }
 
+    /**
+     * Closes the mineral refining screen.
+     * @param {TimeSpan} wait Delay after the click.
+     */
     ExitRefine(wait) {
         Mouse.ClickWait(75, 315, 1, wait)
     }
-    ;@endregion
+    ;@endregion HelperFunctions
 
     ClickRefine(wait)
     ClickRefinePrestige(wait)
@@ -122,12 +174,23 @@ RefineMinerals(wait) {
     ExitRefine(wait)
 }
 
+/**
+ * Upgrades polish and attempts to start a refinement countdown.
+ * The countdown call uses an outdated timer signature.
+ * @param {TimeSpan} refineDelay Countdown duration.
+ * @param {TimeSpan} wait Delay passed to the mouse helper after each click.
+ */
 AutoRefine(refineDelay, wait) {
     UpgradePolish(wait)
 
     Timers.ToolTipCountDown(refineDelay, "Time until Refine: {:d}s", () => RefineMinerals(wait))
 }
 
+/**
+ * Repeatedly upgrades polish, waits with a tooltip, and refines minerals.
+ * @param {Number} [refineDelay=0] Delay between polishing and refining, in seconds.
+ * @param {TimeSpan|Number} [wait=250] Delay passed to the mouse helper, which requires a TimeSpan.
+ */
 AutoRefineLoop(refineDelay := 0, wait := 250) {
     while true {
         UpgradePolish(wait)
@@ -148,14 +211,22 @@ AutoRefineLoop(refineDelay := 0, wait := 250) {
         Sleep(500) ; Extra sleep for stability to allow changing screens before looping.
     }
 }
-;@endregion
+;@endregion Minerals
 
 ;@region Tarot
+/**
+ * Clicks the tarot activation control.
+ */
 ActivateTarot() {
     wait := 500
     Mouse.ClickWait(1925, 1300, 1, wait)
 }
 
+/**
+ * Calculates the screen coordinates of a tarot card.
+ * @param {Object} cardInfo Card information with a zero-based Number property.
+ * @returns {Object} An object containing x and y coordinates.
+ */
 GetTarotLocation(cardInfo) {
     xBase := 145
     yBase := 495
@@ -174,6 +245,10 @@ GetTarotLocation(cardInfo) {
     }
 }
 
+/**
+ * Clicks a tarot card at its calculated location.
+ * @param {Object} cardInfo Card information with a zero-based Number property.
+ */
 SelectTarot(cardInfo) {
     wait := 500
 
@@ -181,6 +256,9 @@ SelectTarot(cardInfo) {
     Mouse.ClickWait(location.x, location.y, 1, wait)
 }
 
+/**
+ * Sorts the configured tarot cards by priority and activates those marked active.
+ */
 AutomateTarot() {
     cardInfo := [
         {
@@ -348,9 +426,12 @@ AutomateTarot() {
     }
 }
 
-;@endregion
+;@endregion Tarot
 
 ;@region Particles
+/**
+ * Applies the configured particle modes, rank-ups, and level-ups.
+ */
 AutomateParticles() {
     static delay := TimeSpan.FromMilliseconds(100) ; Pause between actions
     static minElapsedTime := TimeSpan.FromSeconds(1) ; Minimum time to display each particle
@@ -454,4 +535,4 @@ F12::Timers.ToggleFunc(AutomateParticles, "Automated Particles", TimeSpan.FromMi
 ; F1::ToggleFunc(AutomateTarot, "Automated Tarot", 15000)
 
 #HotIf
-;@endRegion
+;@endregion Hotkeys

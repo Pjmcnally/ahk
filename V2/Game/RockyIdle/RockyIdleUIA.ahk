@@ -5,10 +5,11 @@ project for now. However, I want to keep this code as a way to remember how to u
 other projects.
 */
 
-; Directives
+;@region Directives
 #Requires AutoHotkey v2.0
+;@endregion Directives
 
-; Includes
+;@region Includes
 #Include "%A_LineFile%\..\..\..\Lib\Classes\"
 #Include "Logger.ahk"
 #Include "%A_LineFile%\..\..\..\Lib\Extensions\"
@@ -16,8 +17,9 @@ other projects.
 ; TODO: Incorporate new way to access UIA
 ; #Include "%A_LineFile%\..\..\..\Lib\External"
 ; #Include "UIA.ahk"
+;@endregion Includes
 
-; Hotkeys
+;@region Hotkeys
 ;@format-disable ; Keep hotkey task lists on a single line.
 #HotIf WinActive("ahk_exe Rocky Idle.exe")
 F1::RunRockyIdle(["Boosts"])
@@ -27,8 +29,9 @@ F4::RunRockyIdle(["Boosts", "Slayer", "Farming"])
 F5::Reload() ; Stop all automation
 #HotIf ; Clear HotIf
 ;@format-enable
+;@endregion Hotkeys
 
-; Functions
+;@region Functions
 /**
  * Runs the Rocky Idle automation with the specified tasks.
  * @param {Array} taskList
@@ -47,13 +50,17 @@ RunRockyIdle(taskList) {
         }
     }
 }
+;@endregion Functions
 
-; Classes
+;@region Class RockyIdle
 /**
  * @class RockyIdle
  * This class is responsible for running the Rocky Idle automation.
  */
 class RockyIdle {
+    /**
+     * Initializes the placeholder UIA element, task tracking, and image directory.
+     */
     __New() {
         ; this.UiaElement := UIA.ElementFromChromium("ahk_exe Rocky Idle.exe")
         this.UiaElement := ''
@@ -110,7 +117,7 @@ class RockyIdle {
         ToolTip()
     }
 
-    ;#region Farming
+    ;@region Farming
     /**
      * Runs the farming automation.
      */
@@ -299,9 +306,9 @@ class RockyIdle {
             }).Click()
         }
     }
-    ;#endregion Farming
+    ;@endregion Farming
 
-    ;#region Slayer
+    ;@region Slayer
     /**
      * Runs the slayer automation.
      */
@@ -455,9 +462,9 @@ class RockyIdle {
             throw Error("Slayer task type button not found. Unable to continue.")
         }
     }
-    ;#endregion Slayer
+    ;@endregion Slayer
 
-    ;#region Boosts
+    ;@region Boosts
     /**
      * Activates the skill boost.
      */
@@ -489,7 +496,7 @@ class RockyIdle {
         this.ActivateSkillBoost()
         Sleep(3000)
     }
-    ;#endregion
+    ;@endregion Boosts
 
     /**
      * Disposes of the Rocky Idle automation.
@@ -498,3 +505,4 @@ class RockyIdle {
         this.HideToolTip()
     }
 }
+;@endregion Class RockyIdle

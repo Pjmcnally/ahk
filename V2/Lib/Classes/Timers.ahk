@@ -8,11 +8,16 @@
 #Include "Validate.ahk"
 ;@endregion Includes
 
+;@region Class CountdownClock
 /**
  * Tracks active elapsed time and, optionally, the remaining time in a total duration.
  * Reuse one clock across countdowns to include time between steps.
  */
 class CountdownClock {
+    /**
+     * Starts a clock with an optional total duration.
+     * @param {TimeSpan|String} [TotalDuration=""] Non-negative total duration, or "" for elapsed time only.
+     */
     __New(TotalDuration := "") {
         this.HasTotalDuration := TotalDuration != ""
         if (this.HasTotalDuration) {
@@ -26,6 +31,10 @@ class CountdownClock {
         this.IsPaused := false
     }
 
+    /**
+     * Pauses or resumes the clock. Repeating the current state has no effect.
+     * @param {Boolean} Paused True to pause; false to resume.
+     */
     SetPaused(Paused) {
         Validate.RequireBoolean(Paused, "Paused")
         if (Paused = this.IsPaused)
@@ -38,8 +47,16 @@ class CountdownClock {
         this.IsPaused := Paused
     }
 
+    /**
+     * Active time since the clock started, excluding paused time.
+     * @type {Integer}
+     */
     ElapsedMilliseconds => (this.IsPaused ? this.PausedAt : A_TickCount) - this.StartTick - this.PausedMilliseconds
 
+    /**
+     * Remaining total duration, clamped to zero. Throws if no total was supplied.
+     * @type {TimeSpan}
+     */
     TotalRemaining {
         get {
             if (!this.HasTotalDuration)
@@ -48,6 +65,7 @@ class CountdownClock {
         }
     }
 }
+;@endregion Class CountdownClock
 
 ;@region Class Timers
 class Timers {

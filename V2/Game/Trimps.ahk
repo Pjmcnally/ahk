@@ -1,9 +1,12 @@
-; TODO: Document and clean up this file
+; TODO: Review and clean up this file
 ;@region Directives
 #Requires AutoHotkey v2.0
 ;@endregion Directives
 
 ;@region Functions
+/**
+ * Saves the active Trimps Save As dialog, if present.
+ */
 SaveTrimps() {
     trimpsSaveWindow := "Save As ahk_exe Trimps.exe"
     if WinExist(trimpsSaveWindow) {
@@ -14,6 +17,9 @@ SaveTrimps() {
     }
 }
 
+/**
+ * Toggles a timer that checks for a Trimps Save As dialog once per second.
+ */
 ToggleTrimpsSave() {
     static toggleActive := false
 
