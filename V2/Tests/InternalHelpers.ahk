@@ -60,6 +60,11 @@ CountdownCallback() {
     countdownCallbackRan := true
 }
 
+CaptureCountdown(Text) {
+    global countdownText
+    countdownText := Text
+}
+
 FailOnSecondCheck() {
     global checkCount
     checkCount += 1
@@ -222,6 +227,44 @@ try {
         failed := true
     }
     Assert(failed, "A countdown callback error must reach the waiting caller")
+
+    countdownText := ""
+    Timers.TooltipCountdown(
+        TimeSpan.FromMilliseconds(100), "Step [{}]", TimeSpan.FromMilliseconds(30),
+        true, , , , , , , , CaptureCountdown
+    )
+    Assert(RegExMatch(countdownText, "^Step \[0d 00:00:00\.\d{3}\]$"),
+        "A countdown without a shared clock must retain its default format: " countdownText)
+    clock := CountdownClock(TimeSpan.FromMilliseconds(1500))
+    countdownText := ""
+    Timers.TooltipCountdown(
+        TimeSpan.FromMilliseconds(150), "Step [{}], total [{}]", TimeSpan.FromMilliseconds(30),
+        true, , , , , , , , CaptureCountdown, clock
+    )
+    Assert(RegExMatch(countdownText, "^Step \[0d 00:00:00\.\d{3}\], total \[0d 00:00:01\.\d{3}\]$"),
+        "A shared total must be formatted alongside the step: " countdownText)
+    afterFirst := clock.TotalRemaining.TotalMilliseconds
+    Sleep(150)
+    beforePause := clock.TotalRemaining.TotalMilliseconds
+    clock.SetPaused(true)
+    pausedRemaining := clock.TotalRemaining.TotalMilliseconds
+    Sleep(150)
+    Assert(clock.TotalRemaining.TotalMilliseconds = pausedRemaining && beforePause < afterFirst - 100,
+        "The shared total must count gaps but freeze between steps when paused")
+    clock.SetPaused(false)
+    Timers.TooltipCountdown(
+        TimeSpan.FromMilliseconds(150), "Step [{}], total [{}]", TimeSpan.FromMilliseconds(30),
+        true, , , , , , , , CaptureCountdown, clock
+    )
+    Assert(clock.TotalRemaining.TotalMilliseconds < pausedRemaining - 100,
+        "The next countdown must continue the same total")
+    expiredClock := CountdownClock(TimeSpan.Zero)
+    Timers.TooltipCountdown(
+        TimeSpan.FromMilliseconds(30), "Step [{}], total [{}]", TimeSpan.FromMilliseconds(30),
+        true, , , , , , , , CaptureCountdown, expiredClock
+    )
+    Assert(InStr(countdownText, "total [0d 00:00:00.000]"),
+        "The total must clamp to zero without stopping a step")
 
     Image.DefineProp("Find", { Call: FakeFind })
     Mouse.DefineProp("ClickWait", { Call: FakeClickWait })

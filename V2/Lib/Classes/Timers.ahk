@@ -8,6 +8,47 @@
 #Include "Validate.ahk"
 ;@endregion Includes
 
+/**
+ * Tracks active elapsed time and, optionally, the remaining time in a total duration.
+ * Reuse one clock across countdowns to include time between steps.
+ */
+class CountdownClock {
+    __New(TotalDuration := "") {
+        this.HasTotalDuration := TotalDuration != ""
+        if (this.HasTotalDuration) {
+            Validate.RequireTimeSpan(TotalDuration, "TotalDuration")
+            Validate.RequireNumberNonNegative(TotalDuration.TotalMilliseconds, "TotalDuration")
+            this.TotalMilliseconds := TotalDuration.TotalMilliseconds
+        }
+        this.StartTick := A_TickCount
+        this.PausedMilliseconds := 0
+        this.PausedAt := 0
+        this.IsPaused := false
+    }
+
+    SetPaused(Paused) {
+        Validate.RequireBoolean(Paused, "Paused")
+        if (Paused = this.IsPaused)
+            return
+        now := A_TickCount
+        if (Paused)
+            this.PausedAt := now
+        else
+            this.PausedMilliseconds += now - this.PausedAt
+        this.IsPaused := Paused
+    }
+
+    ElapsedMilliseconds => (this.IsPaused ? this.PausedAt : A_TickCount) - this.StartTick - this.PausedMilliseconds
+
+    TotalRemaining {
+        get {
+            if (!this.HasTotalDuration)
+                throw Error("Countdown clock has no total duration.")
+            return TimeSpan.FromMilliseconds(Max(0, this.TotalMilliseconds - this.ElapsedMilliseconds))
+        }
+    }
+}
+
 ;@region Class Timers
 class Timers {
     ;@region TimerState
@@ -38,7 +79,7 @@ class Timers {
     /**
      * Displays a countdown timer inside a ToolTip.
      * @param {TimeSpan} Duration Total countdown duration as a {@link TimeSpan}.
-     * @param {String|Callable} [Message="Time remaining: {}"] Tooltip template string or a callable returning the template string containing {} for the remaining time.
+     * @param {String|Callable} [Message="Time remaining: {}"] Tooltip template or callable returning one. The first {} is the step time; when Clock has a total, the second is the total time.
      * @param {TimeSpan} [UpdateFrequency=TimeSpan.FromMilliseconds(100)] Time between updates as a {@link TimeSpan}. Must be at least 25ms.
      * @param {Boolean} [Wait=false] Whether to wait until the countdown and callback finish.
      * @param {Callable} [Callback=(*) => ""] Callable invoked when the countdown completes or is cancelled.
@@ -47,10 +88,16 @@ class Timers {
      * @param {Integer} [WhichToolTip=1] Tooltip slot from 1 to 20; use distinct slots for simultaneous tooltips.
      * @param {Callable} [CancelCheck=(*) => false] Callable that returns true if the countdown should be cancelled.
      * @param {Callable} [PauseCheck=(*) => false] Callable that returns true if the countdown should be paused.
+     * @param {String} [TimeFormat=""] Optional TimeSpan format for the displayed remaining time; "" uses the default.
+     * @param {Callable} [OnUpdate=(*) => ""] Callable receiving the displayed tooltip text after each update.
+     * @param {CountdownClock|String} [Clock=""] Optional shared clock with a total duration. Set its pause state between countdowns and reuse it across steps.
+     * The clock follows PauseCheck during each countdown; update it at pause/resume transitions for precise timing.
      * If `Wait` is true and the countdown is cancelled, throws an Error with message "CountdownCancelled".
      * If an update or callback fails, the countdown stops. With `Wait` true, the error is thrown to the caller.
      * @example
      * Timers.TooltipCountdown(TimeSpan.FromSeconds(3)) ; Shows a tooltip countdown for 3 seconds, then clears it.
+     * clock := CountdownClock(TimeSpan.FromMinutes(10))
+     * Timers.TooltipCountdown(TimeSpan.FromMinutes(1), "Step: {}, total: {}", , true, , , , , , , , , clock)
      */
     static TooltipCountdown(
         Duration,
@@ -62,7 +109,10 @@ class Timers {
         ToolTip_y := 0,
         WhichToolTip := 1,
         CancelCheck := (*) => false,
-        PauseCheck := (*) => false
+        PauseCheck := (*) => false,
+        TimeFormat := "",
+        OnUpdate := (*) => "",
+        Clock := ""
     ) {
         Validate.RequireTimeSpan(Duration, "Duration")
         Validate.RequireTypeOrCallable(Message, String, "Message")
@@ -76,19 +126,20 @@ class Timers {
         Validate.RequireNumberRange(WhichToolTip, 1, 20, "WhichToolTip")
         Validate.RequireCallable(CancelCheck, "CancelCheck")
         Validate.RequireCallable(PauseCheck, "PauseCheck")
+        Validate.RequireString(TimeFormat, "TimeFormat")
+        Validate.RequireCallable(OnUpdate, "OnUpdate")
+        if (Clock = "")
+            Clock := CountdownClock()
+        else
+            Validate.RequireType(Clock, CountdownClock, "Clock")
 
-        endTime := A_TickCount + Duration.TotalMilliseconds
-        lastTick := A_TickCount
+        endTime := Clock.ElapsedMilliseconds + Duration.TotalMilliseconds
         finished := false
         wasCancelled := false
         failure := ""
 
         UpdateTooltip() {
             try {
-                now := A_TickCount
-                elapsedSinceLastTick := now - lastTick
-                lastTick := now
-
                 ; Check for cancellation first
                 if (CancelCheck()) {
                     wasCancelled := true
@@ -99,20 +150,23 @@ class Timers {
                     return
                 }
 
-                ; If paused, push endTime forward by the elapsed time so the countdown freezes
-                if (PauseCheck()) {
-                    endTime += elapsedSinceLastTick
+                Clock.SetPaused(PauseCheck())
+                if (Clock.IsPaused)
                     return
-                }
 
-                remainingMs := endTime - now
+                remainingMs := endTime - Clock.ElapsedMilliseconds
 
                 if (remainingMs > 0) {
                     remainingSpan := TimeSpan.FromMilliseconds(remainingMs)
                     ; Evaluate dynamically if Message is a function, otherwise use the string
                     currentTemplate := HasMethod(Message, "Call") ? Message() : Message
                     Validate.RequireString(currentTemplate, "Message()")
-                    ToolTip(Format(currentTemplate, remainingSpan.ToString()), ToolTip_x, ToolTip_y, WhichToolTip)
+                    if (Clock.HasTotalDuration)
+                        tooltipText := Format(currentTemplate, remainingSpan.ToString(TimeFormat), Clock.TotalRemaining.ToString(TimeFormat))
+                    else
+                        tooltipText := Format(currentTemplate, remainingSpan.ToString(TimeFormat))
+                    ToolTip(tooltipText, ToolTip_x, ToolTip_y, WhichToolTip)
+                    OnUpdate(tooltipText)
                 } else {
                     ToolTip(, , , WhichToolTip)
                     SetTimer(UpdateTooltip, 0)

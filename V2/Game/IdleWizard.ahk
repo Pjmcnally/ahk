@@ -84,9 +84,14 @@ class IdleWizard {
     static WindowTitle := "ahk_exe IdleWizard.exe"
     static IsRunning := false
     static IsCancelled := false
-    static IsPaused := false
+    static IsPaused => this.PlanClock != "" && this.PlanClock.IsPaused
     static ClearPopups := false
     static DurationMult := 1
+    static TooltipTimeFormat := "d'd' hh:mm:ss"
+    static PlanClock := ""
+    static PlanTooltip := ""
+    static LastTooltip := ""
+    static IsCountdownActive := false
 
     ;@region GameData
     /**
@@ -193,14 +198,14 @@ class IdleWizard {
      * @example IdleWizard.TogglePause()
      */
     static TogglePause() {
-        if (!this.IsRunning)
+        if (!this.IsRunning || this.PlanClock = "")
             return
 
-        this.IsPaused := !this.IsPaused
+        this.PlanClock.SetPaused(!this.IsPaused)
         if (this.IsPaused) {
-            ToolTip("IdleWizard: PAUSED (Press Ctrl+Alt+p to resume)", 0, 0, 1)
+            ToolTip("IdleWizard: PAUSED (Press Ctrl+Alt+p to resume)`n" this.LastTooltip, 0, 0, 1)
         } else {
-            ToolTip(, , , 1) ; Next countdown tick will immediately restore the countdown text
+            ToolTip(this.LastTooltip, 0, 0, 1)
         }
     }
 
@@ -221,7 +226,6 @@ class IdleWizard {
         if (!this.IsRunning)
             return
         this.IsCancelled := true
-        this.IsPaused := false
     }
 
     /**
@@ -267,6 +271,29 @@ class IdleWizard {
     }
 
     /**
+     * Adds the estimated time remaining in the current plan cycle to a tooltip.
+     * The estimate excludes paused time and is reset for each repeat.
+     */
+    static GetPlanTooltip(Message) {
+        if (!this.IsRunning)
+            return Message
+
+        return Message " , Plan time remaining: [" this.PlanClock.TotalRemaining.ToString(this.TooltipTimeFormat) "]"
+    }
+
+    static UpdatePlanTooltip() {
+        if (this.IsRunning && !this.IsPaused && !this.IsCountdownActive) {
+            this.LastTooltip := this.GetPlanTooltip(this.PlanTooltip)
+            ToolTip(this.LastTooltip, 0, 0, 1)
+        }
+    }
+
+    static WaitWhilePaused() {
+        while (this.IsPaused && !this.IsCancelled)
+            Sleep(50)
+    }
+
+    /**
      * Runs AutoBuyAndUpgrade on a timer for the specified duration while showing a tooltip countdown.
      * @param {TimeSpan} Duration How long to run the countdown as a {@link TimeSpan}.
      * @param {String} Message Tooltip message template containing {} for the remaining time.
@@ -285,22 +312,31 @@ class IdleWizard {
         autoBuyFunc()
 
         ; Dynamic message supplier evaluated on every tooltip tick
-        getMessage := () => Format("{} , ClearPopups = [{}], DurationMult = [{}]",
-            Message, String.FromBool(this.ClearPopups), this.DurationMult
+        getMessage := () => (
+            Message (this.IsRunning ? " , Plan time remaining: [{}]" : "")
+            " , ClearPopups = [" String.FromBool(this.ClearPopups) "]"
         )
 
-        Timers.TooltipCountdown(
-            Duration,
-            getMessage,
-            ,
-            true,
-            autoBuyFunc,
-            ,
-            ,
-            ,
-            () => this.IsCancelled,
-            () => this.IsPaused
-        )
+        this.IsCountdownActive := true
+        try {
+            Timers.TooltipCountdown(
+                Duration,
+                getMessage,
+                ,
+                true,
+                autoBuyFunc,
+                ,
+                ,
+                ,
+                () => this.IsCancelled,
+                () => this.IsPaused,
+                this.TooltipTimeFormat,
+                (text) => this.LastTooltip := text,
+                this.IsRunning ? this.PlanClock : ""
+            )
+        } finally {
+            this.IsCountdownActive := false
+        }
     }
     ;@endregion HelperFunctions
 
@@ -394,7 +430,7 @@ class IdleWizard {
         Validate.RequireTimeSpan(SelectDelay, "SelectDelay")
         Validate.RequireTimeSpan(ClickDelay, "ClickDelay")
 
-        this.RunWithAutoBuy(SelectDelay, "Phase = [Select Actor], Time remaining: [{}]")
+        this.RunWithAutoBuy(SelectDelay, "Phase = [Select Actor], Step time remaining: [{}]")
 
         for _, coords in Sequence {
             ; TODO: Add a Validate.ObjectHasProperties method to check for required properties
@@ -519,7 +555,7 @@ class IdleWizard {
             parts.Push(MessagePrefix)
         }
         parts.Push(Format("Set=[{}]", Key))
-        parts.Push("Time remaining: [{}]")
+        parts.Push("Step time remaining: [{}]")
         message := parts.Join(", ")
 
         this.SelectSet(Key)
@@ -562,18 +598,23 @@ class IdleWizard {
 
         this.IsRunning := true
         this.IsCancelled := false
-        this.IsPaused := false
         this.DurationMult := DurationMult
         this.ClearPopups := ClearPopups
+        this.LastTooltip := ""
 
-        ; TODO: Fix this and incorporate it into the main tooltip that already exists.
-        est := this.EstimatePlanDuration(Class, PlanName, DurationMult)
-        ToolTip(Format("Starting {} ({}) - Est. Cycle Time: {}", PlanName, Class, est.ToString()), 0, 30, 2)
-        SetTimer(() => ToolTip(, , , 2), -4000)
-
+        updatePlanTooltip := ObjBindMethod(this, "UpdatePlanTooltip")
         try {
+            est := this.EstimatePlanDuration(Class, PlanName, DurationMult)
+            this.PlanTooltip := Format("Plan = [{}], Class = [{}]", PlanName, Class)
             loop {
+                this.WaitWhilePaused()
+                if (this.IsCancelled)
+                    break
+                this.PlanClock := CountdownClock(est)
+                SetTimer(updatePlanTooltip, 100)
+                this.UpdatePlanTooltip()
                 for _, phaseName in this.GameData.%Class%.Plans.%PlanName% {
+                    this.WaitWhilePaused()
                     if (this.IsCancelled)
                         break 2
 
@@ -581,6 +622,7 @@ class IdleWizard {
 
                     if (phase is Array) {
                         for _, step in phase {
+                            this.WaitWhilePaused()
                             if (this.IsCancelled)
                                 break 3
                             step.Execute(this.DurationMult)
@@ -596,9 +638,12 @@ class IdleWizard {
             if (err.Message != "CountdownCancelled")
                 throw err ; Re-throw real errors so real bugs are not silently swallowed
         } finally {
+            SetTimer(updatePlanTooltip, 0)
             this.IsRunning := false
             this.IsCancelled := false
-            this.IsPaused := false
+            this.IsCountdownActive := false
+            this.PlanClock := ""
+            this.LastTooltip := ""
             Timers.StopAll()
             ToolTip("IdleWizard: Plan stopped.")
             SetTimer(() => ToolTip(), -2000)
