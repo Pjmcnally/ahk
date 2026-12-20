@@ -251,7 +251,9 @@ class TimeSpan {
             return false
         }
     }
+    ;@endregion UtilityMethods
 
+    ;@region ComparisonMethods
     /**
      * Compares the current TimeSpan with another TimeSpan.
      * @param {TimeSpan} Other Duration to compare as a {@link TimeSpan}.
@@ -270,7 +272,58 @@ class TimeSpan {
             return 1
         return 0
     }
-    ;@endregion UtilityMethods
+
+    /**
+     * Compares the current TimeSpan with another TimeSpan for equality.
+     * @param {TimeSpan} Other Duration to compare as a {@link TimeSpan}.
+     * @returns {Boolean} True if this equals Other; otherwise, false.
+     */
+    IsEqual(Other) {
+        Validate.RequireTimeSpan(Other, "Other")
+        return this.TotalMilliseconds = Other.TotalMilliseconds
+    }
+
+    /**
+     * Compares the current TimeSpan with another TimeSpan to determine if it is less than the other.
+     * @param {TimeSpan} Other Duration to compare as a {@link TimeSpan}.
+     * @returns {Boolean} True if this is less than Other; otherwise, false.
+     */
+    IsLessThan(Other) {
+        Validate.RequireTimeSpan(Other, "Other")
+        return this.TotalMilliseconds < Other.TotalMilliseconds
+    }
+
+    /**
+     * Compares the current TimeSpan with another TimeSpan to determine if it is greater than the other.
+     * @param {TimeSpan} Other Duration to compare as a {@link TimeSpan}.
+     * @returns {Boolean} True if this is greater than Other; otherwise, false.
+     */
+    IsGreaterThan(Other) {
+        Validate.RequireTimeSpan(Other, "Other")
+        return this.TotalMilliseconds > Other.TotalMilliseconds
+    }
+
+    /**
+     * Compares the current TimeSpan with another TimeSpan to determine if it is less than or equal to the other.
+     * @param {TimeSpan} Other Duration to compare as a {@link TimeSpan}.
+     * @returns {Boolean} True if this is less than or equal to Other; otherwise, false.
+     */
+    IsLessThanOrEqual(Other) {
+        Validate.RequireTimeSpan(Other, "Other")
+        return this.TotalMilliseconds <= Other.TotalMilliseconds
+    }
+
+    /**
+     * Compares the current TimeSpan with another TimeSpan to determine if it is greater than or equal to the other.
+     * @param {TimeSpan} Other Duration to compare as a {@link TimeSpan}.
+     * @returns {Boolean} True if this is greater than or equal to Other; otherwise, false.
+     */
+    IsGreaterThanOrEqual(Other) {
+        Validate.RequireTimeSpan(Other, "Other")
+        return this.TotalMilliseconds >= Other.TotalMilliseconds
+    }
+    ;@endregion ComparisonMethods
+
 
     ;@region ArithmeticMethods
     /**
