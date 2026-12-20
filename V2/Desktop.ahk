@@ -47,6 +47,7 @@ CoordMode("ToolTip", "Screen")      ; Set coordinate mode for tooltips to screen
 
 ; Import Game specific Module(s)
 #Include "%A_LineFile%\..\Game\Diablo3.ahk"
+#Include "%A_LineFile%\..\Game\Hades2.ahk"
 #Include "%A_LineFile%\..\Game\IdleWizard.ahk"
 #Include "%A_LineFile%\..\Game\RevolutionIdle.ahk"
 #Include "%A_LineFile%\..\Game\Trimps.ahk"
