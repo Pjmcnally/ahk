@@ -39,7 +39,7 @@ CoordMode("ToolTip", "Screen")      ; Set coordinate mode for tooltips to screen
 
 ; Include Core Module(s) (core.ahk must be first for the Auto-Execute to work)
 #Include "%A_LineFile%\..\Hotkeys\Universal.ahk"
-#Include "%A_LineFile%\..\Application\Pandora\Pandora.ahk"
+#Include "%A_LineFile%\..\Application\Pandora.ahk"
 ; #Include "%A_LineFile%\..\core\clipboard.ahk"
 ; #Include "%A_LineFile%\..\core\files.ahk"
 ; #Include "%A_LineFile%\..\core\strings.ahk"
@@ -52,6 +52,7 @@ CoordMode("ToolTip", "Screen")      ; Set coordinate mode for tooltips to screen
 #Include "%A_LineFile%\..\Game\Trimps.ahk"
 
 ; Import Application specific Module(s)
+#Include "%A_LineFile%\..\Application\VLC.ahk"
 
 ; Debug Section
 ; ==============================================================================
