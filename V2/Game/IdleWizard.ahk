@@ -1,4 +1,4 @@
-;@region Directives
+﻿;@region Directives
 #Requires AutoHotkey v2.0
 ;@endregion Directives
 
@@ -14,12 +14,72 @@
 #Include "String.ahk"
 ;@endregion Includes
 
-; TODO: Add process to calculate full runtime to show in tooltip
 ; TODO: Move hotkeys near the GameData section of the file
-; TODO: Remove literal function calls from Phases to allow for more flexible configuration
 
+;@region Scaling & Steps
+class Scale {
+    ; Takes (BaseMs, Mult) and returns ScaledMs
+    static None := (ms, mult) => ms
+    static Mult := (ms, mult) => ms * mult
+    static Root := (ms, mult) => ms * Sqrt(mult)
+    static Log := (ms, mult) => ms * (1 + Log(mult))
+    static Exp := (ms, mult) => ms * (mult ** 2)
+}
 
-;@region Classes
+class AutomationStep {
+    /**
+     * Wraps an action with duration scaling and optional upper bounds.
+     * @param {Function} Action Callable taking (Duration: TimeSpan) as its parameter.
+     * @param {TimeSpan} BaseDuration Base duration before scaling.
+     * @param {Function} [ScalingFunc=Scale.None] Scaling formula taking (ms, mult).
+     * @param {TimeSpan|String} [DurationMax=""] Optional hard upper limit as a TimeSpan.
+     * @param {String} [Name=""] Optional label for debugging/estimation.
+     */
+    __New(Action, BaseDuration, ScalingFunc := Scale.None, DurationMax := "", Name := "") {
+        Validate.RequireCallable(Action, "Action")
+        Validate.RequireTimeSpan(BaseDuration, "BaseDuration")
+        Validate.RequireNumberGreaterOrEqual(BaseDuration.TotalMilliseconds, 0, "BaseDuration")
+        Validate.RequireCallable(ScalingFunc, "ScalingFunc")
+        if (DurationMax != "") {
+            Validate.RequireTimeSpan(DurationMax, "DurationMax")
+            Validate.RequireNumberGreaterOrEqual(DurationMax.TotalMilliseconds, BaseDuration.TotalMilliseconds, "DurationMax")
+        }
+
+        this.Action := Action
+        this.BaseDuration := BaseDuration
+        this.ScalingFunc := ScalingFunc
+        this.DurationMax := DurationMax
+        this.Name := Name
+    }
+
+    /**
+     * Calculates the final TimeSpan using the provided DurationMult.
+     * @param {Number} DurationMult Multiplier (must be >= 1).
+     * @returns {TimeSpan}
+     */
+    GetScaledDuration(DurationMult) {
+        Validate.RequireNumberGreaterOrEqual(DurationMult, 1, "DurationMult")
+
+        scaledMs := (this.ScalingFunc)(this.BaseDuration.TotalMilliseconds, DurationMult)
+
+        if (this.DurationMax != "")
+            scaledMs := Min(scaledMs, this.DurationMax.TotalMilliseconds)
+
+        return TimeSpan.FromMilliseconds(Round(scaledMs))
+    }
+
+    /**
+     * Executes the action with its scaled duration.
+     * @param {Number} DurationMult Multiplier (must be >= 1).
+     */
+    Execute(DurationMult) {
+        finalDuration := this.GetScaledDuration(DurationMult)
+        (this.Action)(finalDuration)
+    }
+}
+;@endregion Scaling & Steps
+
+;@region Class IdleWizard
 class IdleWizard {
     static WindowTitle := "ahk_exe IdleWizard.exe"
     static IsRunning := false
@@ -28,50 +88,45 @@ class IdleWizard {
     static ClearPopups := false
     static DurationMult := 1
 
-
     ;@region GameData
     /**
-     * Game data organized by class. Phases map names to action functions;
+     * Game data organized by class.
+     * Phases map names to an AutomationStep or an Array of AutomationSteps.
      * Plans map names to ordered arrays of phase names.
      */
     static GameData := {
         Archon: {
             Phases: {
-                Exile: () => this.Exile(),
-                SelectCharacter: () => this.SelectCharacter(1400, 215, TimeSpan.FromSeconds(10)),
-                SelectPsychicCacophony: () => this.SelectPet(1850, 400, TimeSpan.FromSeconds(1)),
-                GatherVoidMana: () => this.GatherVoidMana(TimeSpan.FromSeconds(2)),
-                ActivateWeapon: () => this.ActivateWeapon(),
-                QuickRotation: () => this.CycleSets(
-                    this.BuildQuickRotation(8, TimeSpan.FromSeconds(10), (_) => 1, "Phase = [Quick cycle]")
-                ),
-                BuildUp: () => this.CycleSets([
-                    IdleWizard.UseSetInfo("1", TimeSpan.FromMinutes(1), Sqrt, 'Phase = [Startup]'),
-                    IdleWizard.UseSetInfo("2", TimeSpan.FromMinutes(1), Sqrt, 'Phase = [Counterspell]'),
-                    IdleWizard.UseSetInfo("3", TimeSpan.FromMinutes(2), (mult) => mult, 'Phase = [BuildUp w/SoulStealer]'),
-                    IdleWizard.UseSetInfo("4", TimeSpan.FromMinutes(8), (mult) => mult, 'Phase = [BuildUp w/Debilitate]')
-                ]),
-                PreBurst: () => this.CycleSets([
-                    IdleWizard.UseSetInfo("6", TimeSpan.FromSeconds(10), (_) => 1, 'Phase = [PreBurst - Charge Weapon]'),
-                    IdleWizard.UseSetInfo("7", TimeSpan.FromSeconds(10), (_) => 1, 'Phase = [PreBurst - Void Mana]'),
-                    IdleWizard.UseSetInfo("8", TimeSpan.FromSeconds(10), (_) => 1, 'Phase = [PreBurst - Burst]')
-                ]),
-                PetXp: () => this.CycleSets([
-                    IdleWizard.UseSetInfo("5", TimeSpan.FromMinutes(4), (mult) => mult, 'Phase = [PetXp]')
-                ]),
-                Burst: () => this.CycleSets([
-                    IdleWizard.UseSetInfo("6", TimeSpan.FromSeconds(10), (_) => 1, 'Phase = [Burst - Charge Weapon]'),
-                    IdleWizard.UseSetInfo("7", TimeSpan.FromSeconds(30), (_) => 1, 'Phase = [Burst - Void Mana]'),
-                    IdleWizard.UseSetInfo("8", TimeSpan.FromSeconds(30), (_) => 1, 'Phase = [Burst - Burst]')
-                ]),
-                FixMana: () => this.CycleSets([
-                    IdleWizard.UseSetInfo("3", TimeSpan.FromSeconds(10), (_) => 1, 'Phase = [Quick fix mana]'),
-                ]),
-                BuildUpNoSS: () => this.CycleSets([
-                    IdleWizard.UseSetInfo("1", TimeSpan.FromSeconds(30), (_) => 1, 'Phase = [Startup]'),
-                    IdleWizard.UseSetInfo("2", TimeSpan.FromSeconds(30), (_) => 1, 'Phase = [Counterspell]'),
-                    IdleWizard.UseSetInfo("4", TimeSpan.FromMinutes(5), (mult) => mult, 'Phase = [BuildUp w/Debilitate]')
-                ])
+                Exile: AutomationStep((dur) => this.Exile(dur), TimeSpan.FromMilliseconds(250), Scale.None, , "Exile"),
+                SelectCharacter: AutomationStep((dur) => this.SelectCharacter(1400, 215, dur), TimeSpan.FromSeconds(10), Scale.None, , "Select Character"),
+                SelectPsychicCacophony: AutomationStep((dur) => this.SelectPet(1850, 400, dur), TimeSpan.FromSeconds(1), Scale.None, , "Select Pet"),
+                GatherVoidMana: AutomationStep((dur) => this.GatherVoidMana(dur), TimeSpan.FromSeconds(2), Scale.Log, TimeSpan.FromSeconds(30), "Gather Void Mana"),
+                ActivateWeapon: AutomationStep((dur) => this.ActivateWeapon(dur), TimeSpan.FromMilliseconds(100), Scale.None, , "Activate Weapon"),
+                ;@format array_style: collapse
+                QuickRotation: this.BuildQuickRotation([1, 2, 3, 4, 5, 6, 7, 8], TimeSpan.FromSeconds(5), Scale.None, "Phase = [Quick cycle]"),
+                ;@format array_style: expand
+                BuildUp: [
+                    AutomationStep((dur) => this.UseSet("1", dur, "Phase = [Startup]"), TimeSpan.FromMinutes(1), Scale.Log),
+                    AutomationStep((dur) => this.UseSet("2", dur, "Phase = [Counterspell]"), TimeSpan.FromMinutes(1), Scale.Log),
+                    AutomationStep((dur) => this.UseSet("3", dur, "Phase = [BuildUp w/SoulStealer]"), TimeSpan.FromMinutes(2), Scale.Mult),
+                    AutomationStep((dur) => this.UseSet("4", dur, "Phase = [BuildUp w/Debilitate]"), TimeSpan.FromMinutes(8), Scale.Mult)
+                ],
+                PreBurst: [
+                    AutomationStep((dur) => this.UseSet("6", dur, "Phase = [PreBurst - Charge Weapon]"), TimeSpan.FromSeconds(10), Scale.None),
+                    AutomationStep((dur) => this.UseSet("7", dur, "Phase = [PreBurst - Void Mana]"), TimeSpan.FromSeconds(10), Scale.None),
+                    AutomationStep((dur) => this.UseSet("8", dur, "Phase = [PreBurst - Burst]"), TimeSpan.FromSeconds(10), Scale.None)
+                ],
+                PetXp: [
+                    AutomationStep((dur) => this.UseSet("5", dur, "Phase = [PetXp]"), TimeSpan.FromMinutes(4), Scale.Log)
+                ],
+                Burst: [
+                    AutomationStep((dur) => this.UseSet("6", dur, "Phase = [Burst - Charge Weapon]"), TimeSpan.FromSeconds(10), Scale.None),
+                    AutomationStep((dur) => this.UseSet("7", dur, "Phase = [Burst - Void Mana]"), TimeSpan.FromSeconds(30), Scale.None),
+                    AutomationStep((dur) => this.UseSet("8", dur, "Phase = [Burst - Burst]"), TimeSpan.FromSeconds(30), Scale.None)
+                ],
+                FixMana: [
+                    AutomationStep((dur) => this.UseSet("3", dur, "Phase = [Quick fix mana]"), TimeSpan.FromSeconds(10), Scale.None)
+                ]
             },
             Plans: {
                 FullWithSs: [
@@ -94,6 +149,24 @@ class IdleWizard {
                     "PetXp",
                     "Burst"
                 ],
+                FullFracturedSs: [
+                    "Exile",
+                    "QuickRotation",
+                    "BuildUp",
+                    "PreBurst",
+                    "PetXp",
+                    "Burst"
+                ],
+                FullFracturedPc: [
+                    "Exile",
+                    "QuickRotation",
+                    "SelectPsychicCacophony",
+                    "FixMana",
+                    "BuildUp",
+                    "PreBurst",
+                    "PetXp",
+                    "Burst"
+                ],
                 FullNoExile: [
                     "QuickRotation",
                     "BuildUp",
@@ -108,58 +181,11 @@ class IdleWizard {
                 ],
                 Burst: [
                     "Burst"
-                ],
-                FullCommando: [
-                    "Exile",
-                    "SelectCharacter",
-                    "QuickRotation",
-                    "BuildUpNoSS",
-                    "PreBurst",
-                    "Burst"
                 ]
             }
         }
     }
     ;@endregion GameData
-
-    ;@region InternalClasses
-    /**
-     * Describes a set to use and its duration.
-     * @property {String} Set The set key.
-     * @property {TimeSpan} Duration The base duration for using the set as a {@link TimeSpan}.
-     * @property {Function} ScalingFunc Function applied to DurationMult.
-     * @property {String} MessagePrefix The stored message prefix.
-     * @example
-     * new IdleWizard.UseSetInfo("1", TimeSpan.FromSeconds(10), (_) => 1, 'Phase = [10s with no scaling]')
-     * new IdleWizard.UseSetInfo("2", TimeSpan.FromMinutes(10), Log, 'Phase = [10m with logarithmic scaling]')
-     * new IdleWizard.UseSetInfo("3", TimeSpan.FromHours(1), Sqrt, 'Phase = [1h with square root scaling]')
-     * new IdleWizard.UseSetInfo("8", TimeSpan.FromMinutes(20), (mult) => mult, 'Phase = [20m with linear scaling]')
-     */
-    class UseSetInfo {
-        /**
-         * Creates a set description.
-         * @param {String} Set The set key.
-         * @param {TimeSpan} Duration The duration to use the set, with a TotalMilliseconds property.
-         * @param {Function} ScalingFunc Scaling function to store:
-         *  - Use `(_) => 1` for no scaling
-         *  - Use `Log` for logarithmic scaling
-         *  - Use `Sqrt` for square root scaling
-         *  - Use `(mult) => mult` for linear scaling
-         * @param {String} [MessagePrefix=""] Message prefix to store.
-         */
-        __New(Set, Duration, ScalingFunc, MessagePrefix := "") {
-            Validate.RequireString(Set, "Set")
-            Validate.RequireTimeSpan(Duration, "Duration")
-            Validate.RequireCallable(ScalingFunc, "ScalingFunc")
-            Validate.RequireString(MessagePrefix, "MessagePrefix")
-
-            this.Set := Set
-            this.Duration := Duration
-            this.ScalingFunc := ScalingFunc
-            this.MessagePrefix := MessagePrefix
-        }
-    }
-    ;@endregion InternalClasses
 
     ;@region HelperFunctions
     /**
@@ -188,19 +214,6 @@ class IdleWizard {
     }
 
     /**
-     * Updates the duration multiplier for the plan.
-     * The update will only go into effect for subsequent timing calculations and does not retroactively adjust already running timers.
-     * @param {Number} DurationMult The new duration multiplier. Must be positive.
-     * @example IdleWizard.UpdateDurationMult(2)
-     */
-    static UpdateDurationMult(DurationMult) {
-        ; TODO: This only takes effect for subsequent timing calculations. Update it so that existing timers are also adjusted accordingly. - I have no idea how to actually do this.
-        Validate.RequireNumberPositive(DurationMult, "DurationMult")
-
-        this.DurationMult := DurationMult
-    }
-
-    /**
      * Signals the running plan to abort immediately.
      * @example IdleWizard.StopPlan()
      */
@@ -211,28 +224,46 @@ class IdleWizard {
         this.IsPaused := false
     }
 
-
     /**
-     * Helper to build a sequential list of UseSetInfo objects for sets 1..Count.
-     * @param {Integer} Count Number of sets to include (1-based).
+     * Helper to build a sequential list of AutomationStep objects for sets 1..Count.
+     * @param {Integer[]} Array of Numbers representing the sets to include.
      * @param {TimeSpan} Duration Duration for each set as a {@link TimeSpan}.
      * @param {Function} ScalingFunc Scaling function. Modifies scaling of duration multiplier.
      * @param {String} [MessagePrefix=""] Optional message prefix.
-     * @returns {IdleWizard.UseSetInfo[]}
-     * @example IdleWizard.BuildQuickRotation(3, TimeSpan.FromSeconds(10), (_) => 1, 'Phase = [Quick Rotation]')
+     * @returns {AutomationStep[]}
+     * @example IdleWizard.BuildQuickRotation(3, TimeSpan.FromSeconds(10), Scale.None, 'Phase = [Quick Rotation]')
      */
-    static BuildQuickRotation(Count, Duration, ScalingFunc, MessagePrefix := "") {
-        Validate.RequireInteger(Count, "Count")
-        Validate.RequireNumberNonNegative(Count, "Count")
+    static BuildQuickRotation(Sets, Duration, ScalingFunc := Scale.None, MessagePrefix := "") {
+        Validate.RequireType(Sets, Array, "Sets")
         Validate.RequireTimeSpan(Duration, "Duration")
         Validate.RequireCallable(ScalingFunc, "ScalingFunc")
         Validate.RequireString(MessagePrefix, "MessagePrefix")
 
-        sets := []
-        Loop Count {
-            sets.Push(IdleWizard.UseSetInfo(String(A_Index), Duration, ScalingFunc, MessagePrefix))
+        steps := []
+        for _, value in Sets {
+            value := String(value)
+            action := ((k, prefix, dur) => this.UseSet(k, dur, prefix)).Bind(value, MessagePrefix)
+            steps.Push(AutomationStep(action, Duration, ScalingFunc, , "QuickRotation Set " value))
         }
-        return sets
+        return steps
+    }
+
+    /**
+     * Calculates the total estimated runtime for a plan given a DurationMult.
+     * @returns {TimeSpan}
+     */
+    static EstimatePlanDuration(Class, PlanName, DurationMult) {
+        totalMs := 0
+        for _, phaseName in this.GameData.%Class%.Plans.%PlanName% {
+            phase := this.GameData.%Class%.Phases.%phaseName%
+            if (phase is Array) {
+                for _, step in phase
+                    totalMs += step.GetScaledDuration(DurationMult).TotalMilliseconds
+            } else if (phase is AutomationStep) {
+                totalMs += phase.GetScaledDuration(DurationMult).TotalMilliseconds
+            }
+        }
+        return TimeSpan.FromMilliseconds(totalMs)
     }
 
     /**
@@ -306,30 +337,31 @@ class IdleWizard {
      * @param {TimeSpan} duration The duration to gather void mana as a {@link TimeSpan}.
      * @param {TimeSpan} [Delay=TimeSpan.FromMilliseconds(100)] The delay between clicks as a {@link TimeSpan}.
      */
-    static GatherVoidMana(duration, Delay := TimeSpan.FromMilliseconds(100)) {
-        Validate.RequireTimeSpan(duration, "duration")
-        Validate.RequireNumberGreaterOrEqual(duration.TotalMilliseconds, 25, duration)
+    static GatherVoidMana(Duration, Delay := TimeSpan.FromMilliseconds(100)) {
+        Validate.RequireTimeSpan(Duration, "Duration")
+        Validate.RequireNumberGreaterOrEqual(Duration.TotalMilliseconds, 25, "Duration")
         Validate.RequireTimeSpan(Delay, "Delay")
-        Validate.RequireNumberGreaterOrEqual(Delay.TotalMilliseconds, 25, Delay)
+        Validate.RequireNumberGreaterOrEqual(Delay.TotalMilliseconds, 25, "Delay")
 
-        Timers.TooltipCountdown(duration, "Phase = [Gather Void Mana], Time remaining: [{}]")
+        Timers.TooltipCountdown(Duration, "Phase = [Gather Void Mana], Time remaining: [{}]")
 
         startTime := A_TickCount
         ; Click on void entities to gather void mana
         Loop {
+            if (this.IsCancelled)
+                break
             Mouse.ClickWait(855, 605, 2, Delay) ; Double click the first one to clear trial popup.
             Mouse.ClickWait(1080, 460, 1, Delay)
             Mouse.ClickWait(1400, 460, 1, Delay)
             Mouse.ClickWait(1605, 660, 1, Delay)
-        } until (A_TickCount - startTime > duration.TotalMilliseconds)
+        } until (A_TickCount - startTime > Duration.TotalMilliseconds)
     }
 
+    static ActivateWeapon(Delay := TimeSpan.FromMilliseconds(100)) {
+        Validate.RequireTimeSpan(Delay, "Delay")
+        Validate.RequireNumberGreaterOrEqual(Delay.TotalMilliseconds, 25, "Delay")
 
-    static ActivateWeapon(delay := TimeSpan.FromMilliseconds(100)) {
-        Validate.RequireTimeSpan(delay, "delay")
-        Validate.RequireNumberGreaterOrEqual(delay.TotalMilliseconds, 25, delay)
-
-        Mouse.ClickWait(1695, 1275, 2, delay)
+        Mouse.ClickWait(1695, 1275, 2, Delay)
     }
 
     /**
@@ -362,7 +394,7 @@ class IdleWizard {
         Validate.RequireTimeSpan(SelectDelay, "SelectDelay")
         Validate.RequireTimeSpan(ClickDelay, "ClickDelay")
 
-        this.RunWithAutoBuy(SelectDelay, "Phase = [Select Character], Time remaining: [{}]")
+        this.RunWithAutoBuy(SelectDelay, "Phase = [Select Actor], Time remaining: [{}]")
 
         for _, coords in Sequence {
             ; TODO: Add a Validate.ObjectHasProperties method to check for required properties
@@ -450,32 +482,6 @@ class IdleWizard {
     }
 
     /**
-     * Cycles through a sequence of equipment and spell sets.
-     * @param {IdleWizard.UseSetInfo[]} Sequence An array of IdleWizard.UseSetInfo objects.
-     * - `Set` (`String`): Required set identifier.
-     * - `Duration` (`TimeSpan`): Required duration for which the set should be used.
-     * - `ScalingFunc` (`Function`): Optional function to determine scaling for the set.
-     * - `MessagePrefix` (`String`): Optional message prefix to display when using the set.
-     * @example
-     * IdleWizard.CycleSets([new IdleWizard.UseSetInfo("1", TimeSpan.FromMinutes(5), (_) => 1, 'Phase = [5m with linear scaling]')])
-     * IdleWizard.CycleSets([new IdleWizard.UseSetInfo("2", TimeSpan.FromMinutes(10), Log, 'Phase = [10m with logarithmic scaling]')])
-     * IdleWizard.CycleSets([new IdleWizard.UseSetInfo("3", TimeSpan.FromHours(1), Sqrt, 'Phase = [1h with square root scaling]')])
-     * IdleWizard.CycleSets([new IdleWizard.UseSetInfo("8", TimeSpan.FromMinutes(20), (mult) => mult, 'Phase = [20m with linear scaling]')])
-     */
-    static CycleSets(Sequence) {
-        Validate.RequireType(Sequence, Array, "Sequence")
-
-        for _, setInfo in Sequence {
-            if !(setInfo is IdleWizard.UseSetInfo)
-                throw TypeError("Each sequence item must be an IdleWizard.UseSetInfo object.")
-
-            effectiveMult := setInfo.ScalingFunc.Call(IdleWizard.DurationMult)
-            scaledDuration := setInfo.Duration.Multiply(effectiveMult)
-            this.UseSet(setInfo.Set, scaledDuration, setInfo.MessagePrefix)
-        }
-    }
-
-    /**
      * Selects a set of equipment and spells by sending the appropriate key combination.
      * @param {String} Key The key corresponding to the set.
      * @param {TimeSpan} [Wait=TimeSpan.FromMilliseconds(50)] Delay between key presses as a {@link TimeSpan}.
@@ -535,7 +541,7 @@ class IdleWizard {
     static ExecutePlan(Class, PlanName, DurationMult, ClearPopups := false, Repeat := true) {
         Validate.RequireString(Class, "Class")
         Validate.RequireString(PlanName, "PlanName")
-        Validate.RequireNumberNonNegative(DurationMult, "DurationMult")
+        Validate.RequireNumberGreaterOrEqual(DurationMult, 1, "DurationMult")
         Validate.RequireBoolean(ClearPopups, "ClearPopups")
         Validate.RequireBoolean(Repeat, "Repeat")
         if !(this.GameData.HasProp(Class))
@@ -553,23 +559,42 @@ class IdleWizard {
             SetTimer(() => ToolTip(), -2000)
             return
         }
+
         this.IsRunning := true
         this.IsCancelled := false
         this.IsPaused := false
         this.DurationMult := DurationMult
         this.ClearPopups := ClearPopups
 
+        ; TODO: Fix this and incorporate it into the main tooltip that already exists.
+        est := this.EstimatePlanDuration(Class, PlanName, DurationMult)
+        ToolTip(Format("Starting {} ({}) - Est. Cycle Time: {}", PlanName, Class, est.ToString()), 0, 30, 2)
+        SetTimer(() => ToolTip(, , , 2), -4000)
+
         try {
             loop {
-                for _, step in this.GameData.%Class%.Plans.%PlanName% {
+                for _, phaseName in this.GameData.%Class%.Plans.%PlanName% {
                     if (this.IsCancelled)
                         break 2
-                    this.GameData.%Class%.Phases.%step%.Call()
+
+                    phase := this.GameData.%Class%.Phases.%phaseName%
+
+                    if (phase is Array) {
+                        for _, step in phase {
+                            if (this.IsCancelled)
+                                break 3
+                            step.Execute(this.DurationMult)
+                        }
+                    } else if (phase is AutomationStep) {
+                        phase.Execute(this.DurationMult)
+                    } else {
+                        throw TypeError("Invalid phase entry in GameData for: " phaseName)
+                    }
                 }
             } until (!Repeat || this.IsCancelled)
         } catch Error as err {
             if (err.Message != "CountdownCancelled")
-                throw err ; Re-throw real errors so you still see bugs
+                throw err ; Re-throw real errors so real bugs are not silently swallowed
         } finally {
             this.IsRunning := false
             this.IsCancelled := false
@@ -581,15 +606,14 @@ class IdleWizard {
     }
     ;@endregion GameFunctions
 }
-;@endregion Classes
+;@endregion Class IdleWizard
 
 ;@region Hotkeys
 HotIfWinActive(IdleWizard.WindowTitle)
 #HotIf WinActive(IdleWizard.WindowTitle)
-^!p::IdleWizard.TogglePause()  ; Ctrl+Alt+p to pause/resume
-^!e::IdleWizard.StopPlan()    ; Ctrl+Alt+e to break out of the current plan
+^!p::IdleWizard.TogglePause()       ; Ctrl+Alt+p to pause/resume
+^!e::IdleWizard.StopPlan()          ; Ctrl+Alt+e to break out of the current plan
 ^!u::IdleWizard.ToggleClearPopups() ; Ctrl+Alt+u to toggle clearing popups
-^!n::IdleWizard.UpdateDurationMult(1)
 
 ; Create hotkeys for selecting sets (F1..F10)
 Loop 10 {
@@ -599,7 +623,7 @@ Loop 10 {
 
 ; Regular hotkeys
 `::Timers.ToggleFunc(() => IdleWizard.AutoBuyAndUpgrade(), "AutoBuyAndUpgrade", TimeSpan.FromMilliseconds(100))
-F11::IdleWizard.ExecutePlan("Archon", "FullCommando", 5, false, true)
+F11::IdleWizard.ExecutePlan("Archon", "FullFracturedPc", 5, false, true)
 F12::IdleWizard.GatherVoidMana(TimeSpan.FromMinutes(1))
 
 #HotIf
