@@ -3,13 +3,13 @@
 ;@endregion Directives
 
 ;@region Includes
-#Include "%A_LineFile%\..\..\..\Lib\Classes"
+#Include "%A_LineFile%\..\..\..\..\Lib\Classes"
 #Include "Keyboard.ahk"
 #Include "Logger.ahk"
 #Include "Mouse.ahk"
 #Include "System.ahk"
 ; TODO: Incorporate new way to access UIA
-; #Include "%A_LineFile%\..\..\..\Lib\External"
+; #Include "%A_LineFile%\..\..\..\..\Lib\External"
 ; #Include "UIA.ahk"
 ;@endregion Includes
 
@@ -59,7 +59,8 @@ class RockyIdle {
         this.SlayerTaskCount := 0
         this.SlayerTaskStartTick := 0
         this.SlayerTaskTimeout := 2 * 60 * 1000 ; 2 minutes (in milliseconds)
-        this.BaseImagePath := A_WorkingDir . "\Game\RockyIdle\Images"
+        SplitPath(A_LineFile, , &sourceDir)
+        this.BaseImagePath := sourceDir . "\images"
     }
 
     /**

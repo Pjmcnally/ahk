@@ -24,7 +24,7 @@ CoordMode("ToolTip", "Screen")      ; Set coordinate mode for tooltips to screen
 #Include "%A_LineFile%\..\Hotkeys\Universal.ahk"
 
 ; Application modules
-#Include "%A_LineFile%\..\Application\Pandora.ahk"
+#Include "%A_LineFile%\..\Hotkeys\Application\Pandora.ahk"
 
 ; V1 modules awaiting migration. These are source references, not V2 includes.
 ; #Include "%A_LineFile%\..\..\V1\core\core.ahk"

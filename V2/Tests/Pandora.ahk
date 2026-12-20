@@ -1,6 +1,6 @@
 #Requires AutoHotkey v2.0
 #SingleInstance Off
-#Include "%A_LineFile%\..\..\Application\Pandora\Pandora.ahk"
+#Include "%A_LineFile%\..\..\Hotkeys\Application\Pandora.ahk"
 
 Assert(Condition, Message) {
     if !Condition

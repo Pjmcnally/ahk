@@ -26,21 +26,21 @@ CoordMode("ToolTip", "Screen")      ; Set coordinate mode for tooltips to screen
 ; Include Section
 ; ==============================================================================
 #Include "%A_LineFile%\..\Hotkeys\Universal.ahk"
-#Include "%A_LineFile%\..\Application\Pandora.ahk"
+#Include "%A_LineFile%\..\Hotkeys\Application\Pandora.ahk"
 ; #Include "%A_LineFile%\..\core\clipboard.ahk"
 ; #Include "%A_LineFile%\..\core\files.ahk"
 ; #Include "%A_LineFile%\..\core\strings.ahk"
 ; #Include "%A_LineFile%\..\core\time.ahk"
 
 ; Import Game specific Module(s)
-#Include "%A_LineFile%\..\Game\Diablo3.ahk"
-#Include "%A_LineFile%\..\Game\Hades2.ahk"
-#Include "%A_LineFile%\..\Game\IdleWizard.ahk"
-#Include "%A_LineFile%\..\Game\RevolutionIdle.ahk"
-#Include "%A_LineFile%\..\Game\Trimps.ahk"
+#Include "%A_LineFile%\..\Hotkeys\Game\Diablo3.ahk"
+#Include "%A_LineFile%\..\Hotkeys\Game\Hades2.ahk"
+#Include "%A_LineFile%\..\Hotkeys\Game\IdleWizard.ahk"
+#Include "%A_LineFile%\..\Hotkeys\Game\RevolutionIdle.ahk"
+#Include "%A_LineFile%\..\Hotkeys\Game\Trimps.ahk"
 
 ; Import Application specific Module(s)
-#Include "%A_LineFile%\..\Application\VLC.ahk"
+#Include "%A_LineFile%\..\Hotkeys\Application\VLC.ahk"
 
 ; Debug Section
 ; ==============================================================================

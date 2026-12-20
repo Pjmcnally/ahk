@@ -4,7 +4,7 @@
 ;@endregion Directives
 
 ;@region Includes
-#Include "%A_LineFile%\..\..\Lib\Classes"
+#Include "%A_LineFile%\..\..\..\Lib\Classes"
 #Include "Mouse.ahk"
 #Include "Keyboard.ahk"
 #Include "Timers.ahk"

@@ -3,13 +3,13 @@
 ;@endregion Directives
 
 ;@region Includes
-#Include "%A_LineFile%\..\..\Lib\Classes"
+#Include "%A_LineFile%\..\..\..\Lib\Classes"
 #Include "Keyboard.ahk"
 #Include "Mouse.ahk"
 #Include "Time.ahk"
 #Include "Timers.ahk"
 #Include "Validate.ahk"
-#Include "%A_LineFile%\..\..\Lib\Extensions\"
+#Include "%A_LineFile%\..\..\..\Lib\Extensions\"
 #Include "Array.ahk"
 #Include "String.ahk"
 ;@endregion Includes

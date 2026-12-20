@@ -1,6 +1,6 @@
 #Requires AutoHotkey v2.0
 #SingleInstance Off
-#Include "%A_LineFile%\..\..\Game\IdleWizard.ahk"
+#Include "%A_LineFile%\..\..\Hotkeys\Game\IdleWizard.ahk"
 
 Assert(Condition, Message) {
     if !Condition
