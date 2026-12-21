@@ -120,6 +120,26 @@ class Clipboard {
     }
 
     /**
+     * Optionally sends a prefix, then trims and pastes clipboard text.
+     * The trimmed text replaces the clipboard contents.
+     * @param {String} [Pretext=""] Keys to send before the clipboard, followed by Enter.
+     * @param {String} [Mode=""] Set to "code" or "quote" to insert a marker.
+     */
+    static WrapText(Pretext := "", Mode := "") {
+        if Pretext
+            this._Send(Pretext "{Enter}")
+        if (Mode = "code")
+            this._SendText("``````")
+        else if (Mode = "quote")
+            this._SendText("> ")
+
+        this.SetText(Trim(this.GetText(), "`r`n`t "))
+        this._Sleep(100)
+        this._Send("^v")
+        this._Sleep(100)
+    }
+
+    /**
      * Transforms the active selection with a callable and pastes its string result.
      * Refuses to paste if the active window changes during the transformation.
      * @param {Function} Transform Callable accepting selected text and returning a string.
@@ -149,6 +169,7 @@ class Clipboard {
     static _ReadText() => A_Clipboard
     static _WriteClipboard(Value) => A_Clipboard := Value
     static _Send(Keys) => Send(Keys)
+    static _SendText(Text) => SendText(Text)
     static _WaitForText(Seconds) => ClipWait(Seconds)
     static _Sleep(Milliseconds) => Sleep(Milliseconds)
     static _ActiveWindow() => WinExist("A")

@@ -46,6 +46,8 @@ class FakeClipboard extends Clipboard {
     static Window := 1
     static Pasted := ""
     static Sends := []
+    static TextSends := []
+    static Sleeps := []
 
     static Reset() {
         this.Text := "original"
@@ -59,9 +61,14 @@ class FakeClipboard extends Clipboard {
         this.Window := 1
         this.Pasted := ""
         this.Sends := []
+        this.TextSends := []
+        this.Sleeps := []
     }
 
-    static _Snapshot() => { Text: this.Text, Rich: this.Rich }
+    static _Snapshot() => {
+        Text: this.Text,
+        Rich: this.Rich
+    }
     static _ReadText() => this.Text
     static _SequenceNumber() => this.Sequence
     static _ActiveWindow() => this.Window
@@ -87,6 +94,8 @@ class FakeClipboard extends Clipboard {
             this.Pasted := this.Text
     }
 
+    static _SendText(Text) => this.TextSends.Push(Text)
+
     static _WaitForText(Seconds) {
         if this.ExternalDuringWait
             this._WriteClipboard("external update")
@@ -94,6 +103,7 @@ class FakeClipboard extends Clipboard {
     }
 
     static _Sleep(Milliseconds) {
+        this.Sleeps.Push(Milliseconds)
         if this.ExternalDuringDelay
             this._WriteClipboard("external update")
     }
@@ -172,6 +182,27 @@ try {
     Assert(FakeClipboard.Sends.Length = 0, "Invalid paste delay must fail before copying")
     AssertThrows(() => FakeClipboard.PasteText(1), TypeError)
     AssertThrows(() => FakeClipboard.PasteText("x", TimeSpan.FromMilliseconds(-1)), ValueError)
+
+    FakeClipboard.Reset()
+    FakeClipboard.Text := "`r`n`t  selected text `t`n"
+    FakeClipboard.WrapText("From error log:", "code")
+    Assert(FakeClipboard.Text = "selected text" && FakeClipboard.Pasted = "selected text" && FakeClipboard.Rich = "",
+        "Wrapping must trim, replace, and paste the clipboard text")
+    Assert(FakeClipboard.Sends.Length = 2 && FakeClipboard.Sends[1] = "From error log:{Enter}"
+        && FakeClipboard.Sends[2] = "^v" && FakeClipboard.TextSends.Length = 1
+        && FakeClipboard.TextSends[1] = "``````",
+        "Wrapping must send the prefix, code marker, and paste")
+    Assert(FakeClipboard.Sleeps.Length = 2 && FakeClipboard.Sleeps[1] = 100 && FakeClipboard.Sleeps[2] = 100,
+        "Wrapping must wait before and after pasting")
+    FakeClipboard.Reset()
+    FakeClipboard.WrapText(, "quote")
+    Assert(FakeClipboard.TextSends.Length = 1 && FakeClipboard.TextSends[1] = "> "
+        && FakeClipboard.Sends.Length = 1 && FakeClipboard.Sends[1] = "^v",
+        "Quote mode must send its marker without a prefix")
+    FakeClipboard.Reset()
+    FakeClipboard.WrapText()
+    Assert(FakeClipboard.TextSends.Length = 0 && FakeClipboard.Sends.Length = 1
+        && FakeClipboard.Pasted = "original", "Default wrapping must paste without a marker")
     FileAppend("String and clipboard checks passed`n", "*")
     ExitApp(0)
 } catch as err {

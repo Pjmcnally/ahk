@@ -41,25 +41,6 @@ PasteDbForJira() {
 }
 
 /**
- * Optionally sends a prefix, then trims and pastes clipboard text.
- * @param {String} [Pretext=""] Text to send before the clipboard.
- * @param {String} [Mode=""] Set to "code" or "quote" to insert a marker.
- */
-WrapClipboardText(Pretext := "", Mode := "") {
-    if Pretext
-        Send(Pretext "{Enter}")
-    if (Mode = "code")
-        SendText("``````")
-    else if (Mode = "quote")
-        SendText("> ")
-
-    Clipboard.SetText(Trim(Clipboard.GetText(), "`r`n`t "))
-    Sleep(100)
-    Send("^v")
-    Sleep(100)
-}
-
-/**
  * Sends Jira mentions separated by commas.
  * @param {Array} Mentions Mentions to send.
  */
@@ -116,9 +97,9 @@ TimeEntry(Ticket, Message, StartTime := "", EndTime := "") {
 :Xco:@devs::SendJiraMentions(GetDevs())
 :Xco:@ops::SendJiraMentions(GetDevOps())
 :o:sr::Self resolved^{Enter}
-:o*X:{f::WrapClipboardText("From error log:")
-:o*X:{c::WrapClipboardText(, "code")
-:o*X:{q::WrapClipboardText(, "quote")
+:o*X:{f::Clipboard.WrapText("From error log:")
+:o*X:{c::Clipboard.WrapText(, "code")
+:o*X:{q::Clipboard.WrapText(, "quote")
 #HotIf
 
 #HotIf IsTimeTrackerActive()
