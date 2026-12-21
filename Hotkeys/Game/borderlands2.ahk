@@ -6,7 +6,7 @@
 ;#HotIf WinActive("ahk_class Borderlands 2 (32-bit, DX9)")
 #HotIf WinActive("ahk_exe Borderlands2.exe")  ; Only run in Borderlands 2
 
-~$w:: {  ; Start running.
+~$w::{  ; Start running.
     global varInt := 0
     Send("{shift up}")
     Send("{shift down}")
@@ -14,7 +14,7 @@
 }
 
 
-~$s:: {  ; Stop running.
+~$s::{  ; Stop running.
     global varInt
     if IsSet(varInt) && varInt {
         varInt := 0
@@ -44,7 +44,7 @@
 ; }
 
 
-t:: {  ; Stop running.
+t::{  ; Stop running.
     global varInt
     if IsSet(varInt) && varInt {
         varInt := 0

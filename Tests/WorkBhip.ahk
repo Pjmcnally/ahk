@@ -1,11 +1,12 @@
+; cspell: disable
 ;@region Directives
 #Requires AutoHotkey v2.0
 #SingleInstance Off
 ;@endregion Directives
 
 ;@region Includes
-#Include "%A_LineFile%\..\..\Hotkeys\Work\Bhip\Jira.ahk"
-#Include "%A_LineFile%\..\..\Hotkeys\Work\Bhip\Sql.ahk"
+#Include "%A_LineFile%\..\..\Hotkeys\Work\Jira.ahk"
+#Include "%A_LineFile%\..\..\Hotkeys\Work\Sql.ahk"
 ;@endregion Includes
 
 ;@region TestHelpers
@@ -34,8 +35,12 @@ try {
         "SQL list formatting must trim outer whitespace and separate rows")
     Assert(FormatSqlList("single") = "'single'", "A single SQL value must not get a trailing comma")
 
-    Clipboard.DefineProp("GetText", {Call: FakeGetText})
-    Clipboard.DefineProp("PasteText", {Call: FakePasteText})
+    Clipboard.DefineProp("GetText", {
+        Call: FakeGetText
+    })
+    Clipboard.DefineProp("PasteText", {
+        Call: FakePasteText
+    })
     pastedText := ""
     PasteDbForJira()
     Assert(pastedText = "|Name|Status|`r`n|---|---|`r`n|First|Done|`r`n",

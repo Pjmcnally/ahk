@@ -23,7 +23,9 @@ CheckCleanup(*) {
     FileAppend("Logger exit cleanup passed`n", "*")
 }
 
-Logger.DefineProp("_CreateLogFile", { Call: SkipFileCreation })
+Logger.DefineProp("_CreateLogFile", {
+    Call: SkipFileCreation
+})
 Logger.Init(LoggerSettings(true, "unused", "yyyy", "INFO"))
 Logger.Init(LoggerSettings(true, "unused", "yyyy", "INFO"))
 Logger.FileObject := FakeLogFile()

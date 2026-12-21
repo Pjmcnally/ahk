@@ -2,12 +2,17 @@ class PoEInterface {
     __New() {
         this.LastActive := 0
         this.Active := false
-        this.FlaskList := [1, 2, 3, 4]
+        this.FlaskList := [
+            1,
+            2,
+            3,
+            4
+        ]
         this.ActiveDelay := 2000  ; Milliseconds
     }
 
     getCharActive() {
-        return  GetKeyState("LButton")
+        return GetKeyState("LButton")
             || this.Active
             || (A_TickCount - this.LastActive) < this.ActiveDelay
     }
@@ -94,7 +99,11 @@ class PoEInterface {
     }
 
     checkMap() {
-        badMods := ["Monsters reflect \d{2}. of Physical", "Players cannot Regenerate Life, Mana or Energy Shield", "Unidentified"]
+        badMods := [
+            "Monsters reflect \d{2}. of Physical",
+            "Players cannot Regenerate Life, Mana or Energy Shield",
+            "Unidentified"
+        ]
         modsFound := ""
 
         if (InStr(A_Clipboard, "Map Tier")) {

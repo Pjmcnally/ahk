@@ -195,7 +195,10 @@ class System {
                 }
                 throw Error("Restore failed; the staged backup is at: " stage, -1, err.Message)
             }
-            return { BackupPath: backup, PreviousPath: previous }
+            return {
+                BackupPath: backup,
+                PreviousPath: previous
+            }
         } finally {
             this._EndDirectoryOperation(paths.SourceKey)
         }
@@ -222,7 +225,11 @@ class System {
         if (this._DirectoriesOverlap(source, backups)
             || this._DirectoriesOverlap(resolvedSource, resolvedBackups))
             throw ValueError("Source and backup directories must not overlap.")
-        return { Source: source, Backups: backups, SourceKey: resolvedSource }
+        return {
+            Source: source,
+            Backups: backups,
+            SourceKey: resolvedSource
+        }
     }
 
     static _DirectoriesOverlap(First, Second) {

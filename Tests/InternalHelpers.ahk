@@ -1,8 +1,10 @@
 #Requires AutoHotkey v2.0
 #SingleInstance Off
-#Include "%A_LineFile%\..\..\Lib\Classes\System.ahk"
-#Include "%A_LineFile%\..\..\Lib\Classes\Image.ahk"
-#Include "%A_LineFile%\..\..\Lib\Classes\Logger.ahk"
+#Include "%A_LineFile%\..\..\Lib\Classes\"
+#Include "Image.ahk"
+#Include "Logger.ahk"
+#Include "System.ahk"
+#Include "Timers.ahk"
 
 Assert(Condition, Message) {
     if !Condition
@@ -74,7 +76,11 @@ FailOnSecondCheck() {
 }
 
 FakeFind(This, X1, Y1, X2, Y2, ImagePath, MaxTryCount, MustFind) {
-    return { success: true, x: 10, y: 20 }
+    return {
+        success: true,
+        x: 10,
+        y: 20
+    }
 }
 
 FakeClickWait(This, X, Y, ClickCount, Wait) {
@@ -266,8 +272,12 @@ try {
     Assert(InStr(countdownText, "total [0d 00:00:00.000]"),
         "The total must clamp to zero without stopping a step")
 
-    Image.DefineProp("Find", { Call: FakeFind })
-    Mouse.DefineProp("ClickWait", { Call: FakeClickWait })
+    Image.DefineProp("Find", {
+        Call: FakeFind
+    })
+    Mouse.DefineProp("ClickWait", {
+        Call: FakeClickWait
+    })
     CoordMode("Pixel", "Screen")
     CoordMode("Mouse", "Client")
     Image.Click(0, 0, 1, 1, imagePath)

@@ -1,6 +1,6 @@
 #Requires AutoHotkey v2
 #SingleInstance Force              ; Automatically replaces old script with new if the same script file is rune twice
-                                    ; Avoids checking empty variables to see if they are environment variables (recommended for all new scripts).
+; Avoids checking empty variables to see if they are environment variables (recommended for all new scripts).
 #Warn All                           ; Enable warnings to assist with detecting common errors. (More explicit)
 #Hotstring EndChars `n `t           ; Limits hotstring ending characters to {Enter}{Tab}{Space}
 
@@ -10,7 +10,7 @@ SendMode("Input")                      ; Recommended for new scripts due to its 
 CoordMode("Mouse", "Client")            ; Uses consistent CoordMode across all scripts
 CoordMode("Pixel", "Client")            ; Uses consistent CoordMode across all scripts
 CoordMode("ToolTip", "Client")          ; Uses consistent CoordMode across all scripts
-                                    ; Remove default 10 ms pause from script execution.
+; Remove default 10 ms pause from script execution.
 SetTitleMatchMode(2)                ; 2: A window's title can contain WinTitle anywhere inside it to be a match.
 SetWorkingDir(A_ScriptDir "\..")     ; Ensures a consistent starting directory. Relative path to AHK folder from core.ahk.
 
@@ -92,7 +92,7 @@ CheckEndGame() {
 }
 
 #HotIf WinActive("ahk_exe SpaceIdle.exe")
-^!+r:: {  ; Ctrl-Alt-Shift-R To run the event
+^!+r::{  ; Ctrl-Alt-Shift-R To run the event
     RunEvent()
 }
 #HotIf

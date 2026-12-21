@@ -4,8 +4,10 @@
 ;@endregion Directives
 
 ;@region Includes
-#Include "%A_LineFile%\..\..\Lib\Classes\Mouse.ahk"
-#Include "%A_LineFile%\..\..\Lib\Classes\Keyboard.ahk"
+#Include "%A_LineFile%\..\..\Lib\Classes\"
+#Include "Keyboard.ahk"
+#Include "Mouse.ahk"
+#Include "Timers.ahk"
 ;@endregion Includes
 
 ;@region TestHelpers
@@ -45,7 +47,10 @@ class FakeMouse extends Mouse {
 class FakeKeyboard extends Keyboard {
     static Events := []
 
-    static _Send(Keys, Literal) => this.Events.Push({Keys: Keys, Literal: Literal})
+    static _Send(Keys, Literal) => this.Events.Push({
+        Keys: Keys,
+        Literal: Literal
+    })
     static _Sleep(Wait) => this.Events.Push(Wait.TotalMilliseconds)
 }
 
@@ -62,7 +67,10 @@ class FakeTimers extends Timers {
 }
 
 MeasureCallback(First, Second) {
-    global measuredArguments := [First, Second]
+    global measuredArguments := [
+        First,
+        Second
+    ]
     Sleep(30)
 }
 
@@ -89,7 +97,10 @@ try {
     Assert(FakeMouse.Events.Length = 0, "Invalid coordinates must fail before moving")
 
     FakeKeyboard.Events := []
-    FakeKeyboard.SendLines(["a", "b"], TimeSpan.FromMilliseconds(50), true)
+    FakeKeyboard.SendLines([
+        "a",
+        "b"
+    ], TimeSpan.FromMilliseconds(50), true)
     events := FakeKeyboard.Events
     Assert(events.Length = 8 && events[1].Keys = "a" && events[1].Literal
         && events[2] = 50 && events[3].Keys = "{Enter}" && !events[3].Literal && events[4] = 50
@@ -97,7 +108,9 @@ try {
         && events[7].Keys = "{Enter}" && !events[7].Literal && events[8] = 50,
         "SendLines must send each line and Enter with the requested delay")
     FakeKeyboard.Events := []
-    FakeKeyboard.SendLines(["a"])
+    FakeKeyboard.SendLines([
+        "a"
+    ])
     Assert(FakeKeyboard.Events.Length = 4 && !FakeKeyboard.Events[1].Literal
         && FakeKeyboard.Events[2] = 0 && FakeKeyboard.Events[4] = 0,
         "SendLines must default to normal mode and zero delay")
@@ -105,7 +118,9 @@ try {
     FakeKeyboard.SendLines(Map("key", "value"))
     Assert(FakeKeyboard.Events[1].Keys = "value", "SendLines must send enumerable values rather than keys")
     FakeKeyboard.Events := []
-    AssertThrows(() => FakeKeyboard.SendLines(["a"], TimeSpan.FromMilliseconds(-1)), ValueError)
+    AssertThrows(() => FakeKeyboard.SendLines([
+        "a"
+    ], TimeSpan.FromMilliseconds(-1)), ValueError)
     Assert(FakeKeyboard.Events.Length = 0, "An invalid delay must fail before sending")
     AssertThrows(() => FakeKeyboard.SendWait("a", TimeSpan.Zero), ValueError)
 

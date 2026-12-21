@@ -63,7 +63,9 @@ try {
 
     fixedClock := DateTime("2024-12-01 10:11:12.123")
     nowProperty := DateTime.GetOwnPropDesc("Now")
-    DateTime.DefineProp("Now", { Get: (*) => fixedClock })
+    DateTime.DefineProp("Now", {
+        Get: (*) => fixedClock
+    })
     try {
         collisionBackups := root "\Collisions"
         collision1 := System.BackupDirectory(source, collisionBackups, "Game")

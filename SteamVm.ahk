@@ -30,10 +30,6 @@ CoordMode("ToolTip", "Screen")      ; Set coordinate mode for tooltips to screen
 
 ; Include Core Module(s) (core.ahk must be first for the Auto-Execute to work)
 #Include "%A_LineFile%\..\Hotkeys\Universal.ahk"
-; #Include "%A_ScriptDir%\..\core\clipboard.ahk"
-; #Include "%A_ScriptDir%\..\core\files.ahk"
-; #Include "%A_ScriptDir%\..\core\strings.ahk"
-; #Include "%A_ScriptDir%\..\core\time.ahk"
 
 ; Import Game specific Module(s)
 

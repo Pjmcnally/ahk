@@ -2,8 +2,14 @@
 
 #HotIf WinActive("ahk_exe Kiwi Clicker.exe")
 
-upgrade_all(loop_count:=1, loop_delay:=1000, send_delay:=25) {
-    keys := ["q", "w", "e", "r", "t"]
+upgrade_all(loop_count := 1, loop_delay := 1000, send_delay := 25) {
+    keys := [
+        "q",
+        "w",
+        "e",
+        "r",
+        "t"
+    ]
     upgrade_max := '"4"'
 
     loop loop_count {

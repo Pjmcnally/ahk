@@ -23,8 +23,26 @@ gather_cook(trigger, sequence, count := 0) {
     Return
 }
 
-XButton1::gather_cook("XButton1", [0, 1, 2], 20)
-XButton2::gather_cook("XButton2", [0, 1], 20)
-F5::gather_cook("F5", [0, 1, 0, 1, 0, 1, 0, 1, 2, 3], 14)
+XButton1::gather_cook("XButton1", [
+    0,
+    1,
+    2
+], 20)
+XButton2::gather_cook("XButton2", [
+    0,
+    1
+], 20)
+F5::gather_cook("F5", [
+    0,
+    1,
+    0,
+    1,
+    0,
+    1,
+    0,
+    1,
+    2,
+    3
+], 14)
 
 #HotIf

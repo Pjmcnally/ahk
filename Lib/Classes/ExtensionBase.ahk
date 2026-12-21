@@ -28,7 +28,9 @@ class ExtensionBase {
                 continue
 
             if HasMethod(this, propName) {
-                defineProp(targetClass.Prototype, propName, {Call: this.%propName%})
+                defineProp(targetClass.Prototype, propName, {
+                    Call: this.%propName%
+                })
             }
         }
 
@@ -42,7 +44,9 @@ class ExtensionBase {
                 methodObj := this.StaticMethods.%propName%
                 if HasMethod(methodObj) {
                     boundMethod := methodObj.Bind(this.StaticMethods)
-                    defineProp(targetClass, propName, {Call: (self, args*) => boundMethod(args*)})
+                    defineProp(targetClass, propName, {
+                        Call: (self, args*) => boundMethod(args*)
+                    })
                 }
             }
         }

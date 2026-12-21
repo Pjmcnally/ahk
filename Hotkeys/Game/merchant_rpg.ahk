@@ -1,7 +1,7 @@
 ; Auto-Execute Section (All core Auto-Execute commands should go here)
 ; ==============================================================================
 #SingleInstance Force              ; Automatically replaces old script with new if the same script file is rune twice
-                                    ; Avoids checking empty variables to see if they are environment variables (recommended for all new scripts).
+; Avoids checking empty variables to see if they are environment variables (recommended for all new scripts).
 #Warn                               ; Enable warnings to assist with detecting common errors. (More explicit)
 #Hotstring EndChars `n `t           ; Limits hotstring ending characters to {Enter}{Tab}{Space}
 SendMode("Input")                      ; Recommended for new scripts due to its superior speed and reliability.
@@ -34,7 +34,13 @@ heroLoop(skipTime) {
     task_x := task_x_offSet + getMiddleX()
 
     ; scrollUi("Up", 20)
-    task_y_array_1 := [215, 365, 515, 665, 815]
+    task_y_array_1 := [
+        215,
+        365,
+        515,
+        665,
+        815
+    ]
     for index, task_y in task_y_array_1 {
         checkAndCompleteTask(task_x, task_y, wait)
     }
@@ -109,8 +115,17 @@ stockShop(itemCount) {
 
 clearShop() {
     wait := 100
-    yVals := [250, 435, 625]  ; To Do base off GetMiddleY()
-    xOffsetVals := [-210, -70, 80, 230]
+    yVals := [
+        250,
+        435,
+        625
+    ]  ; To Do base off GetMiddleY()
+    xOffsetVals := [
+        -210,
+        -70,
+        80,
+        230
+    ]
 
     for i, y in yVals {
         for j, x in xOffsetVals {
@@ -153,7 +168,12 @@ craftBasic(itemArray, loops := 1) {
 
     x := GetMiddleX()
     conf_x := (260 + getMiddleX())
-    yVals := [220, 370, 520, 670]
+    yVals := [
+        220,
+        370,
+        520,
+        670
+    ]
 
     loopCount := 0
     while (loopCount < loops) {
@@ -193,12 +213,12 @@ resetTime() {
 
 getMiddleX() {
     WinGetPos(&x, &y, &width, &height, "ahk_exe Merchant.exe")
-    return Floor(width/2)
+    return Floor(width / 2)
 }
 
 getMiddleY() {
     WinGetPos(&x, &y, &width, &height, "ahk_exe Merchant.exe")
-    return Floor(height/2)
+    return Floor(height / 2)
 }
 
 ClickWait(x, y, num, wait) {
@@ -218,7 +238,12 @@ SendWait(msg, wait) {
 1::enableHeroLoop(15, False)
 ^1::enableHeroLoop(7, True)
 2::clickFast(502)
-3::craftBasic([1, 2, 3, 4], 16)  ; 16 x 4 = current max
+3::craftBasic([
+    1,
+    2,
+    3,
+    4
+], 16)  ; 16 x 4 = current max
 4::stockShop(12)
 5::clearShop()
 6::advanceTime("30:00:00:00")
