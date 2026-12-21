@@ -18,29 +18,6 @@ are sometimes required by other modules/functions. It is assumed by other
 modules that this module is imported.
 */
 
-; Auto-Execute Section (All core Auto-Execute commands should go here)
-; ==============================================================================
-SendMode Input                      ; Recommended for new scripts due to its superior speed and reliability.
-CoordMode, Mouse, Client            ; Uses consistent CoordMode across all scripts
-CoordMode, Pixel, Client            ; Uses consistent CoordMode across all scripts
-CoordMode, ToolTip, Client          ; Uses consistent CoordMode across all scripts
-SetBatchLines -1                    ; Remove default 10 ms pause from script execution.
-SetTitleMatchMode, 2                ; 2: A window's title can contain WinTitle anywhere inside it to be a match.
-SetWorkingDir, %A_ScriptDir%\..     ; Ensures a consistent starting directory. Relative path to AHK folder from core.ahk.
-
-; Create group of consoles for git commands
-GroupAdd, consoles, ahk_exe pwsh.exe
-GroupAdd, consoles, ahk_exe powershell.exe
-GroupAdd, consoles, ahk_exe powershell_ise.exe
-GroupAdd, consoles, ahk_exe Code.exe
-GroupAdd, consoles, ahk_exe WindowsTerminal.exe
-
-
-
-; check_update_ahk()
-
-Return  ; End of Auto-Execute Section
-
 ; Functions
 ; ==============================================================================
 timer_wrapper(func, args:="") {
@@ -77,30 +54,6 @@ click_and_return(x_dest, y_dest, speed:=0) {
     Return
 }
 
-HasVal(haystack, needle) {
-    if !(IsObject(haystack)) || (haystack.Length() = 0)
-        Return 0
-    for index, value in haystack
-        if (value = needle)
-        Return index
-    Return 0
-}
-
-SendWait(msg, wait, r:=false) {
-    if r {
-        SendRaw % msg
-    } else {
-        Send % msg
-    }
-
-    Sleep % wait
-}
-
-ClickWait(x, y, num, wait) {
-    Click, %x%, %y%, %num%
-    Sleep, % wait
-}
-
 SendLines(iter, wait:=0, r:=false) {
     For index, value in iter {
         SendWait(value, wait, r)
@@ -108,68 +61,9 @@ SendLines(iter, wait:=0, r:=false) {
     }
 }
 
-stop_double_space() {
-    Send, {BackSpace}
-    SoundBeep, 750, 500
-}
-
-get_current_ahk_version_web() {
-    endpoint := "https://autohotkey.com/download/1.1/version.txt"
-
-    Try {
-        client := ComObjCreate("WinHttp.WinHttpRequest.5.1")
-        client.Open("GET", endpoint, true)
-        client.Send()
-        client.WaitForResponse()
-
-        return client.ResponseText
-    }
-    Catch {
-        return ""
-    }
-}
-
-download_current_ahk() {
-    endpoint := "https://www.autohotkey.com/download/ahk-install.exe"
-    Run, % endpoint
-}
-
-check_update_ahk() {
-    local_version := A_AhkVersion
-    web_version := SubStr(get_current_ahk_version_web(), 1, 100)
-
-    if (web_version and (web_version != local_version)) {
-        template =
-        (
-            A new version of AHK may be available:
-
-            Web version: %web_version%
-            Your version: %local_version%
-
-            Would you like to download the new version?
-        )
-        msg_string := dedent(template, 12)
-
-        SoundBeep, 750, 500
-        MsgBox, 4, % "Update available", % msg_string
-        IfMsgBox, % "yes"
-            download_current_ahk()
-    }
-}
-
-clear_and_send(str) {
-    Send, ^a
-    Send, % str
-}
-
 ; Hotstrings
 ; ==============================================================================
 ; X=Execute, ?=Within word, *=terminating char not required, B0=no backspace
-:X?*B0:!  ::stop_double_space()  ; Beep after double space after !
-:X?*B0:?  ::stop_double_space()  ; Beep after double space after ?
-:X?*B0:.  ::stop_double_space()  ; Beep after double space after .
-:Xco:%ld::Send % f_date("", "yyyy-MM-dd hh:mm tt")
-:Xco:%sd::Send % f_date("", "yyyy-MM-dd")
 
 ; Hotkeys || ^ = Ctrl, ! = Alt, + = Shift
 ; ==============================================================================
@@ -182,20 +76,6 @@ clear_and_send(str) {
 XButton1::Send ^c
 XButton2::Send ^v
 
-; Experimental section.
-#IfWinActive ahk_exe claude.exe
-; Make plain Enter insert a newline (Shift+Enter)
-Enter::
-NumpadEnter::
-    Send % "+{Enter}"
-return
-
-; Make Ctrl+Enter send a plain Enter (which submits Claude)
-^Enter::
-^NumpadEnter::
-    Send % "{Enter}"
-return
-#IfWinActive
 
 ; Testing Section:
 ; ==============================================================================
