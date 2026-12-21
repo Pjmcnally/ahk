@@ -1,3 +1,13 @@
+/*
+Purpose:
+    Exercises internal System, Image, Logger, Mouse, and Timers helpers with
+    temporary files and controlled timer callbacks.
+
+Usage:
+    Run InternalHelpers.ahk with AutoHotkey v2. It creates temporary test data,
+    cleans up the test directory, and exits with a result status.
+*/
+
 ;@region Directives
 #Requires AutoHotkey v2.0
 #SingleInstance Off

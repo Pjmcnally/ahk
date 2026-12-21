@@ -1,3 +1,13 @@
+/*
+Purpose:
+    Exercises live Windows clipboard operations such as copy, paste, selection,
+    timeout, restoration, and external clipboard changes.
+
+Usage:
+    Run with AutoHotkey v2 and pass --allow-clipboard-test. This test changes the
+    clipboard and restores it; it should not be run with important clipboard data.
+*/
+
 ;@region Directives
 #Requires AutoHotkey v2.0
 #SingleInstance Off

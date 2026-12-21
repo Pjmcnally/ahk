@@ -1,4 +1,14 @@
 ; cspell: disable
+/*
+Purpose:
+    Tests string extensions and simulated clipboard copy, paste, transform,
+    wrapping, timeout, restoration, and window-change behavior.
+
+Usage:
+    Run StringClipboard.ahk with AutoHotkey v2. Its fake clipboard implementation
+    keeps the test independent from the live Windows clipboard.
+*/
+
 ;@region Directives
 #Requires AutoHotkey v2.0
 #SingleInstance Off

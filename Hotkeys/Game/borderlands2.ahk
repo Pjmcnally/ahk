@@ -1,3 +1,4 @@
+; TODO: This file was migrated from V1 and needs to be brought up to code before use.
 /*  This is my script for auto run in borderlands 2.  Honestly, I just got tired
     of holding down Shift all the time to run so I made this.
 */

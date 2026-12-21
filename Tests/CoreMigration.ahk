@@ -1,3 +1,13 @@
+/*
+Purpose:
+    Verifies migrated mouse, keyboard, timer, and callback behavior using fake
+    implementations that avoid direct input and timing dependencies.
+
+Usage:
+    Run CoreMigration.ahk with AutoHotkey v2. It exits with 0 on success or 1 on
+    failure and reports failures to standard error.
+*/
+
 ;@region Directives
 #Requires AutoHotkey v2.0
 #SingleInstance Off

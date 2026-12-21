@@ -1,4 +1,14 @@
 ; cspell: disable
+/*
+Purpose:
+    Checks Jira table formatting, SQL list formatting, SQL query dedenting, and
+    clipboard paste actions used by the work hotkeys.
+
+Usage:
+    Run WorkBhip.ahk with AutoHotkey v2. It uses fake clipboard methods and exits
+    with 0 on success or 1 on failure.
+*/
+
 ;@region Directives
 #Requires AutoHotkey v2.0
 #SingleInstance Off

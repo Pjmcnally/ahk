@@ -1,3 +1,13 @@
+/*
+Purpose:
+    Confirms that the Rocky Idle module resolves and finds its claim, bush, and
+    tree image assets.
+
+Usage:
+    Run RockyIdlePaths.ahk with AutoHotkey v2. It exits successfully only when the
+    expected image directories and files are present.
+*/
+
 ;@region Directives
 #Requires AutoHotkey v2.0
 #SingleInstance Off

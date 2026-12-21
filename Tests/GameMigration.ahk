@@ -1,3 +1,13 @@
+/*
+Purpose:
+    Verifies that migrated game modules load and retain their expected singleton
+    controllers and archive behavior.
+
+Usage:
+    Run GameMigration.ahk with AutoHotkey v2. It exits with 0 on success or 1 on
+    failure.
+*/
+
 ;@region Directives
 #Requires AutoHotkey v2.0
 #SingleInstance Off

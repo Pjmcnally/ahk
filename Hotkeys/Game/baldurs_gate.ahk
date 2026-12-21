@@ -4,7 +4,6 @@
 
 #HotIf WinActive("ahk_exe Baldur.exe")
 
-
 F5::{  ; Remap F5 to Q (the quick save keybind in BG)
     Send("Q")
 }

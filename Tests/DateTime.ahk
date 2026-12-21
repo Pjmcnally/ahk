@@ -1,3 +1,13 @@
+/*
+Purpose:
+    Checks DateTime parsing, formatting, arithmetic, comparisons, leap-year rules,
+    date ranges, and local/UTC clock properties.
+
+Usage:
+    Run DateTime.ahk with AutoHotkey v2. It prints a success or failure message
+    and exits with a status that reflects the result.
+*/
+
 ;@region Directives
 #Requires AutoHotkey v2.0
 #SingleInstance Off

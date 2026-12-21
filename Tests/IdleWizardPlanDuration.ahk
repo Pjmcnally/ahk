@@ -1,3 +1,13 @@
+/*
+Purpose:
+    Tests IdleWizard plan duration estimates, countdown tooltips, pause/resume
+    behavior, step transitions, cancellation, and duration formatting.
+
+Usage:
+    Run IdleWizardPlanDuration.ahk with AutoHotkey v2 while the IdleWizard game
+    module is available. Keep the active window available for tooltip checks.
+*/
+
 ;@region Directives
 #Requires AutoHotkey v2.0
 #SingleInstance Off

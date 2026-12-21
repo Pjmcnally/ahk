@@ -1,3 +1,4 @@
+; TODO: This file was migrated from V1 and needs to be brought up to code before use.
 /*  Borderlands 3 AHK scripts
 */
 

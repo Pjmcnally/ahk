@@ -1,3 +1,13 @@
+/*
+Purpose:
+    Checks save backup creation, restore behavior, collision handling, legacy
+    folder names, process locks, junctions, and archive configuration.
+
+Usage:
+    Run SaveArchive.ahk with AutoHotkey v2. It creates and removes temporary
+    backup data and exits with 0 on success or 1 on failure.
+*/
+
 ;@region Directives
 #Requires AutoHotkey v2.0
 #SingleInstance Off

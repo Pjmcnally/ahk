@@ -1,4 +1,14 @@
 ; cspell: disable
+/*
+Purpose:
+    Verifies TimeSpan conversion and custom-formatting behavior, including days,
+    components, literals, negatives, and fractional seconds.
+
+Usage:
+    Run TimeSpanFormatting.ahk with AutoHotkey v2. It reports a success or failure
+    message and exits with the matching status.
+*/
+
 ;@region Directives
 #Requires AutoHotkey v2.0
 #SingleInstance Off

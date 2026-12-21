@@ -1,3 +1,13 @@
+/*
+Purpose:
+    Verifies Pandora launch, media-key, window snap, toggle, stop, and idle
+    behavior using a test window and controlled application methods.
+
+Usage:
+    Run Pandora.ahk with AutoHotkey v2. It creates temporary visible-state windows,
+    reports failures to standard error, and closes test windows on completion.
+*/
+
 ;@region Directives
 #Requires AutoHotkey v2.0
 #SingleInstance Off

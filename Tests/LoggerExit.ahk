@@ -1,3 +1,13 @@
+/*
+Purpose:
+    Verifies that Logger performs exactly one cleanup operation when the script
+    exits.
+
+Usage:
+    Run LoggerExit.ahk with AutoHotkey v2. It prints its success or failure result
+    and exits through the OnExit cleanup check.
+*/
+
 ;@region Directives
 #Requires AutoHotkey v2.0
 #SingleInstance Off
