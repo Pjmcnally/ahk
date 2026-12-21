@@ -1,4 +1,12 @@
-#Include "%A_LineFile%\..\..\..\Lib\Classes\Mouse.ahk"
+;@region Directives
+#Requires AutoHotkey v2.0
+;@endregion Directives
+
+;@region Includes
+#Include "%A_LineFile%\..\..\..\Lib\Classes\"
+#Include "Mouse.ahk"
+#Include "Timers.ahk"
+;@endregion Includes
 
 #HotIf WinActive("Melvor Idle")
 ^Space::Mouse.ToggleFastClick(TimeSpan.FromMilliseconds(250), true)

@@ -1,4 +1,10 @@
+;@region Directives
+#Requires AutoHotkey v2.0
+;@endregion Directives
+
+;@region Includes
 #Include "%A_LineFile%\..\..\..\Lib\Classes\SaveArchive.ahk"
+;@endregion Includes
 
 BrotatoArchive() {
     static archive

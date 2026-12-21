@@ -1,3 +1,7 @@
+;@region Directives
+#Requires AutoHotkey v2.0
+;@endregion Directives
+
 #HotIf WinActive("ahk_exe Cyberpunk2077.exe")
 
 ; Disable Pandora hotkeys while playing Cyberpunk 2077 (I need them for other keybinds)

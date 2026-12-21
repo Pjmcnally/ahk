@@ -1,3 +1,7 @@
+;@region Directives
+#Requires AutoHotkey v2.0
+;@endregion Directives
+
 class PoEInterface {
     __New() {
         this.LastActive := 0

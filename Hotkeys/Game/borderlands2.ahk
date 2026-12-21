@@ -2,8 +2,10 @@
     of holding down Shift all the time to run so I made this.
 */
 
-;#HotIf WinActive("ahk_class BigHugeClass")
-;#HotIf WinActive("ahk_class Borderlands 2 (32-bit, DX9)")
+;@region Directives
+#Requires AutoHotkey v2.0
+;@endregion Directives
+
 #HotIf WinActive("ahk_exe Borderlands2.exe")  ; Only run in Borderlands 2
 
 ~$w::{  ; Start running.

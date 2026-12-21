@@ -1,6 +1,10 @@
 /*  Borderlands 3 AHK scripts
 */
 
+;@region Directives
+#Requires AutoHotkey v2.0
+;@endregion Directives
+
 #HotIf WinActive("ahk_exe Borderlands3.exe") ; Only run in Borderlands 2
 
 press_while_held(TriggerKey, ResultKey, Delay) {

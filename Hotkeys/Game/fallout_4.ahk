@@ -1,3 +1,7 @@
+;@region Directives
+#Requires AutoHotkey v2.0
+;@endregion Directives
+
 #HotIf WinActive("ahk_exe Fallout4.exe")
 
 ; I have no idea what this does or why I made it.

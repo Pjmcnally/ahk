@@ -1,5 +1,14 @@
+;@region Directives
 #Requires AutoHotkey v2.0
 #SingleInstance Off
+;@endregion Directives
+
+;@region Includes
+#Include "%A_LineFile%\..\..\Hotkeys\Game\brotato.ahk"
+#Include "%A_LineFile%\..\..\Hotkeys\Game\dungeon_encounters.ahk"
+#Include "%A_LineFile%\..\..\Hotkeys\Game\path_of_exile.ahk"
+#Include "%A_LineFile%\..\..\Hotkeys\Game\skyrim.ahk"
+;@endregion Includes
 
 Assert(Condition, Message) {
     if !Condition
@@ -25,7 +34,3 @@ Assert(Skyrim() == Skyrim(), "Skyrim must retain one controller.")
 FileAppend("Game migration tests passed.`n", "*")
 ExitApp(0)
 
-#Include "%A_LineFile%\..\..\Hotkeys\Game\brotato.ahk"
-#Include "%A_LineFile%\..\..\Hotkeys\Game\dungeon_encounters.ahk"
-#Include "%A_LineFile%\..\..\Hotkeys\Game\path_of_exile.ahk"
-#Include "%A_LineFile%\..\..\Hotkeys\Game\skyrim.ahk"

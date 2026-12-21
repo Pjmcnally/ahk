@@ -1,10 +1,15 @@
+;@region Directives
 #Requires AutoHotkey v2.0
 #SingleInstance Off
+;@endregion Directives
+
+;@region Includes
 #Include "%A_LineFile%\..\..\Lib\Classes\"
 #Include "Image.ahk"
 #Include "Logger.ahk"
 #Include "System.ahk"
 #Include "Timers.ahk"
+;@endregion Includes
 
 Assert(Condition, Message) {
     if !Condition

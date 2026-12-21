@@ -1,7 +1,12 @@
+;@region Directives
 #Requires AutoHotkey v2.0
 #SingleInstance Off
+;@endregion Directives
+
+;@region Includes
 #Include "%A_LineFile%\..\..\Hotkeys\Application\Pandora.ahk"
 #Include "%A_LineFile%\..\..\Lib\Classes\PowerShell.ahk"
+;@endregion Includes
 
 Assert(Condition, Message) {
     if !Condition

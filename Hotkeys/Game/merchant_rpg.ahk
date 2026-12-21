@@ -1,3 +1,7 @@
+;@region Directives
+#Requires AutoHotkey v2.0
+;@endregion Directives
+
 ; Auto-Execute Section (All core Auto-Execute commands should go here)
 ; ==============================================================================
 #SingleInstance Force              ; Automatically replaces old script with new if the same script file is rune twice

@@ -1,8 +1,13 @@
+;@region Directives
 #Requires AutoHotkey v2.0
 #SingleInstance Off
+;@endregion Directives
+
+;@region Includes
 #Include "%A_LineFile%\..\..\Hotkeys\Game\IdleWizard.ahk"
 #Include "%A_LineFile%\..\..\Lib\Classes\Time.ahk"
 #Include "%A_LineFile%\..\..\Lib\Classes\Timers.ahk"
+;@endregion Includes
 
 Assert(Condition, Message) {
     if !Condition
