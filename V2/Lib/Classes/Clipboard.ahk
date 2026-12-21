@@ -154,10 +154,10 @@ class Clipboard {
     static _ActiveWindow() => WinExist("A")
 
     static _SequenceNumber() {
-        number := DllCall("User32\GetClipboardSequenceNumber", "UInt")
-        if !number
+        sequenceNumber := DllCall("User32\GetClipboardSequenceNumber", "UInt")
+        if !sequenceNumber
             throw Error("Could not read the clipboard sequence number.")
-        return number
+        return sequenceNumber
     }
 
     static _BeginOperation() {

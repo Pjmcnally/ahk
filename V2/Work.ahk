@@ -1,8 +1,8 @@
 /*
 Work system entry point.
 
-Includes the migrated shared modules and Pandora. V1 modules that have not
-been migrated are listed below as comments for future migration.
+Includes the migrated shared, application, and work modules. V1 modules that
+have not been migrated are listed below as comments for future migration.
 */
 
 ; Directives
@@ -26,15 +26,17 @@ CoordMode("ToolTip", "Screen")      ; Set coordinate mode for tooltips to screen
 ; Application modules
 #Include "%A_LineFile%\..\Hotkeys\Application\Pandora.ahk"
 
+; Work modules
+#Include "%A_LineFile%\..\Hotkeys\Work\Local.ahk"
+#Include "%A_LineFile%\..\Hotkeys\Work\Universal.ahk"
+#Include "%A_LineFile%\..\Hotkeys\Work\Jira.ahk"
+#Include "%A_LineFile%\..\Hotkeys\Work\Sql.ahk"
+#Include "%A_LineFile%\..\Hotkeys\Work\VisualStudio.ahk"
+
 ; V1 modules awaiting migration. These are source references, not V2 includes.
 ; #Include "%A_LineFile%\..\..\V1\core\core.ahk"
 ; #Include "%A_LineFile%\..\..\V1\core\files.ahk"
 ; #Include "%A_LineFile%\..\..\V1\programming\core.ahk"
-; #Include "%A_LineFile%\..\..\V1\work\bhip\local.ahk"
-; #Include "%A_LineFile%\..\..\V1\work\bhip\core.ahk"
 ; #Include "%A_LineFile%\..\..\V1\work\bhip\fip.ahk"
 ; #Include "%A_LineFile%\..\..\V1\work\bhip\flexicapture.ahk"
 ; #Include "%A_LineFile%\..\..\V1\work\bhip\iptools.ahk"
-; #Include "%A_LineFile%\..\..\V1\work\bhip\jira.ahk"
-; #Include "%A_LineFile%\..\..\V1\work\bhip\sql.ahk"
-; #Include "%A_LineFile%\..\..\V1\work\bhip\visualStudio.ahk"
