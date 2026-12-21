@@ -39,10 +39,3 @@ GroupAdd("consoles", "ahk_exe WindowsTerminal.exe")
 #Include "%A_LineFile%\..\Hotkeys\Work\Jira.ahk"
 #Include "%A_LineFile%\..\Hotkeys\Work\Sql.ahk"
 #Include "%A_LineFile%\..\Hotkeys\Work\VisualStudio.ahk"
-
-; V1 modules awaiting migration. These are source references, not V2 includes.
-; #Include "%A_LineFile%\..\..\V1\core\core.ahk"
-; #Include "%A_LineFile%\..\..\V1\core\files.ahk"
-; #Include "%A_LineFile%\..\..\V1\work\bhip\fip.ahk"
-; #Include "%A_LineFile%\..\..\V1\work\bhip\flexicapture.ahk"
-; #Include "%A_LineFile%\..\..\V1\work\bhip\iptools.ahk"

@@ -17,7 +17,12 @@ Hotkey("^!l", (*) => ListHotkeys()) ; Ctrl+Alt+L to list hotkeys
 Hotkey("^!p", (*) => Pause(-1))     ; Ctrl+Alt+P to toggle pause
 Hotkey("^!r", (*) => Reload())      ; Ctrl+Alt+R to reload script
 Hotkey("^!s", (*) => Suspend())     ; Ctrl+Alt+S to toggle suspend
-Hotkey("XButton1", (*) => Mouse.ToggleFastClick(TimeSpan.FromMilliseconds(100))) ; Ctrl+Alt+F to toggle fast click
+Hotkey("^!f", (*) => Mouse.ToggleFastClick(TimeSpan.FromMilliseconds(100))) ; Ctrl+Alt+F to toggle fast click
+Hotkey("^!w", (*) => Run('"' A_AhkPath '" "' A_ProgramFiles '\AutoHotkey\WindowSpy.ahk"'))
+Hotkey("^!b", (*) => Run("ms-settings:bluetooth"))
+Hotkey("^!c", (*) => Run("calc"))
+Hotkey("XButton1", (*) => Send("^c"))
+Hotkey("XButton2", (*) => Send("^v"))
 ;@endregion Hotkeys
 
 /* TO DO:

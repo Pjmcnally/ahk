@@ -11,30 +11,12 @@
 
 ;@region Class Mouse
 class Mouse {
-    /**
-     * Moves the mouse, clicks x times and waits for the specified amount of time.
-     * @param {Number} X The x-coordinate to move the mouse to.
-     * @param {Number} Y The y-coordinate to move the mouse to.
-     * @param {Number} ClickCount The number of clicks to perform. 0 will move the mouse without clicking.
-     * @param {TimeSpan} Wait The time to wait after performing the clicks, as a {@link TimeSpan} object. Must be at least 25ms.
-     * @param {String} [Options=""] Additional options for the click, such as "Right" for a right-click. {@link https://www.autohotkey.com/docs/v2/commands/Click.htm|Click Options}
-     * @example
-     * Mouse.ClickWait(100, 200, 1, TimeSpan.FromMilliseconds(100)) ; Moves, clicks once, then waits 100ms.
-     * Mouse.ClickWait(100, 200, 2, TimeSpan.FromMilliseconds(200), "Right") ; Moves, right-clicks twice, then waits 200ms.
-     */
-    static ClickWait(X, Y, ClickCount, Wait, Options := "") {
-        ; Validate input types and values
-        Validate.RequireInteger(X, "X")
-        Validate.RequireInteger(Y, "Y")
-        Validate.RequireInteger(ClickCount, "ClickCount")
-        Validate.RequireNumberNonNegative(ClickCount, "ClickCount")
-        Validate.RequireTimeSpan(Wait, "Wait")
-        Validate.RequireNumberGreaterOrEqual(Wait.TotalMilliseconds, 25, "Wait")
-        Validate.RequireString(Options, "Options")
-
-        Click(X, Y, ClickCount, Options)
-        Timers.SleepTimeSpan(Wait)
-    }
+    ;@region Private Methods
+    ; Tests override these wrappers to avoid mouse input and delays.
+    static _GetPosition(&X, &Y) => MouseGetPos(&X, &Y)
+    static _Move(X, Y) => MouseMove(X, Y, 0)
+    static _Click(Options) => Click(Options)
+    static _Sleep(Milliseconds) => Sleep(Milliseconds)
 
     /**
      * Internal method for performing fast clicks. Not intended to be called directly. Use `ToggleFastClick()` instead.
@@ -71,6 +53,53 @@ class Mouse {
         } else {
             this.ToggleFastClick(Wait, DisableOnMove, AllowedPositionVariance)
         }
+    }
+    ;@endregion Private Methods
+
+    /**
+     * Clicks at the specified coordinates and returns the pointer to its original position.
+     * Coordinates use the current mouse coordinate mode.
+     * @param {Integer} X Destination x-coordinate.
+     * @param {Integer} Y Destination y-coordinate.
+     * @param {Any} [Speed=0] Retained for V1 compatibility; movement is always immediate.
+     */
+    static ClickAndReturn(X, Y, Speed := 0) {
+        Validate.RequireInteger(X, "X")
+        Validate.RequireInteger(Y, "Y")
+        this._GetPosition(&originalX, &originalY)
+        try {
+            this._Move(X, Y)
+            this._Click("Down")
+            try this._Sleep(10)
+            finally this._Click("Up")
+        } finally {
+            this._Move(originalX, originalY)
+        }
+    }
+
+    /**
+     * Moves the mouse, clicks x times and waits for the specified amount of time.
+     * @param {Number} X The x-coordinate to move the mouse to.
+     * @param {Number} Y The y-coordinate to move the mouse to.
+     * @param {Number} ClickCount The number of clicks to perform. 0 will move the mouse without clicking.
+     * @param {TimeSpan} Wait The time to wait after performing the clicks, as a {@link TimeSpan} object. Must be at least 25ms.
+     * @param {String} [Options=""] Additional options for the click, such as "Right" for a right-click. {@link https://www.autohotkey.com/docs/v2/commands/Click.htm|Click Options}
+     * @example
+     * Mouse.ClickWait(100, 200, 1, TimeSpan.FromMilliseconds(100)) ; Moves, clicks once, then waits 100ms.
+     * Mouse.ClickWait(100, 200, 2, TimeSpan.FromMilliseconds(200), "Right") ; Moves, right-clicks twice, then waits 200ms.
+     */
+    static ClickWait(X, Y, ClickCount, Wait, Options := "") {
+        ; Validate input types and values
+        Validate.RequireInteger(X, "X")
+        Validate.RequireInteger(Y, "Y")
+        Validate.RequireInteger(ClickCount, "ClickCount")
+        Validate.RequireNumberNonNegative(ClickCount, "ClickCount")
+        Validate.RequireTimeSpan(Wait, "Wait")
+        Validate.RequireNumberGreaterOrEqual(Wait.TotalMilliseconds, 25, "Wait")
+        Validate.RequireString(Options, "Options")
+
+        Click(X, Y, ClickCount, Options)
+        Timers.SleepTimeSpan(Wait)
     }
 
     /**

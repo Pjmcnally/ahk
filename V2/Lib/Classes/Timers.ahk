@@ -83,6 +83,61 @@ class Timers {
     static StatusTooltipY := 0
     ;@endregion TimerState
 
+    ;@region Private Methods
+    ; Tests override this wrapper to avoid opening a message box.
+    static _ShowElapsed(Text) => MsgBox(Text)
+
+    /**
+     * Removes a one-shot timer from tracking before running its callback.
+     * @param {Callable} Function The callback to run.
+     * @param {String} Name The timer name to remove from tracking.
+     * @param {VarRef} Started Receives true when the callback starts.
+     * @param {VarRef} Finished Receives true when the callback finishes.
+     */
+    static _RunOneShot(Function, Name, &Started, &Finished) {
+        Started := true
+        this._StopTimer(Name)
+        try Function()
+        finally Finished := true
+    }
+
+    /**
+     * Stops a specific timer by name.
+     * @param {String} Name The name of the timer to stop.
+     */
+    static _StopTimer(Name) {
+        showTooltip := this.StatusTooltipTimers.Has(Name)
+        if this.ActiveTimers.Has(Name) {
+            SetTimer(this.ActiveTimers[Name], 0)
+            this.ActiveTimers.Delete(Name)
+        }
+        if showTooltip
+            this.StatusTooltipTimers.Delete(Name)
+        if this.ActiveStopTimers.Has(Name) {
+            SetTimer(this.ActiveStopTimers[Name], 0)
+            this.ActiveStopTimers.Delete(Name)
+        }
+        if showTooltip
+            this._UpdateStatusTooltip()
+    }
+
+    /**
+     * Updates or clears the status tooltip based on visible active timers.
+     */
+    static _UpdateStatusTooltip() {
+        if (this.StatusTooltipTimers.Count = 0) {
+            ToolTip(, , , this.StatusTooltipSlot)
+            return
+        }
+
+        runningList := ""
+        for funcName in this.StatusTooltipTimers
+            runningList .= (runningList ? "`n" : "") . "Running: " . funcName
+
+        ToolTip(runningList, this.StatusTooltipX, this.StatusTooltipY, this.StatusTooltipSlot)
+    }
+    ;@endregion Private Methods
+
     ;@region TimerFunctions
     /**
      * Sleeps for the specified duration represented by a TimeSpan object.
@@ -92,6 +147,29 @@ class Timers {
         Validate.RequireTimeSpan(Duration, "Duration")
 
         Sleep(Duration.TotalMilliseconds)
+    }
+
+    /**
+     * Calls a function and returns the elapsed duration.
+     * @param {Callable} Callback Function to call.
+     * @param {Any} Args* Arguments passed to the function.
+     * @returns {TimeSpan} Elapsed duration.
+     */
+    static Measure(Callback, Args*) {
+        Validate.RequireCallable(Callback, "Callback")
+        start := A_TickCount
+        Callback.Call(Args*)
+        return TimeSpan.FromMilliseconds(A_TickCount - start)
+    }
+
+    /**
+     * Calls a function with one argument and displays its elapsed time.
+     * @param {Callable} Callback Function to call.
+     * @param {Any} [Arg=""] Argument passed to the function.
+     */
+    static TimerWrapper(Callback, Arg := "") {
+        duration := this.Measure(Callback, Arg)
+        this._ShowElapsed(Format("{:02d}:{:02d}:{:02d}", Floor(duration.TotalHours), duration.Minutes, duration.Seconds))
     }
 
     /**
@@ -328,57 +406,5 @@ class Timers {
     }
 
     ;@endregion TimerFunctions
-
-    ;@region InternalHelpers
-    /**
-     * Removes a one-shot timer from tracking before running its callback.
-     * @param {Callable} Function The callback to run.
-     * @param {String} Name The timer name to remove from tracking.
-     * @param {VarRef} Started Receives true when the callback starts.
-     * @param {VarRef} Finished Receives true when the callback finishes.
-     */
-    static _RunOneShot(Function, Name, &Started, &Finished) {
-        Started := true
-        this._StopTimer(Name)
-        try Function()
-        finally Finished := true
-    }
-
-    /**
-     * Stops a specific timer by name.
-     * @param {String} Name The name of the timer to stop.
-     */
-    static _StopTimer(Name) {
-        showTooltip := this.StatusTooltipTimers.Has(Name)
-        if this.ActiveTimers.Has(Name) {
-            SetTimer(this.ActiveTimers[Name], 0)
-            this.ActiveTimers.Delete(Name)
-        }
-        if showTooltip
-            this.StatusTooltipTimers.Delete(Name)
-        if this.ActiveStopTimers.Has(Name) {
-            SetTimer(this.ActiveStopTimers[Name], 0)
-            this.ActiveStopTimers.Delete(Name)
-        }
-        if showTooltip
-            this._UpdateStatusTooltip()
-    }
-
-    /**
-     * Updates or clears the status tooltip based on visible active timers.
-     */
-    static _UpdateStatusTooltip() {
-        if (this.StatusTooltipTimers.Count = 0) {
-            ToolTip(, , , this.StatusTooltipSlot)
-            return
-        }
-
-        runningList := ""
-        for funcName in this.StatusTooltipTimers
-            runningList .= (runningList ? "`n" : "") . "Running: " . funcName
-
-        ToolTip(runningList, this.StatusTooltipX, this.StatusTooltipY, this.StatusTooltipSlot)
-    }
-    ;@endregion InternalHelpers
 }
 ;@endregion Class Timers

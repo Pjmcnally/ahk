@@ -11,6 +11,18 @@
 
 ;@region Class Keyboard
 class Keyboard {
+    ;@region Private Methods
+    ; Tests override these wrappers to avoid sending keys and waiting.
+    static _Send(Keys, Literal) {
+        if Literal
+            SendText(Keys)
+        else
+            Send(Keys)
+    }
+
+    static _Sleep(Wait) => Timers.SleepTimeSpan(Wait)
+    ;@endregion Private Methods
+
     /**
      * Transmits keystrokes to the system using defined SendMode (SendInput by default).
      * Keys can either be transmitted in normal or literal mode.
@@ -29,13 +41,27 @@ class Keyboard {
         Validate.RequireNumberGreaterOrEqual(Wait.TotalMilliseconds, 25, "Wait")
         Validate.RequireBoolean(Literal, "Literal")
 
-        if Literal {
-            SendText(Keys)
-        } else {
-            Send(Keys)
-        }
+        this._Send(Keys, Literal)
+        this._Sleep(Wait)
+    }
 
-        Timers.SleepTimeSpan(Wait)
+    /**
+     * Sends each line followed by Enter, waiting after each send.
+     * @param {Object} Lines Enumerable containing strings to send in order.
+     * @param {TimeSpan} [Wait=TimeSpan.Zero] Non-negative delay after each send.
+     * @param {Boolean} [Literal=false] Whether to send each line as literal text.
+     */
+    static SendLines(Lines, Wait := TimeSpan.Zero, Literal := false) {
+        Validate.RequireTimeSpan(Wait, "Wait")
+        Validate.RequireNumberNonNegative(Wait.TotalMilliseconds, "Wait")
+        Validate.RequireBoolean(Literal, "Literal")
+        for index, line in Lines {
+            Validate.RequireString(line, "line")
+            this._Send(line, Literal)
+            this._Sleep(Wait)
+            this._Send("{Enter}", false)
+            this._Sleep(Wait)
+        }
     }
 }
 ;@endregion Class Keyboard

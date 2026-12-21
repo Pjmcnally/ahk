@@ -17,6 +17,40 @@
 class Clipboard {
     static _Busy := false
 
+    ;@region Private Methods
+    ; Tests override these wrappers to avoid changing the clipboard or sending keys.
+    static _Snapshot() => ClipboardAll()
+    static _ReadText() => A_Clipboard
+    static _WriteClipboard(Value) => A_Clipboard := Value
+    static _Send(Keys) => Send(Keys)
+    static _SendText(Text) => SendText(Text)
+    static _WaitForText(Seconds) => ClipWait(Seconds)
+    static _Sleep(Milliseconds) => Sleep(Milliseconds)
+    static _ActiveWindow() => WinExist("A")
+
+    static _SequenceNumber() {
+        sequenceNumber := DllCall("User32\GetClipboardSequenceNumber", "UInt")
+        if !sequenceNumber
+            throw Error("Could not read the clipboard sequence number.")
+        return sequenceNumber
+    }
+
+    static _BeginOperation() {
+        previousCritical := Critical(true)
+        try {
+            if this._Busy
+                throw Error("Another temporary clipboard operation is already in progress.")
+            this._Busy := true
+        } finally {
+            Critical(previousCritical)
+        }
+    }
+
+    static _EndOperation() {
+        this._Busy := false
+    }
+    ;@endregion Private Methods
+
     /**
      * Gets clipboard contents as text. Windows may convert copied files to paths.
      * @returns {String} Clipboard text, or "" if it cannot be expressed as text.
@@ -163,37 +197,6 @@ class Clipboard {
             throw Error("The active window changed before the transformed text could be pasted.")
         this.PasteText(result, PasteDelay)
         return result
-    }
-
-    static _Snapshot() => ClipboardAll()
-    static _ReadText() => A_Clipboard
-    static _WriteClipboard(Value) => A_Clipboard := Value
-    static _Send(Keys) => Send(Keys)
-    static _SendText(Text) => SendText(Text)
-    static _WaitForText(Seconds) => ClipWait(Seconds)
-    static _Sleep(Milliseconds) => Sleep(Milliseconds)
-    static _ActiveWindow() => WinExist("A")
-
-    static _SequenceNumber() {
-        sequenceNumber := DllCall("User32\GetClipboardSequenceNumber", "UInt")
-        if !sequenceNumber
-            throw Error("Could not read the clipboard sequence number.")
-        return sequenceNumber
-    }
-
-    static _BeginOperation() {
-        previousCritical := Critical(true)
-        try {
-            if this._Busy
-                throw Error("Another temporary clipboard operation is already in progress.")
-            this._Busy := true
-        } finally {
-            Critical(previousCritical)
-        }
-    }
-
-    static _EndOperation() {
-        this._Busy := false
     }
 }
 ;@endregion Class Clipboard
