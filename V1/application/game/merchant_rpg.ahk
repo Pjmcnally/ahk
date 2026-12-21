@@ -38,24 +38,6 @@ heroLoop(skipTime) {
     for index, task_y in task_y_array_1 {
         checkAndCompleteTask(task_x, task_y, wait)
     }
-
-    ; task_y_array_2 := [285, 435, 585, 735, 885]
-    ; scrollUi("Down", 5)
-    ; for index, task_y in task_y_array_2 {
-    ;     checkAndCompleteTask(task_x, task_y, wait)
-    ; }
-
-    ; task_y_array_3 := [220, 370, 520, 670, 820]
-    ; scrollUi("Down", 6)
-    ; for index, task_y in task_y_array_3 {
-    ;     checkAndCompleteTask(task_x, task_y, wait)
-    ; }
-
-    ; task_y_array_4 := [555, 700, 850]
-    ; scrollUi("Down", 5)
-    ; for index, task_y in task_y_array_4 {
-    ;     checkAndCompleteTask(task_x, task_y, wait)
-    ; }
 }
 
 checkAndCompleteTask(x, y, wait) {

@@ -1,38 +1,3 @@
-merge_lootfilter() {
-    script := "
-    (
-        $filterPath = 'C:\Users\Patrick\AppData\LocalLow\Eleventh Hour Games\Last Epoch\Filters'
-        $baseFilterHighPath = 'C:\Users\Patrick\AppData\LocalLow\Eleventh Hour Games\Last Epoch\Filters\Base - Multi - High.xml'
-        $baseFilterLowPath = 'C:\Users\Patrick\AppData\LocalLow\Eleventh Hour Games\Last Epoch\Filters\Base - Multi - Low.xml'
-        $OutPath = 'C:\Users\Patrick\AppData\LocalLow\Eleventh Hour Games\Last Epoch\Filters\# Merged Loot Filter.xml'
-
-        $ruleList = [System.Collections.ArrayList]::new()
-        $xml = [xml](Get-Content $baseFilterLowPath)
-        $xml.SelectSingleNode('//name').InnerText = '# Merged Loot Filter'
-        $xml.SelectSingleNode('//description').InnerText = '# Merged Loot filter'
-
-        $charFiles = Get-ChildItem -Path $FilterPath -Filter 'Base - SC - *' | Sort-Object -Desc
-        foreach ($file in $charFiles) {
-            $fileRules = ([xml](Get-Content $file.FullName)).SelectNodes('//Rule')
-            [void]$ruleList.Add($fileRules)
-        }
-
-        $highRules = ([xml](Get-Content $baseFilterHighPath)).SelectNodes('//Rule')
-        [void]$ruleList.Add($highRules)
-
-        foreach ($ruleSet in $ruleList) {
-            foreach ($rule in $ruleSet) {
-                $newNode = $xml.ImportNode($rule, $true)
-                [void]$xml.SelectSingleNode('//rules').AppendChild($newNode)
-            }
-        }
-
-        $xml.Save($outPath)
-    )"
-
-    Run PowerShell %script%, , "Hide"
-}
-
 change_focus() {
     WinActivate, Program Manager
     Sleep, 100

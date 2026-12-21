@@ -104,10 +104,6 @@ class PoEInterface {
 }
 
 #IfWinActive, ahk_exe PathOfExile_x64Steam.exe
-^+r::  ; Ctrl-Shift-R
-    run "Z:\Documents\Path of Building\POE-TradeMacro-2.16.0\Run_TradeMacro.ahk"
-    run "Z:\Documents\Path of Building\POE-Trades-Companion-AHK-v-1-15-BETA_9991\POE Trades Companion.ahk"
-Return
 
 F9::poe.logout()
 ^h::poe.enterHideout()
