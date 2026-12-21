@@ -1,15 +1,56 @@
-# ahk
+# AHK Scripts
 
-This is the main hub for all of my AutoHotkey files.
+Personal AutoHotkey scripts for desktop, work, Steam VM, application, game, and utility automation.
 
-Directions for setting this up:
+> [!IMPORTANT]
+> AutoHotkey v2 is required for every active script in this repository. AutoHotkey v1 is no longer supported. Legacy v1 files are kept only in `Archive/V1.zip` for historical reference and are not maintained or intended to run in the active repository.
 
-1. Clone this repo
-2. Create symbolic link from Autohotkey.ahk in the repo\ahk folder to "My Documents"
-    * Run PowerShell in admin mode
-    * Run the following command:
-    * New-Item -ItemType SymbolicLink -Path {path to my documents} -Name AutoHotkey.ahk -Value {path to AutoHotkey.ahk}
-3. Create a file called "autohotkey_main.ahk" in repo\ahk folder
-    * This file should be based off of autohotkey_main_default.ahk
-    * Add any #Include statements to include desired modules.
-    * autohotkey_main.ahk will need to be setup on each machine as it is not tracked by git.
+## Requirements
+
+- [AutoHotkey v2.0](https://www.autohotkey.com/)
+- Windows
+- VS Code with the recommended AutoHotkey v2 extension configuration is optional, but useful for debugging
+
+## Entry Points
+
+Run the entry point for the environment you want to automate:
+
+| File | Purpose |
+| --- | --- |
+| `Desktop.ahk` | Personal desktop hotkeys, applications, and games |
+| `Work.ahk` | Work, development, and professional application automation |
+| `SteamVm.ahk` | Steam VM configuration |
+
+Each entry point sets v2 directives and includes the shared modules needed for that environment.
+
+To run a script at Windows startup, create a shortcut to its `.ahk` file in the Windows Startup folder.
+
+## Repository Structure
+
+| Path | Purpose |
+| --- | --- |
+| `Desktop.ahk`, `Work.ahk`, `SteamVm.ahk` | Environment-specific entry points |
+| `Hotkeys/Universal.ahk` | Hotkeys shared across environments |
+| `Hotkeys/Application/` | Application-specific hotkeys and controls |
+| `Hotkeys/Game/` | Game-specific automation and image assets |
+| `Hotkeys/Work/` | Work and development automation |
+| `Hotkeys/Programming.ahk` | Development and console hotstrings |
+| `Lib/Classes/` | Reusable v2 classes |
+| `Lib/Extensions/` | Reusable array, string, and base extensions |
+| `Tests/` | Standalone v2 migration and behavior checks |
+| `Archive/V1.zip` | Archived legacy v1 code; not supported |
+| `.vscode/` | VS Code workspace and debug configurations |
+
+## Adding or Organizing Scripts
+
+- Start active modules with `#Requires AutoHotkey v2.0`.
+- Use `#Include "%A_LineFile%\..."` for paths relative to the current script.
+- Reusable behavior belongs in `Lib/Classes/`; reusable collection or string behavior belongs in `Lib/Extensions/`.
+- Application, game, work, and cross-environment hotkeys belong under `Hotkeys/`.
+- Follow the existing region organization (`Directives`, `Includes`, `Functions`, `Hotkeys`, `Hotstrings`, or `Tests`) where appropriate.
+- Put machine-specific or private files in local paths ignored by Git, such as `local/`, `local*`, or `External/`.
+- Add focused standalone checks under `Tests/` for migrated behavior or regressions.
+
+## Running Tests
+
+Run the scripts under `Tests/` with AutoHotkey v2. Test scripts are standalone AHK entry points and exit with a success or failure status.
