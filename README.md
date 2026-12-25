@@ -37,7 +37,7 @@ To run a script at Windows startup, create a shortcut to its `.ahk` file in the 
 | `Hotkeys/Programming.ahk` | Development and console hotstrings |
 | `Lib/Classes/` | Reusable v2 classes |
 | `Lib/Extensions/` | Reusable array, string, and base extensions |
-| `Tests/` | Standalone v2 migration and behavior checks |
+| `Tests/` | AHKUnit tests organized by the code they exercise |
 | `Archive/V1.zip` | Archived legacy v1 code; not supported |
 | `.vscode/` | VS Code workspace and debug configurations |
 
@@ -49,8 +49,12 @@ To run a script at Windows startup, create a shortcut to its `.ahk` file in the 
 - Application, game, work, and cross-environment hotkeys belong under `Hotkeys/`.
 - Follow the existing region organization (`Directives`, `Includes`, `Functions`, `Hotkeys`, `Hotstrings`, or `Tests`) where appropriate.
 - Put machine-specific or private files in local paths ignored by Git, such as `local/`, `local*`, or `External/`.
-- Add focused standalone checks under `Tests/` for migrated behavior or regressions.
+- Add focused AHKUnit tests under `Tests/`, following the source directory structure.
 
 ## Running Tests
 
-Run the scripts under `Tests/` with AutoHotkey v2. Test scripts are standalone AHK entry points and exit with a success or failure status.
+Install the [AHKUnit VS Code extension](https://marketplace.visualstudio.com/items?itemName=holy-tao.ahkunit) and run `*.test.ahk` files from the Testing view.
+
+Tests can include `Lib/Classes/TestAssert.ahk` for shared condition, equality, and exception assertions.
+
+The live clipboard test temporarily replaces and restores the Windows clipboard. Some tests also create and activate temporary windows, so run them in an interactive desktop session.
