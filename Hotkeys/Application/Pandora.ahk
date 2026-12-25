@@ -5,6 +5,7 @@
 ;@region Includes
 #Include "%A_LineFile%\..\..\..\Lib\Classes"
 #Include "AppController.ahk"
+#Include "Audio.ahk"
 #Include "Validate.ahk"
 ;@endregion Includes
 
@@ -39,7 +40,7 @@ class Pandora extends AppController {
         )'
         super.__New(winTitle, this.LaunchCmd)
 
-        this.SmallWait := 100
+        this.StartupDelay := 3000          ; Allow Pandora to initialize before the play key
         this.IdleCheckFrequency := 300000  ; 5 minutes
         this.IdlePeriod := 1800000         ; 30 minutes
         this.IdleTimer := ObjBindMethod(this, "CheckIdle")
@@ -52,7 +53,7 @@ class Pandora extends AppController {
      */
     PlayPause() {
         if WinExist(this.WinTitle) {
-            Send("{Media_Play_Pause}")
+            this.SendMediaKey("{Media_Play_Pause}")
             SetTimer(this.IdleTimer, this.IdleCheckFrequency)
         } else {
             this.RunMin()
@@ -64,7 +65,7 @@ class Pandora extends AppController {
      */
     Next() {
         if WinExist(this.WinTitle) {
-            Send("{Media_Next}")
+            this.SendMediaKey("{Media_Next}")
             SetTimer(this.IdleTimer, this.IdleCheckFrequency)
         } else {
             this.RunMin()
@@ -72,48 +73,31 @@ class Pandora extends AppController {
     }
 
     /**
-     * Launches Pandora, starts playback if necessary, and minimizes its snapped window.
+     * Launches and minimizes Pandora, then starts and confirms playback.
      */
     RunMin() {
         previousWindow := WinExist("A")
         hwnd := 0
+        focusRestored := false
         try {
             this.Launch(false)
             hwnd := WinWait(this.WinTitle, , 15)
             if !hwnd
                 throw TargetError("Pandora did not open within 15 seconds.")
-            WinActivate(hwnd)
-            if !WinWaitActive(hwnd, , 5)
-                throw TargetError("Could not activate Pandora.")
             if !this.Snap()
                 throw Error("Could not position Pandora on the target monitor.")
-            if !this.CheckLoggedIn()
-                throw Error("Pandora did not reach the Now Playing screen.")
-
-            startTime := A_TickCount
-            playSent := false
-            playing := false
-            while (A_TickCount - startTime < 15000) {
-                if !WinActive(hwnd)
-                    throw Error("Pandora lost focus before playback started.")
-                state := this.GetPlaybackState()
-                if (state = "Playing") {
-                    playing := true
-                    break
-                }
-                if (state = "Paused" && !playSent) {
-                    Send("{Media_Play_Pause}")
-                    playSent := true
-                }
-                Sleep(250)
-            }
-            if !playing
-                throw Error("Could not confirm Pandora playback.")
-
             WinMinimize(hwnd)
+            if (previousWindow && previousWindow != hwnd && WinExist(previousWindow))
+                WinActivate(previousWindow)
+            focusRestored := true
+
+            Sleep(this.StartupDelay)
+            this.SendMediaKey("{Media_Play_Pause}")
+            if !this.WaitForAudio()
+                throw Error("Could not confirm Pandora audio within 15 seconds.")
             SetTimer(this.IdleTimer, this.IdleCheckFrequency)
         } finally {
-            if (previousWindow && previousWindow != hwnd && WinExist(previousWindow))
+            if (!focusRestored && previousWindow && previousWindow != hwnd && WinExist(previousWindow))
                 WinActivate(previousWindow)
         }
     }
@@ -178,51 +162,33 @@ class Pandora extends AppController {
     }
 
     /**
-     * Samples the play/pause button. Returns an empty string while the control is not recognizable.
-     * @returns {String} "Playing", "Paused", or "".
+     * Sends a media key.
+     * @param {String} key Media key to send.
      */
-    GetPlaybackState() {
-        if !WinActive(this.WinTitle)
-            throw TargetError("Pandora must be active to check playback.")
-        prevCoordMode := A_CoordModePixel
-        CoordMode("Pixel", "Screen")
-
-        try {
-            WinGetPos(&x, &y, &width, &height, this.WinTitle)
-            color := PixelGetColor(x + width // 2, y + height - 40)
-        } finally {
-            CoordMode("Pixel", prevCoordMode)
-        }
-        if (color = 0x224099)
-            return "Playing"
-        if (color = 0xFFFFFF)
-            return "Paused"
-        return ""
-    }
+    SendMediaKey(key) => Send(key)
 
     /**
-     * Checks whether the active Pandora window is playing.
-     * @returns {Boolean} True if playing; otherwise false.
+     * Checks whether a Pandora process is producing audio.
+     * @returns {Boolean} True if Pandora has audible output.
      */
-    IsPlaying() {
-        state := this.GetPlaybackState()
-        if (state = "")
-            throw Error("Could not determine Pandora playback state.")
-        return state = "Playing"
-    }
+    HasAudioOutput() => Audio.IsProcessAudible("Pandora.exe")
 
     /**
-     * Waits up to 15 seconds to confirm Pandora is logged in and displaying track info.
-     * @returns {Boolean} True if logged in; otherwise false.
+     * Waits for Pandora audio without requiring its window to stay visible.
+     * @param {Integer} [timeout=15000] Maximum wait in milliseconds.
+     * @param {Integer} [interval=250] Delay between audio checks in milliseconds.
+     * @returns {Boolean} True if audio was detected before the timeout.
      */
-    CheckLoggedIn() {
+    WaitForAudio(timeout := 15000, interval := 250) {
         startTime := A_TickCount
-        while (A_TickCount - startTime < 15000) {
-            if InStr(WinGetTitle(this.WinTitle), "Now Playing")
+        loop {
+            if this.HasAudioOutput()
                 return true
-            Sleep(this.SmallWait)
+            remaining := timeout - (A_TickCount - startTime)
+            if (remaining <= 0)
+                return false
+            Sleep(Min(interval, remaining))
         }
-        return false
     }
 }
 ;@endregion Class Pandora
