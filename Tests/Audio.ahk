@@ -9,6 +9,7 @@ Usage:
 ;@region Directives
 #Requires AutoHotkey v2.0
 #SingleInstance Off
+#Warn All, StdOut
 ;@endregion Directives
 
 ;@region Includes

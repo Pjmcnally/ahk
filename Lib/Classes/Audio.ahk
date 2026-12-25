@@ -18,9 +18,9 @@ class Audio {
             return false
 
         ; Enumerate render endpoints and inspect the meter of each matching session.
-        enumerator := ComObject("{BCDE0395-E52F-467C-8E3D-C4579291692E}",
+        deviceEnumerator := ComObject("{BCDE0395-E52F-467C-8E3D-C4579291692E}",
             "{A95664D2-9614-4F35-A746-DE8DB63617E6}")
-        ComCall(3, enumerator, "Int", 0, "UInt", 1, "Ptr*", &deviceCollectionPtr := 0)
+        ComCall(3, deviceEnumerator, "Int", 0, "UInt", 1, "Ptr*", &deviceCollectionPtr := 0)
         devices := ComValue(13, deviceCollectionPtr)
         ComCall(3, devices, "UInt*", &deviceCount := 0)
         managerId := Buffer(16)
