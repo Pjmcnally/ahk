@@ -15,11 +15,11 @@ Personal AutoHotkey scripts for desktop, work, Steam VM, application, game, and 
 
 Run the entry point for the environment you want to automate:
 
-| File | Purpose |
-| --- | --- |
-| `Desktop.ahk` | Personal desktop hotkeys, applications, and games |
-| `Work.ahk` | Work, development, and professional application automation |
-| `SteamVm.ahk` | Steam VM configuration |
+| File          | Purpose                                                    |
+| ------------- | ---------------------------------------------------------- |
+| `Desktop.ahk` | Personal desktop hotkeys, applications, and games          |
+| `Work.ahk`    | Work, development, and professional application automation |
+| `SteamVm.ahk` | Steam VM configuration                                     |
 
 Each entry point sets v2 directives and includes the shared modules needed for that environment.
 
@@ -27,24 +27,24 @@ To run a script at Windows startup, create a shortcut to its `.ahk` file in the 
 
 ## Repository Structure
 
-| Path | Purpose |
-| --- | --- |
-| `Desktop.ahk`, `Work.ahk`, `SteamVm.ahk` | Environment-specific entry points |
-| `Hotkeys/Universal.ahk` | Hotkeys shared across environments |
-| `Hotkeys/Application/` | Application-specific hotkeys and controls |
-| `Hotkeys/Game/` | Game-specific automation and image assets |
-| `Hotkeys/Work/` | Work and development automation |
-| `Hotkeys/Programming.ahk` | Development and console hotstrings |
-| `Lib/Classes/` | Reusable v2 classes |
-| `Lib/Extensions/` | Reusable array, string, and base extensions |
-| `Tests/` | AHKUnit tests organized by the code they exercise |
-| `Archive/V1.zip` | Archived legacy v1 code; not supported |
-| `.vscode/` | VS Code workspace and debug configurations |
+| Path                                     | Purpose                                           |
+| ---------------------------------------- | ------------------------------------------------- |
+| `Desktop.ahk`, `Work.ahk`, `SteamVm.ahk` | Environment-specific entry points                 |
+| `Hotkeys/Universal.ahk`                  | Hotkeys shared across environments                |
+| `Hotkeys/Application/`                   | Application-specific hotkeys and controls         |
+| `Hotkeys/Game/`                          | Game-specific automation and image assets         |
+| `Hotkeys/Work/`                          | Work and development automation                   |
+| `Hotkeys/Programming.ahk`                | Development and console hotstrings                |
+| `Lib/Classes/`                           | Reusable v2 classes                               |
+| `Lib/Extensions/`                        | Reusable array, string, and base extensions       |
+| `Tests/`                                 | AHKUnit tests organized by the code they exercise |
+| `Archive/V1.zip`                         | Archived legacy v1 code; not supported            |
+| `.vscode/`                               | VS Code workspace and debug configurations        |
 
 ## Adding or Organizing Scripts
 
 - Start active modules with `#Requires AutoHotkey v2.0`.
-- Use `#Include "%A_LineFile%\..."` for paths relative to the current script.
+- Use a full `#Include "%A_LineFile%\..."` path for each included file instead of setting an include directory. A directory include changes how later relative includes are resolved, making their targets dependent on include order and harder to debug. This can even impact includes in other files.
 - Reusable behavior belongs in `Lib/Classes/`; reusable collection or string behavior belongs in `Lib/Extensions/`.
 - Application, game, work, and cross-environment hotkeys belong under `Hotkeys/`.
 - Follow the existing region organization (`Directives`, `Includes`, `Functions`, `Hotkeys`, `Hotstrings`, or `Tests`) where appropriate.

@@ -4,9 +4,8 @@
 ;@endregion Directives
 
 ;@region Includes
-#Include "%A_LineFile%\..\..\..\Lib\Classes\"
-#Include "Mouse.ahk"
-#Include "Timers.ahk"
+#Include "%A_LineFile%\..\..\..\Lib\Classes\Mouse.ahk"
+#Include "%A_LineFile%\..\..\..\Lib\Classes\Timers.ahk"
 ;@endregion Includes
 
 #HotIf WinActive("Melvor Idle")

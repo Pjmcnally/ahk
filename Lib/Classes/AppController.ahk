@@ -3,9 +3,8 @@
 ;@endregion Directives
 
 ;@region Includes
-#Include "%A_LineFile%\..\..\..\Lib\Classes"
-#Include "PowerShell.ahk"
-#Include "Validate.ahk"
+#Include "%A_LineFile%\..\..\..\Lib\Classes\PowerShell.ahk"
+#Include "%A_LineFile%\..\..\..\Lib\Classes\Validate.ahk"
 ;@endregion Includes
 
 ;@region Class AppController

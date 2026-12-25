@@ -3,10 +3,9 @@
 ;@endregion Directives
 
 ;@region Includes
-#Include "%A_LineFile%\..\"
-#Include "Time.ahk"
-#include "Timers.ahk"
-#include "Validate.ahk"
+#Include "%A_LineFile%\..\Time.ahk"
+#include "%A_LineFile%\..\Timers.ahk"
+#include "%A_LineFile%\..\Validate.ahk"
 ;@endregion Includes
 
 ;@region Class Mouse

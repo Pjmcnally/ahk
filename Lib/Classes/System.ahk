@@ -3,11 +3,9 @@
 ;@endregion Directives
 
 ;@region Includes
-#Include "%A_LineFile%\..\"
-#Include "Validate.ahk"
-#Include "Time.ahk"
-#Include "%A_LineFile%\..\..\Extensions\"
-#Include "Array.ahk"
+#Include "%A_LineFile%\..\Validate.ahk"
+#Include "%A_LineFile%\..\Time.ahk"
+#Include "%A_LineFile%\..\..\Extensions\Array.ahk"
 ;@endregion Includes
 
 ;@region Class System

@@ -10,13 +10,10 @@ other projects.
 ;@endregion Directives
 
 ;@region Includes
-#Include "%A_LineFile%\..\..\..\..\Lib\Classes\"
-#Include "Logger.ahk"
-#Include "%A_LineFile%\..\..\..\..\Lib\Extensions\"
-#Include "Array.ahk"
+#Include "%A_LineFile%\..\..\..\..\Lib\Classes\Logger.ahk"
+#Include "%A_LineFile%\..\..\..\..\Lib\Extensions\Array.ahk"
 ; TODO: Incorporate new way to access UIA
-; #Include "%A_LineFile%\..\..\..\..\Lib\External"
-; #Include "UIA.ahk"
+; #Include "%A_LineFile%\..\..\..\..\Lib\External\UIA.ahk"
 ;@endregion Includes
 
 ;@region Hotkeys

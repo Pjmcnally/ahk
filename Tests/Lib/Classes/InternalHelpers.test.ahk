@@ -13,11 +13,10 @@ Usage:
 ;@endregion Directives
 
 ;@region Includes
-#Include "%A_LineFile%\..\..\..\..\Lib\Classes\"
-#Include "Image.ahk"
-#Include "Logger.ahk"
-#Include "System.ahk"
-#Include "Timers.ahk"
+#Include "%A_LineFile%\..\..\..\..\Lib\Classes\Image.ahk"
+#Include "%A_LineFile%\..\..\..\..\Lib\Classes\Logger.ahk"
+#Include "%A_LineFile%\..\..\..\..\Lib\Classes\System.ahk"
+#Include "%A_LineFile%\..\..\..\..\Lib\Classes\Timers.ahk"
 #Include "%A_LineFile%\..\..\..\..\Lib\Classes\TestAssert.ahk"
 ;@endregion Includes
 

@@ -5,12 +5,10 @@
 ;@region Includes
 #Include "%A_LineFile%\..\Local.ahk"
 
-#Include "%A_LineFile%\..\..\..\Lib\Classes\"
-#Include "Clipboard.ahk"
-#Include "Keyboard.ahk"
+#Include "%A_LineFile%\..\..\..\Lib\Classes\Clipboard.ahk"
+#Include "%A_LineFile%\..\..\..\Lib\Classes\Keyboard.ahk"
 
-#Include "%A_LineFile%\..\..\..\Lib\Extensions\"
-#Include "Array.ahk"
+#Include "%A_LineFile%\..\..\..\Lib\Extensions\Array.ahk"
 ;@endregion Includes
 
 ;@region Functions

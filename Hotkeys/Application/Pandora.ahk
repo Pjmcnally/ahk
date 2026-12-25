@@ -3,10 +3,9 @@
 ;@endregion Directives
 
 ;@region Includes
-#Include "%A_LineFile%\..\..\..\Lib\Classes"
-#Include "AppController.ahk"
-#Include "Audio.ahk"
-#Include "Validate.ahk"
+#Include "%A_LineFile%\..\..\..\Lib\Classes\AppController.ahk"
+#Include "%A_LineFile%\..\..\..\Lib\Classes\Audio.ahk"
+#Include "%A_LineFile%\..\..\..\Lib\Classes\Validate.ahk"
 ;@endregion Includes
 
 ;@region Class Pandora

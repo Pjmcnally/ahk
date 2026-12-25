@@ -3,9 +3,8 @@
 ;@endregion Directives
 
 ;@region Includes
-#Include "%A_LineFile%\..\..\..\Lib\Classes\"
-#Include "Diablo.ahk"
-#Include "Validate.ahk"
+#Include "%A_LineFile%\..\..\..\Lib\Classes\Diablo.ahk"
+#Include "%A_LineFile%\..\..\..\Lib\Classes\Validate.ahk"
 ;@endregion Includes
 
 ;@region Hotkeys

@@ -13,10 +13,9 @@ Usage:
 ;@endregion Directives
 
 ;@region Includes
-#Include "%A_LineFile%\..\..\..\..\Lib\Classes\"
-#Include "Keyboard.ahk"
-#Include "Mouse.ahk"
-#Include "Timers.ahk"
+#Include "%A_LineFile%\..\..\..\..\Lib\Classes\Keyboard.ahk"
+#Include "%A_LineFile%\..\..\..\..\Lib\Classes\Mouse.ahk"
+#Include "%A_LineFile%\..\..\..\..\Lib\Classes\Timers.ahk"
 #Include "%A_LineFile%\..\..\..\..\Lib\Classes\TestAssert.ahk"
 ;@endregion Includes
 

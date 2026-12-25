@@ -3,9 +3,8 @@
 ;@endregion Directives
 
 ;@region Includes
-#Include "%A_LineFile%\..\..\Classes"
-#Include "ExtensionBase.ahk"
-#Include "Validate.ahk"
+#Include "%A_LineFile%\..\..\Classes\ExtensionBase.ahk"
+#Include "%A_LineFile%\..\..\Classes\Validate.ahk"
 ;@endregion Includes
 
 ;@region Class _ArrayExtensions

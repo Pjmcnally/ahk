@@ -3,14 +3,12 @@
 ;@endregion Directives
 
 ;@region Includes
-#Include "%A_LineFile%\..\..\..\..\Lib\Classes"
-#Include "Keyboard.ahk"
-#Include "Logger.ahk"
-#Include "Mouse.ahk"
-#Include "System.ahk"
+#Include "%A_LineFile%\..\..\..\..\Lib\Classes\Keyboard.ahk"
+#Include "%A_LineFile%\..\..\..\..\Lib\Classes\Logger.ahk"
+#Include "%A_LineFile%\..\..\..\..\Lib\Classes\Mouse.ahk"
+#Include "%A_LineFile%\..\..\..\..\Lib\Classes\System.ahk"
 ; TODO: Incorporate new way to access UIA
-; #Include "%A_LineFile%\..\..\..\..\Lib\External"
-; #Include "UIA.ahk"
+; #Include "%A_LineFile%\..\..\..\..\Lib\External\UIA.ahk"
 ;@endregion Includes
 
 ;@region Hotkeys

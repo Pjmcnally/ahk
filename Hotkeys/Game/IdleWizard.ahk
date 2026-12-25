@@ -3,15 +3,13 @@
 ;@endregion Directives
 
 ;@region Includes
-#Include "%A_LineFile%\..\..\..\Lib\Classes"
-#Include "Keyboard.ahk"
-#Include "Mouse.ahk"
-#Include "Time.ahk"
-#Include "Timers.ahk"
-#Include "Validate.ahk"
-#Include "%A_LineFile%\..\..\..\Lib\Extensions\"
-#Include "Array.ahk"
-#Include "String.ahk"
+#Include "%A_LineFile%\..\..\..\Lib\Classes\Keyboard.ahk"
+#Include "%A_LineFile%\..\..\..\Lib\Classes\Mouse.ahk"
+#Include "%A_LineFile%\..\..\..\Lib\Classes\Time.ahk"
+#Include "%A_LineFile%\..\..\..\Lib\Classes\Timers.ahk"
+#Include "%A_LineFile%\..\..\..\Lib\Classes\Validate.ahk"
+#Include "%A_LineFile%\..\..\..\Lib\Extensions\Array.ahk"
+#Include "%A_LineFile%\..\..\..\Lib\Extensions\String.ahk"
 ;@endregion Includes
 
 ; TODO: Move hotkeys near the GameData section of the file

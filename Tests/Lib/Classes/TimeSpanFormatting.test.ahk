@@ -14,8 +14,7 @@ Usage:
 ;@endregion Directives
 
 ;@region Includes
-#Include "%A_LineFile%\..\..\..\..\Lib\Classes"
-#Include "Time.ahk"
+#Include "%A_LineFile%\..\..\..\..\Lib\Classes\Time.ahk"
 #Include "%A_LineFile%\..\..\..\..\Lib\Classes\TestAssert.ahk"
 ;@endregion Includes
 

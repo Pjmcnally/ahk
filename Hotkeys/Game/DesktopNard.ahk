@@ -4,8 +4,7 @@
 ;@endregion Directives
 
 ;@region Includes
-#Include "%A_LineFile%\..\..\..\Lib\Classes"
-#Include "Keyboard.ahk"
+#Include "%A_LineFile%\..\..\..\Lib\Classes\Keyboard.ahk"
 ;@endregion Includes
 
 ;@region Hotkeys

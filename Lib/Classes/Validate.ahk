@@ -3,8 +3,7 @@
 ;@endregion Directives
 
 ;@region Includes
-#Include "%A_LineFile%\..\"
-#Include "Time.ahk"
+#Include "%A_LineFile%\..\Time.ahk"
 ;@endregion Includes
 
 ;@region Class Validate

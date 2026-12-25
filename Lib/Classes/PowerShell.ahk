@@ -3,8 +3,7 @@
 ;@endregion Directives
 
 ;@region Includes
-#Include "%A_LineFile%\..\..\Classes\"
-#Include "Validate.ahk"
+#Include "%A_LineFile%\..\..\Classes\Validate.ahk"
 ;@endregion Includes
 
 ;@region Class PowerShell

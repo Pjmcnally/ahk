@@ -4,9 +4,8 @@
 
 ;@region Includes
 ; #Include <Uia> TODO: Incorporate new way to access UIA
-#Include "%A_LineFile%\..\..\Lib\Classes"
-#Include "Mouse.ahk"
-#Include "Time.ahk"
+#Include "%A_LineFile%\..\..\Lib\Classes\Mouse.ahk"
+#Include "%A_LineFile%\..\..\Lib\Classes\Time.ahk"
 ;@endregion Includes
 
 ;@region Hotkeys

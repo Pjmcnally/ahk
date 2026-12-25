@@ -3,11 +3,10 @@
 ;@endregion Directives
 
 ;@region Includes
-#Include "%A_LineFile%\..\"
-#Include "Time.ahk"
-#Include "Mouse.ahk"
-#Include "Keyboard.ahk"
-#Include "Validate.ahk"
+#Include "%A_LineFile%\..\Time.ahk"
+#Include "%A_LineFile%\..\Mouse.ahk"
+#Include "%A_LineFile%\..\Keyboard.ahk"
+#Include "%A_LineFile%\..\Validate.ahk"
 ;@endregion Includes
 
 ;@region Class Image
