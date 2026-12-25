@@ -130,7 +130,7 @@ class IdleWizard {
                     AutomationStep((dur) => this.UseSet("8", dur, "Phase = [Burst - Burst]"), TimeSpan.FromSeconds(30), Scale.None)
                 ],
                 FixMana: [
-                    AutomationStep((dur) => this.UseSet("3", dur, "Phase = [Quick fix mana]"), TimeSpan.FromSeconds(10), Scale.None)
+                    AutomationStep((dur) => this.UseSet("3", dur, "Phase = [Quick mana fix]"), TimeSpan.FromSeconds(10), Scale.None)
                 ]
             },
             Plans: {
@@ -683,7 +683,7 @@ Loop 10 {
 
 ; Regular hotkeys
 `::Timers.ToggleFunc(() => IdleWizard.AutoBuyAndUpgrade(), "AutoBuyAndUpgrade", TimeSpan.FromMilliseconds(100))
-F11::IdleWizard.ExecutePlan("Archon", "FullFracturedPc", 5, false, true)
+F11::IdleWizard.ExecutePlan("Archon", "FullFracturedPc", 60, false, true)
 F12::IdleWizard.GatherVoidMana(TimeSpan.FromMinutes(1))
 
 #HotIf
