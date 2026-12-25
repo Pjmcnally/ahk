@@ -77,12 +77,14 @@ try {
         "Play must launch a closed app and start paused playback")
     Assert(WinGetMinMax(window.Hwnd) = -1, "The launched window must be minimized")
 
-    MonitorGetWorkArea(MonitorGetPrimary(), &left, &top, &right, &bottom)
+    primary := MonitorGetPrimary()
+    target := MonitorGetCount() > 1 ? (primary = 1 ? 2 : 1) : primary
+    MonitorGetWorkArea(target, &left, &top, &right, &bottom)
     offset := controller.SnapOffset
     Assert(controller.Snapped.x = left + offset.left && controller.Snapped.y = top + offset.top
         && controller.Snapped.w = (right - left) // 2 + offset.right - offset.left
         && controller.Snapped.h = (bottom - top) // 2 + offset.bottom - offset.top,
-        "Pandora must snap to the primary monitor's top-left quarter")
+        "Pandora must snap to the target monitor's top-left quarter")
 
     controller.Next()
     controller.PlayPause()

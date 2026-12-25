@@ -86,7 +86,7 @@ class Pandora extends AppController {
             if !WinWaitActive(hwnd, , 5)
                 throw TargetError("Could not activate Pandora.")
             if !this.Snap()
-                throw Error("Could not position Pandora on the primary monitor.")
+                throw Error("Could not position Pandora on the target monitor.")
             if !this.CheckLoggedIn()
                 throw Error("Pandora did not reach the Now Playing screen.")
 
@@ -119,18 +119,29 @@ class Pandora extends AppController {
     }
 
     /**
-     * Snaps Pandora to a zone on the primary monitor.
+     * Selects a non-primary monitor when available, otherwise the primary monitor.
+     * @param {Integer} monitorCount Number of connected monitors.
+     * @param {Integer} primaryMonitor Primary monitor number.
+     * @returns {Integer} Target monitor number.
+     */
+    static _SelectMonitor(monitorCount, primaryMonitor) {
+        return monitorCount > 1 ? (primaryMonitor = 1 ? 2 : 1) : primaryMonitor
+    }
+
+    /**
+     * Snaps Pandora to a zone on a non-primary monitor, or the primary monitor if alone.
      * @param {String} [position=this.DefaultSnap] Target snap zone.
      * @param {Boolean} [waitForWindow=false] Whether to wait up to 5 seconds for the window.
      * @returns {Boolean} True if the window was positioned accurately; otherwise false.
      */
     Snap(position := this.DefaultSnap, waitForWindow := false) {
-        return super.Snap(position, waitForWindow, MonitorGetPrimary())
+        monitor := Pandora._SelectMonitor(MonitorGetCount(), MonitorGetPrimary())
+        return super.Snap(position, waitForWindow, monitor)
     }
 
     /**
      * Launches and restores Pandora if closed; otherwise toggles its window state.
-     * @param {String} [position=this.DefaultSnap] Target snap zone on the primary monitor.
+     * @param {String} [position=this.DefaultSnap] Target snap zone on the selected monitor.
      */
     Toggle(position := this.DefaultSnap) {
         if !WinExist(this.WinTitle) {
