@@ -425,6 +425,7 @@ class IdleWizard {
 
         Keyboard.SendWait("e", Delay) ; Bring up "Exile" Screen
         Mouse.ClickWait(400, 900, 1, Delay) ; Click "Exile" button
+        Mouse.ClickWait(985, 905, 1, Delay) ; Click "Accept" on bottom possible location
         Mouse.ClickWait(985, 890, 1, Delay) ; Click "Accept" on bottom possible location
         Mouse.ClickWait(985, 836, 1, Delay) ; Click "Accept" on top possible location
     }

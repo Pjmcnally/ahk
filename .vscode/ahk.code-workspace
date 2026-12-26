@@ -30,7 +30,7 @@
 
         // Assisted permissions for chat configuration - High risk commands require explicit approval
         "chat.defaultConfiguration": {
-            "approvals": "assisted",
+            "approvals": "assisted"
         },
 
         // Color config to indentify this workspace by sight
