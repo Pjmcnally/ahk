@@ -682,7 +682,7 @@ Loop 10 {
 
 ; Regular hotkeys
 `::Timers.ToggleFunc(() => IdleWizard.AutoBuyAndUpgrade(), "AutoBuyAndUpgrade", TimeSpan.FromMilliseconds(100))
-F11::IdleWizard.ExecutePlan("Archon", "FullFracturedPc", 60, false, true)
+F11::IdleWizard.ExecutePlan("Archon", "FullWithSs", 1, true, true)
 F12::IdleWizard.GatherVoidMana(TimeSpan.FromMinutes(1))
 
 #HotIf
