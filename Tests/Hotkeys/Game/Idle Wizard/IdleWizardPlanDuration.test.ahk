@@ -13,11 +13,11 @@ Usage:
 ;@endregion Directives
 
 ;@region Includes
-#Include "%A_LineFile%\..\..\..\..\Hotkeys\Game\IdleWizard.ahk"
-#Include "%A_LineFile%\..\..\..\..\Lib\Classes\Time.ahk"
-#Include "%A_LineFile%\..\..\..\..\Lib\Classes\Timers.ahk"
-#Include "%A_LineFile%\..\..\..\DesktopTestLock.ahk"
-#Include "%A_LineFile%\..\..\..\..\Lib\Classes\TestAssert.ahk"
+#Include "%A_LineFile%\..\..\..\..\..\Hotkeys\Game\Idle Wizard\IdleWizard.ahk"
+#Include "%A_LineFile%\..\..\..\..\..\Lib\Classes\Time.ahk"
+#Include "%A_LineFile%\..\..\..\..\..\Lib\Classes\Timers.ahk"
+#Include "%A_LineFile%\..\..\..\..\DesktopTestLock.ahk"
+#Include "%A_LineFile%\..\..\..\..\..\Lib\Classes\TestAssert.ahk"
 ;@endregion Includes
 
 IgnoreAutoBuy(This) {

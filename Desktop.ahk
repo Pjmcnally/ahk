@@ -30,7 +30,7 @@ CoordMode("ToolTip", "Screen")      ; Set coordinate mode for tooltips to screen
 ; Import game specific module(s)
 #Include "%A_LineFile%\..\Hotkeys\Game\Diablo3.ahk"
 #Include "%A_LineFile%\..\Hotkeys\Game\Hades2.ahk"
-#Include "%A_LineFile%\..\Hotkeys\Game\IdleWizard.ahk"
+#Include "%A_LineFile%\..\Hotkeys\Game\Idle Wizard\IdleWizard.ahk"
 #Include "%A_LineFile%\..\Hotkeys\Game\RevolutionIdle.ahk"
 #Include "%A_LineFile%\..\Hotkeys\Game\Trimps.ahk"
 

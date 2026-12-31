@@ -30,7 +30,7 @@
 
         // Assisted permissions for chat configuration - High risk commands require explicit approval
         "chat.defaultConfiguration": {
-            "approvals": "assisted"
+            "approvals": "assisted",
         },
 
         // Color config to indentify this workspace by sight
@@ -75,6 +75,7 @@
             "BHIP",
             "Brotato",
             "CCCA",
+            "Chronomancer",
             "collectstatic",
             "cust",
             "dedented",
@@ -93,6 +94,7 @@
             "iexplore",
             "Increlution",
             "iptools",
+            "Ironsoul",
             "JETI",
             "keybind",
             "keybinds",
@@ -112,10 +114,13 @@
             "Skyrim",
             "spaceversery",
             "SSMS",
+            "Temporalist",
             "Trimps",
+            "Umbramancer",
             "UPDB",
             "USPTO",
             "varchar",
+            "Voidmancer",
             "worldox",
             "Xmit",
             "yaig",

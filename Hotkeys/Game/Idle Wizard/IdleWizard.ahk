@@ -3,13 +3,13 @@
 ;@endregion Directives
 
 ;@region Includes
-#Include "%A_LineFile%\..\..\..\Lib\Classes\Keyboard.ahk"
-#Include "%A_LineFile%\..\..\..\Lib\Classes\Mouse.ahk"
-#Include "%A_LineFile%\..\..\..\Lib\Classes\Time.ahk"
-#Include "%A_LineFile%\..\..\..\Lib\Classes\Timers.ahk"
-#Include "%A_LineFile%\..\..\..\Lib\Classes\Validate.ahk"
-#Include "%A_LineFile%\..\..\..\Lib\Extensions\Array.ahk"
-#Include "%A_LineFile%\..\..\..\Lib\Extensions\String.ahk"
+#Include "%A_LineFile%\..\..\..\..\Lib\Classes\Keyboard.ahk"
+#Include "%A_LineFile%\..\..\..\..\Lib\Classes\Mouse.ahk"
+#Include "%A_LineFile%\..\..\..\..\Lib\Classes\Time.ahk"
+#Include "%A_LineFile%\..\..\..\..\Lib\Classes\Timers.ahk"
+#Include "%A_LineFile%\..\..\..\..\Lib\Classes\Validate.ahk"
+#Include "%A_LineFile%\..\..\..\..\Lib\Extensions\Array.ahk"
+#Include "%A_LineFile%\..\..\..\..\Lib\Extensions\String.ahk"
 ;@endregion Includes
 
 ; TODO: Move hotkeys near the GameData section of the file
@@ -90,6 +90,12 @@ class IdleWizard {
     static PlanTooltip := ""
     static LastTooltip := ""
     static IsCountdownActive := false
+    static InputLockCount := 0 ; AutoBuyAndUpgrade sends nothing while this is above 0
+    static PopupClickInterval := TimeSpan.FromSeconds(1)
+    static PopupSettleDelay := TimeSpan.FromMilliseconds(250) ; Time for the game to process a popup click
+    static LastPopupClickTick := 0
+    static SaveFolder := EnvGet("USERPROFILE") "\AppData\LocalLow\TwoWizards\IdleWizard" ; Has one subfolder per user
+    static SaveReaderScript := A_LineFile "\..\Read-IdleWizardSave.ps1"
 
     ;@region GameData
     /**
@@ -101,7 +107,7 @@ class IdleWizard {
         Archon: {
             Phases: {
                 Exile: AutomationStep((dur) => this.Exile(dur), TimeSpan.FromMilliseconds(250), Scale.None, , "Exile"),
-                SelectCharacter: AutomationStep((dur) => this.SelectCharacter(1400, 215, dur), TimeSpan.FromSeconds(10), Scale.None, , "Select Character"),
+                SelectCharacter: AutomationStep((dur) => this.SelectCharacter(1400, 215, dur, , 16), TimeSpan.FromSeconds(10), Scale.None, , "Select Character"), ; Hero 16 = Archon
                 SelectPsychicCacophony: AutomationStep((dur) => this.SelectPet(1850, 400, dur), TimeSpan.FromSeconds(1), Scale.None, , "Select Pet"),
                 GatherVoidMana: AutomationStep((dur) => this.GatherVoidMana(dur), TimeSpan.FromSeconds(2), Scale.Log, TimeSpan.FromSeconds(30), "Gather Void Mana"),
                 ActivateWeapon: AutomationStep((dur) => this.ActivateWeapon(dur), TimeSpan.FromMilliseconds(100), Scale.None, , "Activate Weapon"),
@@ -191,6 +197,41 @@ class IdleWizard {
     ;@endregion GameData
 
     ;@region HelperFunctions
+    ; Tests override these wrappers to avoid sending input.
+    static _SendKey(Keys) => SendEvent(Keys)
+    static _ClickPopup() => Click(1875, 1275) ; Arbitrary location to clear trial completion popups
+
+    /**
+     * Stops AutoBuyAndUpgrade from interfering with an input sequence until UnlockInput is called.
+     * Calls may be nested. Always pair with UnlockInput in a try/finally block.
+     */
+    static LockInput() {
+        this.InputLockCount += 1
+
+        ; Don't start the sequence while the game may still be handling a popup click
+        remaining := this.PopupSettleDelay.TotalMilliseconds - (A_TickCount - this.LastPopupClickTick)
+        if (remaining > 0)
+            Sleep(remaining)
+    }
+
+    /**
+     * Releases one LockInput call.
+     */
+    static UnlockInput() {
+        this.InputLockCount -= 1
+    }
+
+    /**
+     * Clicks to clear a trial popup, unless a mouse button is physically held down.
+     */
+    static ClearPopup() {
+        if (GetKeyState("LButton", "P") || GetKeyState("RButton", "P"))
+            return
+
+        this._ClickPopup()
+        this.LastPopupClickTick := A_TickCount
+    }
+
     /**
      * Toggles pausing the running plan and updates the tooltip.
      * @example IdleWizard.TogglePause()
@@ -312,13 +353,17 @@ class IdleWizard {
         Validate.RequireTimeSpan(Duration, "Duration")
         Validate.RequireString(Message, "Message")
 
-        autoBuyFunc := () => Timers.ToggleFunc(
+        toggleAutoBuy := () => Timers.ToggleFunc(
             () => this.AutoBuyAndUpgrade(),
             "AutoBuyAndUpgrade",
             TimeSpan.FromMilliseconds(100),
             , , false
         )
-        autoBuyFunc()
+        ; Leave AutoBuy alone if it was already started manually; toggling would switch it off
+        startedHere := !Timers.ActiveTimers.Has("AutoBuyAndUpgrade")
+        if (startedHere)
+            toggleAutoBuy()
+        stopAutoBuy := () => (startedHere && Timers.ActiveTimers.Has("AutoBuyAndUpgrade")) ? toggleAutoBuy() : ""
 
         ; Dynamic message supplier evaluated on every tooltip tick
         getMessage := () => (
@@ -333,7 +378,7 @@ class IdleWizard {
                 getMessage,
                 ,
                 true,
-                autoBuyFunc,
+                stopAutoBuy,
                 ,
                 ,
                 ,
@@ -349,30 +394,122 @@ class IdleWizard {
     }
     ;@endregion HelperFunctions
 
+    ;@region SaveFunctions
+    /**
+     * Returns the path of the most recently written save file.
+     * @returns {String}
+     */
+    static FindSaveFile() {
+        newestPath := ""
+        newestTime := ""
+        Loop Files, this.SaveFolder "\*", "D" {
+            path := A_LoopFileFullPath "\save.dat"
+            if FileExist(path) && (newestPath = "" || FileGetTime(path) > newestTime) {
+                newestPath := path
+                newestTime := FileGetTime(path)
+            }
+        }
+        if (newestPath = "")
+            throw TargetError("Idle Wizard save file not found.")
+        return newestPath
+    }
+
+    /**
+     * Presses Enter to make the game save, then waits for the save file to change.
+     * @param {TimeSpan} [Timeout=TimeSpan.FromSeconds(5)] How long to wait for the save.
+     * @throws {TargetError} If Idle Wizard is not the active window.
+     * @throws {TimeoutError} If the save file does not change in time.
+     */
+    static ForceSave(Timeout := TimeSpan.FromSeconds(5)) {
+        Validate.RequireTimeSpan(Timeout, "Timeout")
+        if !WinActive(this.WindowTitle)
+            throw TargetError("Idle Wizard must be active to save.")
+
+        path := this.FindSaveFile()
+        before := FileGetTime(path)
+        ; File times have 1s resolution, so a second write within the same second would look unchanged
+        while (before = A_Now)
+            Sleep(50)
+
+        this.LockInput()
+        try this._SendKey("{Enter}")
+        finally this.UnlockInput()
+
+        startTick := A_TickCount
+        while (FileGetTime(path) = before) {
+            if (A_TickCount - startTick > Timeout.TotalMilliseconds)
+                throw TimeoutError("Idle Wizard did not save.")
+            Sleep(50)
+        }
+    }
+
+    /**
+     * Reads top-level fields from the save file without locking it. Call ForceSave first for current values.
+     * Large numbers are returned as their exponent only and arrays as comma separated strings.
+     * @param {String[]} Fields Field names, such as "Hero" or "Mana".
+     * @param {String} [Path=""] Save file to read; defaults to the newest save.
+     * @returns {Map} Field names mapped to values.
+     * @example IdleWizard.ReadSave(["Hero", "Mana"])["Mana"] ; -> 1230
+     */
+    static ReadSave(Fields, Path := "") {
+        Validate.RequireType(Fields, Array, "Fields")
+        Validate.RequireString(Path, "Path")
+        if (Path = "")
+            Path := this.FindSaveFile()
+
+        outFile := A_Temp "\IdleWizardSave_" A_ScriptHwnd ".txt"
+        command := Format('powershell.exe -NoProfile -NonInteractive -File "{}" -Path "{}" -Fields "{}" -OutFile "{}"',
+            this.SaveReaderScript, Path, Fields.Join(","), outFile)
+        try {
+            if RunWait(command, , "Hide")
+                throw Error("Could not read the Idle Wizard save.", -1, Path)
+
+            values := Map()
+            Loop Parse, FileRead(outFile, "UTF-8"), "`n", "`r" {
+                if (A_LoopField = "")
+                    continue
+                pair := StrSplit(A_LoopField, "=", , 2)
+                values[pair[1]] := IsNumber(pair[2]) ? Number(pair[2]) : pair[2]
+            }
+            return values
+        } finally {
+            if FileExist(outFile)
+                FileDelete(outFile)
+        }
+    }
+    ;@endregion SaveFunctions
+
     ;@region GameFunctions
     /**
      * Alternates sending 'b' and '{Up}' while Idle Wizard is focused and unpaused.
+     * While ClearPopups is true, also clicks to clear popups at most once per PopupClickInterval.
+     * Does nothing while input is locked by another sequence.
      * @example IdleWizard.AutoBuyAndUpgrade()
      */
     static AutoBuyAndUpgrade() {
         static step := 0
 
         ; Pause sending if you Alt-Tab away from Idle Wizard or pause the script
-        if (!WinActive(this.WindowTitle) || this.IsPaused)
+        if (!WinActive(this.WindowTitle) || this.IsPaused || this.InputLockCount > 0)
             return
 
         ; If any keys are being held down (probably because I'm trying to enter a hotkey) don't type.
-        if (GetKeyState("Shift", "P") || GetKeyState("Ctrl", "P") || GetKeyState("Alt", "P"))
+        if (GetKeyState("Shift", "P") || GetKeyState("Ctrl", "P") || GetKeyState("Alt", "P") || GetKeyState("q", "P"))
             return
 
-        step := Mod(step + 1, 2)
-        if (step = 0) {
-            SendEvent("b")
-        } else {
-            SendEvent("{Up}")
-            if (IdleWizard.ClearPopups) {
-                Click(1875, 1275) ; Arbitrary location to clear trial completion popups
+        ; Keep hotkeys from starting halfway through; they are buffered until this finishes
+        previousCritical := Critical("On")
+        try {
+            step := Mod(step + 1, 2)
+            if (step = 0) {
+                this._SendKey("b")
+            } else {
+                this._SendKey("{Up}")
+                if (this.ClearPopups && A_TickCount - this.LastPopupClickTick >= this.PopupClickInterval.TotalMilliseconds)
+                    this.ClearPopup()
             }
+        } finally {
+            Critical(previousCritical)
         }
     }
 
@@ -390,16 +527,21 @@ class IdleWizard {
 
         Timers.TooltipCountdown(Duration, "Phase = [Gather Void Mana], Time remaining: [{}]")
 
-        startTime := A_TickCount
-        ; Click on void entities to gather void mana
-        Loop {
-            if (this.IsCancelled)
-                break
-            Mouse.ClickWait(855, 605, 2, Delay) ; Double click the first one to clear trial popup.
-            Mouse.ClickWait(1080, 460, 1, Delay)
-            Mouse.ClickWait(1400, 460, 1, Delay)
-            Mouse.ClickWait(1605, 660, 1, Delay)
-        } until (A_TickCount - startTime > Duration.TotalMilliseconds)
+        this.LockInput()
+        try {
+            startTime := A_TickCount
+            ; Click on void entities to gather void mana
+            Loop {
+                if (this.IsCancelled)
+                    break
+                Mouse.ClickWait(855, 605, 2, Delay) ; Double click the first one to clear trial popup.
+                Mouse.ClickWait(1080, 460, 1, Delay)
+                Mouse.ClickWait(1400, 460, 1, Delay)
+                Mouse.ClickWait(1605, 660, 1, Delay)
+            } until (A_TickCount - startTime > Duration.TotalMilliseconds)
+        } finally {
+            this.UnlockInput()
+        }
     }
 
     /**
@@ -410,7 +552,9 @@ class IdleWizard {
         Validate.RequireTimeSpan(Delay, "Delay")
         Validate.RequireNumberGreaterOrEqual(Delay.TotalMilliseconds, 25, "Delay")
 
-        Mouse.ClickWait(1695, 1275, 2, Delay)
+        this.LockInput()
+        try Mouse.ClickWait(1695, 1275, 2, Delay)
+        finally this.UnlockInput()
     }
 
     /**
@@ -423,11 +567,16 @@ class IdleWizard {
     static Exile(Delay := TimeSpan.FromMilliseconds(250)) {
         Validate.RequireTimeSpan(Delay, "Delay")
 
-        Keyboard.SendWait("e", Delay) ; Bring up "Exile" Screen
-        Mouse.ClickWait(400, 900, 1, Delay) ; Click "Exile" button
-        Mouse.ClickWait(985, 905, 1, Delay) ; Click "Accept" on bottom possible location
-        Mouse.ClickWait(985, 890, 1, Delay) ; Click "Accept" on bottom possible location
-        Mouse.ClickWait(985, 836, 1, Delay) ; Click "Accept" on top possible location
+        this.LockInput()
+        try {
+            Keyboard.SendWait("e", Delay) ; Bring up "Exile" Screen
+            Mouse.ClickWait(400, 900, 1, Delay) ; Click "Exile" button
+            Mouse.ClickWait(985, 905, 1, Delay) ; Click "Accept" on bottom possible location
+            Mouse.ClickWait(985, 890, 1, Delay) ; Click "Accept" on bottom possible location
+            Mouse.ClickWait(985, 836, 1, Delay) ; Click "Accept" on top possible location
+        } finally {
+            this.UnlockInput()
+        }
     }
 
     /**
@@ -445,19 +594,36 @@ class IdleWizard {
         Validate.RequireTimeSpan(ClickDelay, "ClickDelay")
 
         this.RunWithAutoBuy(SelectDelay, "Phase = [Select Actor], Step time remaining: [{}]")
+        this.ClickSequence(Sequence, ClickDelay)
+    }
 
-        for _, coords in Sequence {
-            ; TODO: Add a Validate.ObjectHasProperties method to check for required properties
-            if !(coords.HasProp("X") && coords.HasProp("Y"))
-                throw ValueError("Each sequence object must have 'X' and 'Y' properties.")
-            Validate.RequireInteger(coords.X, "coords.X")
-            Validate.RequireInteger(coords.Y, "coords.Y")
-
-            if (coords.HasProp("Option")) {
-                Mouse.ClickWait(coords.X, coords.Y, 1, ClickDelay, coords.Option)
-            } else {
-                Mouse.ClickWait(coords.X, coords.Y, 1, ClickDelay)
+    /**
+     * Clicks each entry of a sequence in order with input locked. See SelectActor for the parameters.
+     */
+    static ClickSequence(Sequence, ClickDelay) {
+        this.LockInput()
+        try {
+            ; Clear any waiting popup now, since none can be cleared once the menu is open
+            if (this.ClearPopups) {
+                this.ClearPopup()
+                Timers.SleepTimeSpan(this.PopupSettleDelay)
             }
+
+            for _, coords in Sequence {
+                ; TODO: Add a Validate.ObjectHasProperties method to check for required properties
+                if !(coords.HasProp("X") && coords.HasProp("Y"))
+                    throw ValueError("Each sequence object must have 'X' and 'Y' properties.")
+                Validate.RequireInteger(coords.X, "coords.X")
+                Validate.RequireInteger(coords.Y, "coords.Y")
+
+                if (coords.HasProp("Option")) {
+                    Mouse.ClickWait(coords.X, coords.Y, 1, ClickDelay, coords.Option)
+                } else {
+                    Mouse.ClickWait(coords.X, coords.Y, 1, ClickDelay)
+                }
+            }
+        } finally {
+            this.UnlockInput()
         }
     }
 
@@ -467,10 +633,13 @@ class IdleWizard {
      * @param {Integer} Y The Y coordinate.
      * @param {TimeSpan} [SelectDelay=TimeSpan.FromSeconds(10)] Delay to wait for character to level before selecting as a {@link TimeSpan}.
      * @param {TimeSpan} [ClickDelay=TimeSpan.FromMilliseconds(500)] The delay between clicks as a {@link TimeSpan}.
+     * @param {Integer|String} [HeroId=""] Save file `Hero` value to verify; "" skips the check.
+     * If the check fails the clicks are retried once.
+     * @throws {Error} If the wrong character is still selected after the retry.
      * @example
      * IdleWizard.SelectCharacter(100, 200, TimeSpan.FromSeconds(10), TimeSpan.FromMilliseconds(500))
      */
-    static SelectCharacter(X, Y, SelectDelay := TimeSpan.FromSeconds(10), ClickDelay := TimeSpan.FromMilliseconds(500)) {
+    static SelectCharacter(X, Y, SelectDelay := TimeSpan.FromSeconds(10), ClickDelay := TimeSpan.FromMilliseconds(500), HeroId := "") {
         Validate.RequireInteger(X, "X")
         Validate.RequireInteger(Y, "Y")
         Validate.RequireTimeSpan(SelectDelay, "SelectDelay")
@@ -494,6 +663,24 @@ class IdleWizard {
         ]
 
         this.SelectActor(newSequence, SelectDelay, ClickDelay)
+        if (HeroId = "" || this.IsHeroSelected(HeroId) || this.IsCancelled)
+            return
+
+        this.ClickSequence(newSequence, ClickDelay)
+        if !this.IsHeroSelected(HeroId)
+            throw Error("Character selection failed after a retry. Expected Hero " HeroId ".")
+    }
+
+    /**
+     * Saves the game and checks which character is selected.
+     * @param {Integer} HeroId Expected save file `Hero` value.
+     * @returns {Boolean}
+     */
+    static IsHeroSelected(HeroId) {
+        this.ForceSave()
+        return this.ReadSave([
+            "Hero"
+        ])["Hero"] = HeroId
     }
 
     /**
@@ -544,9 +731,14 @@ class IdleWizard {
         Validate.RequireTimeSpan(Wait, "Wait")
         Validate.RequireNumberNonNegative(Wait.TotalMilliseconds, "Wait")
 
-        Keyboard.SendWait('{q down}', Wait)
-        Keyboard.SendWait(Key, Wait)
-        Keyboard.SendWait('{q up}', Wait)
+        this.LockInput()
+        try {
+            Keyboard.SendWait('{q down}', Wait)
+            Keyboard.SendWait(Key, Wait)
+            Keyboard.SendWait('{q up}', Wait)
+        } finally {
+            this.UnlockInput()
+        }
     }
 
     /**
@@ -683,7 +875,10 @@ Loop 10 {
 ; Regular hotkeys
 `::Timers.ToggleFunc(() => IdleWizard.AutoBuyAndUpgrade(), "AutoBuyAndUpgrade", TimeSpan.FromMilliseconds(100))
 F11::IdleWizard.ExecutePlan("Archon", "FullWithSs", 1, true, true)
-F12::IdleWizard.GatherVoidMana(TimeSpan.FromMinutes(1))
+F12::MsgBox IdleWizard.ReadSave([
+    "Hero"
+])["Hero"]
+;IdleWizard.GatherVoidMana(TimeSpan.FromMinutes(1))
 
 #HotIf
 HotIf()
