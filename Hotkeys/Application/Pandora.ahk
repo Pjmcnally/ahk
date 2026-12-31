@@ -6,6 +6,8 @@
 #Include "%A_LineFile%\..\..\..\Lib\Classes\AppController.ahk"
 #Include "%A_LineFile%\..\..\..\Lib\Classes\Audio.ahk"
 #Include "%A_LineFile%\..\..\..\Lib\Classes\Validate.ahk"
+#Include "%A_LineFile%\..\..\..\Lib\Classes\Time.ahk"
+#Include "%A_LineFile%\..\..\..\Lib\Classes\Timers.ahk"
 ;@endregion Includes
 
 ;@region Class Pandora
@@ -39,12 +41,12 @@ class Pandora extends AppController {
         )'
         super.__New(winTitle, this.LaunchCmd)
 
-        this.StartupDelay := 3000          ; Allow Pandora to initialize before the play key
-        this.IdleCheckFrequency := 300000  ; 5 minutes
-        this.IdlePeriod := 1800000         ; 30 minutes
+        this.StartupDelay := TimeSpan.FromSeconds(3)        ; Allow Pandora to initialize before the play key
+        this.IdleCheckFrequency := TimeSpan.FromMinutes(5)  ; 5 minutes
+        this.IdlePeriod := TimeSpan.FromMinutes(30)         ; 30 minutes
         this.IdleTimer := ObjBindMethod(this, "CheckIdle")
         if WinExist(this.WinTitle)
-            SetTimer(this.IdleTimer, this.IdleCheckFrequency)
+            SetTimer(this.IdleTimer, this.IdleCheckFrequency.TotalMilliseconds)
     }
 
     /**
@@ -53,7 +55,7 @@ class Pandora extends AppController {
     PlayPause() {
         if WinExist(this.WinTitle) {
             this.SendMediaKey("{Media_Play_Pause}")
-            SetTimer(this.IdleTimer, this.IdleCheckFrequency)
+            SetTimer(this.IdleTimer, this.IdleCheckFrequency.TotalMilliseconds)
         } else {
             this.RunMin()
         }
@@ -65,7 +67,7 @@ class Pandora extends AppController {
     Next() {
         if WinExist(this.WinTitle) {
             this.SendMediaKey("{Media_Next}")
-            SetTimer(this.IdleTimer, this.IdleCheckFrequency)
+            SetTimer(this.IdleTimer, this.IdleCheckFrequency.TotalMilliseconds)
         } else {
             this.RunMin()
         }
@@ -90,11 +92,11 @@ class Pandora extends AppController {
                 WinActivate(previousWindow)
             focusRestored := true
 
-            Sleep(this.StartupDelay)
+            Sleep(this.StartupDelay.TotalMilliseconds)
             this.SendMediaKey("{Media_Play_Pause}")
             if !this.WaitForAudio()
                 throw Error("Could not confirm Pandora audio within 15 seconds.")
-            SetTimer(this.IdleTimer, this.IdleCheckFrequency)
+            SetTimer(this.IdleTimer, this.IdleCheckFrequency.TotalMilliseconds)
         } finally {
             if (!focusRestored && previousWindow && previousWindow != hwnd && WinExist(previousWindow))
                 WinActivate(previousWindow)
@@ -132,7 +134,7 @@ class Pandora extends AppController {
             this.RestoreAndSnap(position)
         } else {
             super.Toggle(position)
-            SetTimer(this.IdleTimer, this.IdleCheckFrequency)
+            SetTimer(this.IdleTimer, this.IdleCheckFrequency.TotalMilliseconds)
         }
     }
 
@@ -178,7 +180,7 @@ class Pandora extends AppController {
      * @param {Integer} [interval=250] Delay between audio checks in milliseconds.
      * @returns {Boolean} True if audio was detected before the timeout.
      */
-    WaitForAudio(timeout := 15000, interval := 250) {
+    WaitForAudio(timeout := 30000, interval := 500) {
         startTime := A_TickCount
         loop {
             if this.HasAudioOutput()
@@ -186,6 +188,7 @@ class Pandora extends AppController {
             remaining := timeout - (A_TickCount - startTime)
             if (remaining <= 0)
                 return false
+            this.PlayPause()
             Sleep(Min(interval, remaining))
         }
     }
