@@ -10,6 +10,7 @@
 #Include "%A_LineFile%\..\..\..\..\Lib\Classes\Validate.ahk"
 #Include "%A_LineFile%\..\..\..\..\Lib\Extensions\Array.ahk"
 #Include "%A_LineFile%\..\..\..\..\Lib\Extensions\String.ahk"
+#Include "%A_LineFile%\..\IdleWizardData.ahk"
 ;@endregion Includes
 
 ; TODO: Move hotkeys near the GameData section of the file
@@ -97,104 +98,8 @@ class IdleWizard {
     static SaveFolder := EnvGet("USERPROFILE") "\AppData\LocalLow\TwoWizards\IdleWizard" ; Has one subfolder per user
     static SaveReaderScript := A_LineFile "\..\Read-IdleWizardSave.ps1"
 
-    ;@region GameData
-    /**
-     * Game data organized by class.
-     * Phases map names to an AutomationStep or an Array of AutomationSteps.
-     * Plans map names to ordered arrays of phase names.
-     */
-    static GameData := {
-        Archon: {
-            Phases: {
-                Exile: AutomationStep((dur) => this.Exile(dur), TimeSpan.FromMilliseconds(250), Scale.None, , "Exile"),
-                SelectCharacter: AutomationStep((dur) => this.SelectCharacter(1400, 215, dur, , 16), TimeSpan.FromSeconds(10), Scale.None, , "Select Character"), ; Hero 16 = Archon
-                SelectPsychicCacophony: AutomationStep((dur) => this.SelectPet(1850, 400, dur), TimeSpan.FromSeconds(1), Scale.None, , "Select Pet"),
-                GatherVoidMana: AutomationStep((dur) => this.GatherVoidMana(dur), TimeSpan.FromSeconds(2), Scale.Log, TimeSpan.FromSeconds(30), "Gather Void Mana"),
-                ActivateWeapon: AutomationStep((dur) => this.ActivateWeapon(dur), TimeSpan.FromMilliseconds(100), Scale.None, , "Activate Weapon"),
-                ;@format array_style: collapse
-                QuickRotation: this.BuildQuickRotation([1, 2, 3, 4, 5, 6, 7, 8], TimeSpan.FromSeconds(5), Scale.None, "Phase = [Quick cycle]"),
-                ;@format array_style: expand
-                BuildUp: [
-                    AutomationStep((dur) => this.UseSet("1", dur, "Phase = [Startup]"), TimeSpan.FromMinutes(1), Scale.Log),
-                    AutomationStep((dur) => this.UseSet("2", dur, "Phase = [Counterspell]"), TimeSpan.FromMinutes(1), Scale.Log),
-                    AutomationStep((dur) => this.UseSet("3", dur, "Phase = [BuildUp w/SoulStealer]"), TimeSpan.FromMinutes(2), Scale.Mult),
-                    AutomationStep((dur) => this.UseSet("4", dur, "Phase = [BuildUp w/Debilitate]"), TimeSpan.FromMinutes(8), Scale.Mult)
-                ],
-                PreBurst: [
-                    AutomationStep((dur) => this.UseSet("6", dur, "Phase = [PreBurst - Charge Weapon]"), TimeSpan.FromSeconds(10), Scale.None),
-                    AutomationStep((dur) => this.UseSet("7", dur, "Phase = [PreBurst - Void Mana]"), TimeSpan.FromSeconds(10), Scale.None),
-                    AutomationStep((dur) => this.UseSet("8", dur, "Phase = [PreBurst - Burst]"), TimeSpan.FromSeconds(10), Scale.None)
-                ],
-                PetXp: [
-                    AutomationStep((dur) => this.UseSet("5", dur, "Phase = [PetXp]"), TimeSpan.FromMinutes(4), Scale.Log)
-                ],
-                Burst: [
-                    AutomationStep((dur) => this.UseSet("6", dur, "Phase = [Burst - Charge Weapon]"), TimeSpan.FromSeconds(10), Scale.None),
-                    AutomationStep((dur) => this.UseSet("7", dur, "Phase = [Burst - Void Mana]"), TimeSpan.FromSeconds(30), Scale.None),
-                    AutomationStep((dur) => this.UseSet("8", dur, "Phase = [Burst - Burst]"), TimeSpan.FromSeconds(30), Scale.None)
-                ],
-                FixMana: [
-                    AutomationStep((dur) => this.UseSet("3", dur, "Phase = [Quick mana fix]"), TimeSpan.FromSeconds(10), Scale.None)
-                ]
-            },
-            Plans: {
-                FullWithSs: [
-                    "Exile",
-                    "SelectCharacter",
-                    "QuickRotation",
-                    "BuildUp",
-                    "PreBurst",
-                    "PetXp",
-                    "Burst"
-                ],
-                FullWithPc: [
-                    "Exile",
-                    "SelectCharacter",
-                    "QuickRotation",
-                    "SelectPsychicCacophony",
-                    "FixMana",
-                    "BuildUp",
-                    "PreBurst",
-                    "PetXp",
-                    "Burst"
-                ],
-                FullFracturedSs: [
-                    "Exile",
-                    "QuickRotation",
-                    "BuildUp",
-                    "PreBurst",
-                    "PetXp",
-                    "Burst"
-                ],
-                FullFracturedPc: [
-                    "Exile",
-                    "QuickRotation",
-                    "SelectPsychicCacophony",
-                    "FixMana",
-                    "BuildUp",
-                    "PreBurst",
-                    "PetXp",
-                    "Burst"
-                ],
-                FullNoExile: [
-                    "QuickRotation",
-                    "BuildUp",
-                    "PreBurst",
-                    "PetXp",
-                    "Burst"
-                ],
-                BurstWithPetXp: [
-                    "PreBurst",
-                    "PetXp",
-                    "Burst"
-                ],
-                Burst: [
-                    "Burst"
-                ]
-            }
-        }
-    }
-    ;@endregion GameData
+    ; Builds, phases and plans are defined in IdleWizardData.ahk
+    static GameData => IdleWizardData.Builds
 
     ;@region HelperFunctions
     ; Tests override these wrappers to avoid sending input.
@@ -628,33 +533,35 @@ class IdleWizard {
     }
 
     /**
-     * Handles the Character Select phase by clicking through a sequence of coordinates.
-     * @param {Integer} X The X coordinate.
-     * @param {Integer} Y The Y coordinate.
+     * Selects a character by name and verifies the choice against the save file.
+     * If the check fails the clicks are retried once.
+     * @param {String} ClassName A key of IdleWizardData.Classes that has a Position.
      * @param {TimeSpan} [SelectDelay=TimeSpan.FromSeconds(10)] Delay to wait for character to level before selecting as a {@link TimeSpan}.
      * @param {TimeSpan} [ClickDelay=TimeSpan.FromMilliseconds(500)] The delay between clicks as a {@link TimeSpan}.
-     * @param {Integer|String} [HeroId=""] Save file `Hero` value to verify; "" skips the check.
-     * If the check fails the clicks are retried once.
+     * @throws {ValueError} If the class is unknown or has no Position.
      * @throws {Error} If the wrong character is still selected after the retry.
      * @example
-     * IdleWizard.SelectCharacter(100, 200, TimeSpan.FromSeconds(10), TimeSpan.FromMilliseconds(500))
+     * IdleWizard.SelectCharacter("Archon")
      */
-    static SelectCharacter(X, Y, SelectDelay := TimeSpan.FromSeconds(10), ClickDelay := TimeSpan.FromMilliseconds(500), HeroId := "") {
-        Validate.RequireInteger(X, "X")
-        Validate.RequireInteger(Y, "Y")
+    static SelectCharacter(ClassName, SelectDelay := TimeSpan.FromSeconds(10), ClickDelay := TimeSpan.FromMilliseconds(500)) {
+        Validate.RequireString(ClassName, "ClassName")
         Validate.RequireTimeSpan(SelectDelay, "SelectDelay")
         Validate.RequireTimeSpan(ClickDelay, "ClickDelay")
+        if !IdleWizardData.Classes.Has(ClassName)
+            throw ValueError("Unknown class.", -1, ClassName)
+        class_ := IdleWizardData.Classes[ClassName]
+        if !class_.HasProp("Position")
+            throw ValueError("No click position is defined for this class.", -1, ClassName)
 
-        ; TODO add Object for all character select coordinates so that only the name need be passed in.
         newSequence := [
             { ; Right Click Character portrait to bring up character select menu
                 X: 1275,
                 Y: 135,
                 Option: "Right"
             },
-            { ; Click the specified character coordinates
-                X: X,
-                Y: Y
+            { ; Click the specified character
+                X: class_.Position.X,
+                Y: class_.Position.Y
             },
             { ; Click Confirm button to finalize character selection
                 X: 750,
@@ -663,12 +570,12 @@ class IdleWizard {
         ]
 
         this.SelectActor(newSequence, SelectDelay, ClickDelay)
-        if (HeroId = "" || this.IsHeroSelected(HeroId) || this.IsCancelled)
+        if (this.IsHeroSelected(class_.Id) || this.IsCancelled)
             return
 
         this.ClickSequence(newSequence, ClickDelay)
-        if !this.IsHeroSelected(HeroId)
-            throw Error("Character selection failed after a retry. Expected Hero " HeroId ".")
+        if !this.IsHeroSelected(class_.Id)
+            throw Error("Character selection failed after a retry. Expected " ClassName ".")
     }
 
     /**
@@ -874,7 +781,7 @@ Loop 10 {
 
 ; Regular hotkeys
 `::Timers.ToggleFunc(() => IdleWizard.AutoBuyAndUpgrade(), "AutoBuyAndUpgrade", TimeSpan.FromMilliseconds(100))
-F11::IdleWizard.ExecutePlan("Archon", "FullWithSs", 1, true, true)
+; F11::IdleWizard.ExecutePlan("Archon", "FullWithPc", 10, false, true)
 F12::MsgBox IdleWizard.ReadSave([
     "Hero"
 ])["Hero"]

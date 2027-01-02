@@ -66,16 +66,23 @@ class IdleWizardSaveTest {
             IdleWizard.DefineProp("ReadSave", { Call: (This, *) => Map("Hero", heroes.RemoveAt(1)) })
 
             heroes := [3, 16]
-            IdleWizard.SelectCharacter(1, 1, , , 16)
+            IdleWizard.SelectCharacter("Archon")
             TestAssert.That(clicks = 2, "A wrong character must be retried")
 
             clicks := 0
             heroes := [3, 3]
             failed := false
-            try IdleWizard.SelectCharacter(1, 1, , , 16)
+            try IdleWizard.SelectCharacter("Archon")
             catch Error
                 failed := true
             TestAssert.That(failed && clicks = 2, "A second wrong character must stop with an error")
+
+            clicks := 0
+            failed := false
+            try IdleWizard.SelectCharacter("Druid")
+            catch ValueError
+                failed := true
+            TestAssert.That(failed && clicks = 0, "A class without a click position must not click anything")
         } finally {
             if DirExist(saveFolder)
                 DirDelete(saveFolder, true)
